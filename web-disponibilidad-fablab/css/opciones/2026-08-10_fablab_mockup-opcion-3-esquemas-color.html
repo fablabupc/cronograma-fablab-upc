@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opción 3 · ¿Verde o coral para las reservas?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --campo:#E4E4E4; --card:#FFFFFF; --panel:#EEF0F7; --panel2:#E9EAF2;
+  --tinta:#10141A; --tinta2:#585E68; --tinta3:#5F656D;
+  --azul:#83A2DB; --azul-cl:#E7EDF8; --azul-tx:#44649D;
+  --coral:#CE6969; --coral-cl:#F6E6E6; --coral-tx:#9E3838;
+  --verde-p:#7FB08A;   /* verde pastel, registro de la referencia */
+  --verde-f:#3F7D55;   /* verde profundo, admite texto blanco */
+  --verde-cl:#E3F0E7;  --verde-tx:#2E6B45;
+  --neutro:#B9BEC9;
+  --r:20px; --r2:14px; --r3:10px; --pill:999px;
+  --bd:1px solid rgba(16,20,26,.07);
+  --so-1:0 1px 2px rgba(16,20,26,.05);
+  --so-2:0 1px 2px rgba(16,20,26,.04), 0 6px 18px rgba(16,20,26,.07);
+  --so-3:0 2px 4px rgba(16,20,26,.04), 0 14px 40px rgba(16,20,26,.09);
+  --f:Poppins,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--campo);color:var(--tinta);font-weight:400;
+  line-height:1.5;padding:40px 26px 90px;letter-spacing:-.005em}
+.wrap{max-width:1500px;margin:0 auto}
+h1{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.15}
+.sub{font-size:14px;color:var(--tinta2);font-weight:300;margin-top:10px;max-width:880px}
+code{font-family:var(--fm);font-size:.88em;background:var(--panel);padding:2px 7px;border-radius:6px}
+.nota{margin-top:22px;background:var(--card);border-radius:var(--r);box-shadow:var(--so-2);
+  padding:20px 24px;font-size:13.5px;font-weight:300;color:var(--tinta2);max-width:1000px}
+.nota b{font-weight:600;color:var(--tinta)}
+
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:36px;align-items:start}
+.esq{background:linear-gradient(165deg,var(--panel),var(--panel2));
+  border-radius:24px;padding:22px 20px 20px;box-shadow:var(--so-2)}
+.esq.rec{box-shadow:var(--so-3),0 0 0 2px var(--verde-f)}
+.tag{display:inline-flex;align-items:center;gap:7px;background:var(--tinta);color:var(--card);
+  font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 13px;border-radius:var(--pill)}
+.esq.rec .tag{background:var(--verde-f)}
+.esq h2{font-size:17px;font-weight:500;letter-spacing:-.025em;margin:14px 0 4px}
+.esq .qq{font-size:12px;color:var(--tinta2);font-weight:300;min-height:56px}
+
+.grid{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));gap:7px;margin-top:18px}
+.horas{position:relative;height:300px}
+.horas span{position:absolute;right:0;font-family:var(--fm);font-size:9px;color:var(--tinta3);
+  transform:translateY(-50%)}
+.col{position:relative}
+.col .ch{position:absolute;top:-22px;left:1px;display:flex;align-items:baseline;gap:4px}
+.col .ch .d{font-size:8.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta3)}
+.col .ch .n{font-size:13px;font-weight:500;letter-spacing:-.03em}
+.tarj{position:relative;height:300px;background:var(--card);border-radius:12px;
+  box-shadow:var(--so-2);overflow:hidden}
+.rt{position:absolute;left:0;right:0;height:1px;background:rgba(16,20,26,.055)}
+.bl{position:absolute;left:4px;right:4px;border-radius:8px;padding:5px 7px;overflow:hidden}
+.bl .t{font-size:9px;font-weight:500;white-space:nowrap;letter-spacing:-.01em}
+.bl .c{font-size:8px;font-weight:300;margin-top:1px;opacity:.8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ahora{position:absolute;left:-3px;right:-3px;height:2px;background:var(--azul-tx);z-index:5}
+.ahora::before{content:"";position:absolute;left:-2px;top:-3px;width:7px;height:7px;
+  border-radius:var(--pill);background:var(--azul-tx);box-shadow:0 0 0 3px rgba(68,100,157,.22)}
+
+/* ---- Esquema A: coral = reservado (el mockup actual) ---- */
+.A .bl.libre{background:var(--card);border:1px solid rgba(16,20,26,.12);color:var(--tinta)}
+.A .bl.res{background:var(--coral);color:var(--tinta)}
+/* ---- Esquema B: verde = reservado ---- */
+.B .bl.libre{background:var(--card);border:1px solid rgba(16,20,26,.12);color:var(--tinta)}
+.B .bl.res{background:var(--verde-p);color:var(--tinta)}
+/* ---- Esquema C: verde = libre ---- */
+.C .bl.libre{background:var(--verde-f);color:var(--card)}
+.C .bl.res{background:var(--card);border:1px solid rgba(16,20,26,.14);color:var(--tinta2)}
+/* bloqueado, igual en los tres */
+.bl.bloq{background:var(--tinta);color:var(--card);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.11) 0 4px,transparent 4px 9px)}
+
+.leg{display:flex;flex-direction:column;gap:7px;margin-top:16px;padding-top:14px;
+  border-top:1px solid rgba(16,20,26,.08)}
+.lg{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--tinta2);font-weight:300}
+.lg i{width:24px;height:14px;border-radius:5px;flex:none}
+.lg b{font-weight:500;color:var(--tinta)}
+.ratio{margin-left:auto;font-family:var(--fm);font-size:9.5px;color:var(--tinta3)}
+
+.ver{margin-top:16px;border-radius:var(--r3);padding:12px 14px;font-size:11.5px;font-weight:300;line-height:1.55}
+.ver b{font-weight:600}
+.v-ok{background:var(--verde-cl);color:var(--verde-tx)}
+.v-no{background:var(--coral-cl);color:var(--coral-tx)}
+.v-nu{background:var(--card);color:var(--tinta2)}
+
+.gris{margin-top:52px}
+.gris .par{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:18px}
+.gc{background:var(--card);border-radius:var(--r2);box-shadow:var(--so-2);padding:18px;filter:grayscale(1)}
+.gc .r{display:flex;gap:8px}
+.gc .r > div{flex:1;height:56px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-size:9.5px;font-weight:500}
+.gcap{font-size:11.5px;color:var(--tinta2);font-weight:300;margin-top:11px;text-align:center}
+
+.pie{margin-top:56px;background:var(--card);border-radius:var(--r);box-shadow:var(--so-2);
+  padding:26px 28px;font-size:13.5px;font-weight:300;color:var(--tinta2);line-height:1.75;max-width:1000px}
+.pie b{font-weight:600;color:var(--tinta)}
+@media(max-width:1100px){.tres,.gris .par{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>¿Verde o coral para las reservas?</h1>
+<p class="sub">La misma semana, la misma máquina, los mismos horarios — tres formas de asignar el color. Mira cada columna preguntándote una sola cosa: <b>“¿cuándo puedo usar esta impresora?”</b>, y fíjate en cuánto tardas en responder.</p>
+
+<div class="nota"><b>Por qué esto importa más que el gusto.</b> En la paleta pastel de la referencia todos los tonos viven en una franja estrecha de luminancia: el coral contra el blanco da 3.59:1 y el verde pastel apenas 2.48:1. Ninguno alcanza para que <em>el color solo</em> separe los estados. Lo que de verdad los distingue es la <b>forma</b>: relleno macizo, contorno fino, o trama. Por eso el bloque de abajo en escala de grises importa: si ahí no se distinguen, tampoco se distinguen bajo el sol de un pasillo.</div>
+
+<div class="tres">
+
+  <!-- ============ A ============ -->
+  <div class="esq A">
+    <span class="tag">Esquema A · actual</span>
+    <h2>Coral = reservado</h2>
+    <p class="qq">Lo que ya está en el mockup. El rojo carga lo ocupado, el libre es tarjeta blanca con contorno fino.</p>
+    <div class="grid">
+      <div class="horas"><span style="top:0%">08</span><span style="top:23%">11</span>
+        <span style="top:46%">14</span><span style="top:69%">17</span><span style="top:100%">21</span></div>
+      <div class="col"><div class="ch"><span class="d">LUN</span><span class="n">10</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl libre" style="top:4px;height:27%"><div class="t">08:00–11:45</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:29%;height:23%"><div class="t">11:45–14:45</div><div class="c">Dis. Mecánico</div></div>
+          <div class="bl libre" style="top:53%;height:20%"><div class="t">14:45–17:20</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:74%;height:25%"><div class="t">17:20–20:30</div><div class="c">Proy. Integr.</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">MAR</span><span class="n">11</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl res" style="top:4px;height:25%"><div class="t">08:00–11:20</div><div class="c">Prototipado I</div></div>
+          <div class="bl libre" style="top:31%;height:26%"><div class="t">11:20–14:40</div><div class="c">Libre</div></div>
+          <div class="ahora" style="top:44%"></div>
+          <div class="bl bloq" style="top:58%;height:18%"><div class="t">14:40–17:00</div><div class="c">Mantenim.</div></div>
+          <div class="bl libre" style="top:77%;height:22%"><div class="t">17:00–21:00</div><div class="c">Libre</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">MIÉ</span><span class="n">12</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl libre" style="top:4px;height:43%"><div class="t">08:00–13:40</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:48%;height:29%"><div class="t">13:40–17:40</div><div class="c">CAD/CAM</div></div>
+          <div class="bl res" style="top:78%;height:21%"><div class="t">17:40–21:00</div><div class="c">Taller abierto</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">JUE</span><span class="n">13</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl res" style="top:4px;height:19%"><div class="t">08:00–10:35</div><div class="c">Materiales</div></div>
+          <div class="bl libre" style="top:25%;height:15%"><div class="t">10:35–12:30</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:41%;height:27%"><div class="t">12:30–16:00</div><div class="c">Dis. Industrial</div></div>
+          <div class="bl libre" style="top:69%;height:30%"><div class="t">16:00–21:00</div><div class="c">Libre</div></div></div></div>
+    </div>
+    <div class="leg">
+      <span class="lg"><i style="background:#fff;border:1px solid rgba(16,20,26,.12)"></i><b>Libre</b><span class="ratio">18.47:1</span></span>
+      <span class="lg"><i style="background:#CE6969"></i><b>Reservado</b><span class="ratio">5.14:1</span></span>
+      <span class="lg"><i style="background:#10141A;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)"></i><b>Bloqueado</b><span class="ratio">18.47:1</span></span>
+    </div>
+    <div class="ver v-ok"><b>Lectura correcta.</b> El rojo dice “no”, y eso es lo que significa. El costo es de tono: la pantalla se siente de alerta cuando la semana está llena.</div>
+  </div>
+
+  <!-- ============ B ============ -->
+  <div class="esq B">
+    <span class="tag">Esquema B · lo que pediste</span>
+    <h2>Verde = reservado</h2>
+    <p class="qq">El rojo se va. El verde pastel del mismo registro de la referencia carga lo ocupado; el libre sigue siendo tarjeta blanca.</p>
+    <div class="grid">
+      <div class="horas"><span style="top:0%">08</span><span style="top:23%">11</span>
+        <span style="top:46%">14</span><span style="top:69%">17</span><span style="top:100%">21</span></div>
+      <div class="col"><div class="ch"><span class="d">LUN</span><span class="n">10</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl libre" style="top:4px;height:27%"><div class="t">08:00–11:45</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:29%;height:23%"><div class="t">11:45–14:45</div><div class="c">Dis. Mecánico</div></div>
+          <div class="bl libre" style="top:53%;height:20%"><div class="t">14:45–17:20</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:74%;height:25%"><div class="t">17:20–20:30</div><div class="c">Proy. Integr.</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">MAR</span><span class="n">11</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl res" style="top:4px;height:25%"><div class="t">08:00–11:20</div><div class="c">Prototipado I</div></div>
+          <div class="bl libre" style="top:31%;height:26%"><div class="t">11:20–14:40</div><div class="c">Libre</div></div>
+          <div class="ahora" style="top:44%"></div>
+          <div class="bl bloq" style="top:58%;height:18%"><div class="t">14:40–17:00</div><div class="c">Mantenim.</div></div>
+          <div class="bl libre" style="top:77%;height:22%"><div class="t">17:00–21:00</div><div class="c">Libre</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">MIÉ</span><span class="n">12</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl libre" style="top:4px;height:43%"><div class="t">08:00–13:40</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:48%;height:29%"><div class="t">13:40–17:40</div><div class="c">CAD/CAM</div></div>
+          <div class="bl res" style="top:78%;height:21%"><div class="t">17:40–21:00</div><div class="c">Taller abierto</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">JUE</span><span class="n">13</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl res" style="top:4px;height:19%"><div class="t">08:00–10:35</div><div class="c">Materiales</div></div>
+          <div class="bl libre" style="top:25%;height:15%"><div class="t">10:35–12:30</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:41%;height:27%"><div class="t">12:30–16:00</div><div class="c">Dis. Industrial</div></div>
+          <div class="bl libre" style="top:69%;height:30%"><div class="t">16:00–21:00</div><div class="c">Libre</div></div></div></div>
+    </div>
+    <div class="leg">
+      <span class="lg"><i style="background:#fff;border:1px solid rgba(16,20,26,.12)"></i><b>Libre</b><span class="ratio">18.47:1</span></span>
+      <span class="lg"><i style="background:#7FB08A"></i><b>Reservado</b><span class="ratio">7.46:1</span></span>
+      <span class="lg"><i style="background:#10141A;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)"></i><b>Bloqueado</b><span class="ratio">18.47:1</span></span>
+    </div>
+    <div class="ver v-no"><b>Riesgo de lectura invertida.</b> El texto sobre verde contrasta bien (7.46:1) — el problema no es el contraste, es el significado. Lo verde parece disponible y es justo lo contrario. Además la separación verde/blanco cae a <b>2.48:1</b>, la más baja de las tres.</div>
+  </div>
+
+  <!-- ============ C ============ -->
+  <div class="esq C rec">
+    <span class="tag">Esquema C · propuesta</span>
+    <h2>Verde = libre</h2>
+    <p class="qq">Adiós al rojo, sin invertir el significado. El verde marca lo que el alumno viene a buscar; lo reservado se apaga a tarjeta neutra.</p>
+    <div class="grid">
+      <div class="horas"><span style="top:0%">08</span><span style="top:23%">11</span>
+        <span style="top:46%">14</span><span style="top:69%">17</span><span style="top:100%">21</span></div>
+      <div class="col"><div class="ch"><span class="d">LUN</span><span class="n">10</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl libre" style="top:4px;height:27%"><div class="t">08:00–11:45</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:29%;height:23%"><div class="t">11:45–14:45</div><div class="c">Dis. Mecánico</div></div>
+          <div class="bl libre" style="top:53%;height:20%"><div class="t">14:45–17:20</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:74%;height:25%"><div class="t">17:20–20:30</div><div class="c">Proy. Integr.</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">MAR</span><span class="n">11</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl res" style="top:4px;height:25%"><div class="t">08:00–11:20</div><div class="c">Prototipado I</div></div>
+          <div class="bl libre" style="top:31%;height:26%"><div class="t">11:20–14:40</div><div class="c">Libre</div></div>
+          <div class="ahora" style="top:44%"></div>
+          <div class="bl bloq" style="top:58%;height:18%"><div class="t">14:40–17:00</div><div class="c">Mantenim.</div></div>
+          <div class="bl libre" style="top:77%;height:22%"><div class="t">17:00–21:00</div><div class="c">Libre</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">MIÉ</span><span class="n">12</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl libre" style="top:4px;height:43%"><div class="t">08:00–13:40</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:48%;height:29%"><div class="t">13:40–17:40</div><div class="c">CAD/CAM</div></div>
+          <div class="bl res" style="top:78%;height:21%"><div class="t">17:40–21:00</div><div class="c">Taller abierto</div></div></div></div>
+      <div class="col"><div class="ch"><span class="d">JUE</span><span class="n">13</span></div>
+        <div class="tarj"><div class="rt" style="top:23%"></div><div class="rt" style="top:46%"></div><div class="rt" style="top:69%"></div>
+          <div class="bl res" style="top:4px;height:19%"><div class="t">08:00–10:35</div><div class="c">Materiales</div></div>
+          <div class="bl libre" style="top:25%;height:15%"><div class="t">10:35–12:30</div><div class="c">Libre</div></div>
+          <div class="bl res" style="top:41%;height:27%"><div class="t">12:30–16:00</div><div class="c">Dis. Industrial</div></div>
+          <div class="bl libre" style="top:69%;height:30%"><div class="t">16:00–21:00</div><div class="c">Libre</div></div></div></div>
+    </div>
+    <div class="leg">
+      <span class="lg"><i style="background:#3F7D55"></i><b>Libre</b><span class="ratio">4.91:1</span></span>
+      <span class="lg"><i style="background:#fff;border:1px solid rgba(16,20,26,.14)"></i><b>Reservado</b><span class="ratio">6.53:1</span></span>
+      <span class="lg"><i style="background:#10141A;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)"></i><b>Bloqueado</b><span class="ratio">18.47:1</span></span>
+    </div>
+    <div class="ver v-ok"><b>La única de las tres donde el color y el significado apuntan igual.</b> Separación libre/reservado <b>4.91:1</b> — la mejor de las tres, y la única que supera 3:1 sin depender de la forma. Cero rojo en pantalla.</div>
+  </div>
+
+</div>
+
+<!-- ============ PRUEBA EN GRIS ============ -->
+<div class="gris">
+  <h2 style="font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta2)">La prueba dura · escala de grises</h2>
+  <p class="sub" style="margin-top:8px">Así lo ve alguien con daltonismo, y así se comporta la pantalla bajo luz directa. Si aquí los tres estados no se separan, el color estaba haciendo todo el trabajo.</p>
+  <div class="par">
+    <div><div class="gc"><div class="r">
+      <div style="background:#fff;border:1px solid rgba(16,20,26,.12);color:#10141A">LIBRE</div>
+      <div style="background:#CE6969;color:#10141A">RESERV.</div>
+      <div style="background:#10141A;color:#fff;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 4px,transparent 4px 9px)">BLOQ.</div>
+    </div></div><p class="gcap">A · se separan bien</p></div>
+
+    <div><div class="gc"><div class="r">
+      <div style="background:#fff;border:1px solid rgba(16,20,26,.12);color:#10141A">LIBRE</div>
+      <div style="background:#7FB08A;color:#10141A">RESERV.</div>
+      <div style="background:#10141A;color:#fff;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 4px,transparent 4px 9px)">BLOQ.</div>
+    </div></div><p class="gcap">B · libre y reservado se acercan (2.48:1)</p></div>
+
+    <div><div class="gc"><div class="r">
+      <div style="background:#3F7D55;color:#fff">LIBRE</div>
+      <div style="background:#fff;border:1px solid rgba(16,20,26,.14);color:#585E68">RESERV.</div>
+      <div style="background:#10141A;color:#fff;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 4px,transparent 4px 9px)">BLOQ.</div>
+    </div></div><p class="gcap">C · la separación más pareja de las tres</p></div>
+  </div>
+</div>
+
+<div class="pie">
+  <b>Lo que cambia y lo que no.</b> Los tres esquemas usan el mismo HTML, el mismo JavaScript y la misma estructura. Cambian cuatro variables del bloque <code>:root</code>. Elegir uno hoy y cambiarlo en dos semanas cuesta minutos, no una reescritura — así que decide mirando, sin miedo.<br><br>
+  <b>Si igual quieres el B</b>, es defendible con una condición: que el rótulo diga siempre la palabra <b>“Reservado”</b> dentro del bloque, no solo el curso. Con texto explícito el color deja de ser el único portador del significado y el riesgo baja mucho. Sin ese rótulo, no lo recomiendo.<br><br>
+  <b>Un detalle del C que conviene saber.</b> Al ser el verde el relleno macizo, en una semana muy libre la pantalla se llena de verde — se ve bien, pero pierde algo de calma. Si te molesta, hay una variante intermedia: verde claro <code>#E3F0E7</code> con texto <code>#2E6B45</code> (5.41:1) en lugar del verde profundo. Dímelo y la agrego.<br><br>
+  Respóndeme <code>A</code>, <code>B</code> o <code>C</code> — y si ya tienes decidida la forma, mándala junta: <code>C · tarjeta F · bloque A · panel 2</code>.
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de formas — Web Fab Lab UPC</title>
+<style>
+:root{
+  --bg:#BFBFBD; --card:#D2D2D0; --panel:#C4C4C2;
+  --tinta:#242C30; --tinta2:#40484D; --tinta3:#5F686D;
+  --borde:#9A9A98; --borde2:#B4B4B2; --linea:rgba(36,44,48,.13);
+  --libre-bg:#E6E6E4; --libre-bd:#9A9A98; --libre-tx:#3C4247;
+  --reserv:#C41C2A; --reserv-bd:#8E1420;
+  --bloq:#242C30; --bloq-2:#333C41;
+  --acento:#F0343D;
+  --f:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fm:ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--tinta);padding:32px 24px 70px;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);
+  background-size:28px 28px}
+.wrap{max-width:1500px;margin:0 auto}
+
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.sub{font-size:13px;color:var(--tinta2);margin-top:8px;max-width:760px;line-height:1.6}
+.aviso{margin-top:16px;border:1px solid var(--tinta);background:var(--card);padding:13px 16px;
+  font-size:12.5px;line-height:1.6;max-width:900px}
+.aviso b{font-weight:800}
+
+h2{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  margin:44px 0 6px;padding-bottom:8px;border-bottom:2px solid var(--tinta)}
+h2::before{content:"( "} h2::after{content:" )"}
+.h2n{font-size:12px;color:var(--tinta2);margin-bottom:18px;line-height:1.6;max-width:800px}
+
+.rej{display:grid;gap:18px}
+.rej.c6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.rej.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.item{min-width:0}
+.et{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.et .k{font-family:var(--fm);font-size:16px;font-weight:800;color:var(--acento)}
+.et .n{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.desc{font-size:10.5px;color:var(--tinta2);line-height:1.5;margin-top:9px}
+
+/* ===== TARJETA-DÍA: base ===== */
+.dia{position:relative;height:250px;background:var(--card);border:1px solid var(--borde);
+  display:grid;grid-template-rows:repeat(12,1fr);
+  background-image:repeating-linear-gradient(to bottom,var(--linea) 0,var(--linea) 1px,transparent 1px,transparent 20.8px);
+  background-size:100% 250px;background-repeat:no-repeat}
+.dia .cab{position:absolute;top:-27px;left:0;right:0;display:flex;align-items:baseline;gap:6px}
+.dia .cab .d{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--tinta3)}
+.dia .cab .n{font-family:var(--fm);font-size:20px;font-weight:700;letter-spacing:-.04em}
+.b{position:absolute;left:2px;right:2px;overflow:hidden;padding:4px 6px}
+.b .t{font-family:var(--fm);font-size:9px;font-weight:700;white-space:nowrap}
+.b .c{font-size:8px;letter-spacing:.05em;text-transform:uppercase;margin-top:1px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b.l{top:0;height:34%;background:var(--libre-bg);border:1px solid var(--libre-bd);color:var(--libre-tx)}
+.b.o{top:35%;height:32%;background:var(--reserv);border:1px solid var(--reserv-bd);color:#fff}
+.b.x{top:68%;height:32%;color:#fff;border:1px solid var(--bloq);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 6px,var(--bloq-2) 6px 12px)}
+
+/* --- A: caja simple (la actual) --- */
+/* sin extras */
+
+/* --- B: esquina cortada --- */
+.v-b .dia{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);border:none;
+  outline:1px solid var(--borde);outline-offset:-1px}
+.v-b .dia::after{content:"";position:absolute;top:0;right:0;width:14px;height:14px;
+  background:linear-gradient(225deg,var(--bg) 50%,var(--borde) 50%,var(--borde) 58%,transparent 58%)}
+
+/* --- C: cabecera invertida --- */
+.v-c .dia{border-top:26px solid var(--tinta)}
+.v-c .dia .cab{top:-24px;left:6px;right:6px;justify-content:space-between}
+.v-c .dia .cab .d,.v-c .dia .cab .n{color:#fff}
+.v-c .dia .cab .n{font-size:15px}
+
+/* --- D: corchetes de esquina --- */
+.v-d .dia{border:1px solid transparent;background-color:var(--card)}
+.v-d .dia::before,.v-d .dia::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none}
+.v-d .dia::before{top:-1px;left:-1px;border-top:2px solid var(--tinta);border-left:2px solid var(--tinta)}
+.v-d .dia::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--tinta);border-right:2px solid var(--tinta)}
+.v-d .marco{position:absolute;inset:-1px;pointer-events:none}
+.v-d .marco::before,.v-d .marco::after{content:"";position:absolute;width:16px;height:16px}
+.v-d .marco::before{top:0;right:0;border-top:2px solid var(--tinta);border-right:2px solid var(--tinta)}
+.v-d .marco::after{bottom:0;left:0;border-bottom:2px solid var(--tinta);border-left:2px solid var(--tinta)}
+
+/* --- E: pestaña lateral --- */
+.v-e .dia{border:1px solid var(--borde);margin-left:16px}
+.v-e .dia .pest{position:absolute;left:-17px;top:-1px;bottom:-1px;width:17px;background:var(--tinta);
+  display:flex;align-items:center;justify-content:center}
+.v-e .dia .pest span{font-family:var(--fm);font-size:12px;font-weight:700;color:#fff;
+  writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em}
+.v-e .dia .cab{left:0}
+
+/* --- F: borde asimétrico --- */
+.v-f .dia{border:1px solid var(--borde);border-left:4px solid var(--tinta);border-top:3px solid var(--tinta)}
+
+/* ===== BLOQUES sueltos ===== */
+.caja{background:var(--card);border:1px solid var(--borde);padding:16px;height:132px;
+  display:flex;align-items:center;justify-content:center}
+.bq{width:100%;max-width:220px;position:relative;padding:9px 11px;font-size:10px}
+.bq .h{font-family:var(--fm);font-size:11px;font-weight:800;letter-spacing:.02em}
+.bq .m{font-size:9px;letter-spacing:.07em;text-transform:uppercase;margin-top:3px;opacity:.9}
+
+.q1{background:var(--reserv);color:#fff;border:1px solid var(--reserv-bd)}
+.q2{background:var(--libre-bg);color:var(--libre-tx);border:1px solid var(--libre-bd);border-left:6px solid var(--reserv)}
+.q3{background:var(--reserv);color:#fff;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+.q4{color:var(--tinta);border:2px solid var(--reserv);
+  background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(196,28,42,.16) 5px 10px)}
+.q5{background:var(--libre-bg);color:var(--libre-tx);border:1px solid var(--reserv-bd);padding-top:20px}
+.q5::before{content:"11:00 – 15:00";position:absolute;top:0;left:0;right:0;height:16px;
+  background:var(--reserv);color:#fff;font-family:var(--fm);font-size:8.5px;font-weight:800;
+  display:flex;align-items:center;padding:0 8px;letter-spacing:.06em}
+.q6{background:var(--reserv);color:#fff;position:relative}
+.q6::before,.q6::after{content:"";position:absolute;width:9px;height:9px;border-color:#fff}
+.q6::before{top:3px;left:3px;border-top:2px solid;border-left:2px solid}
+.q6::after{bottom:3px;right:3px;border-bottom:2px solid;border-right:2px solid}
+
+/* ===== PANELES ===== */
+.pn{height:120px;background:var(--card);position:relative;padding:14px}
+.pn .tt{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.pn .cu{font-size:10.5px;color:var(--tinta2);margin-top:7px;line-height:1.5}
+.p1{border:1px solid var(--tinta)}
+.p2{border:1px solid var(--tinta);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.p3{border:none;border-top:5px solid var(--tinta);border-bottom:1px solid var(--borde);
+  border-left:1px solid var(--borde);border-right:1px solid var(--borde)}
+.p3 .tt{position:absolute;top:-5px;left:14px;background:var(--tinta);color:#fff;padding:3px 9px;font-size:9px}
+.p3 .cu{margin-top:20px}
+.p4{border:1px solid var(--borde)}
+.p4::before{content:"";position:absolute;top:6px;left:6px;right:6px;bottom:6px;border:1px solid var(--borde2);pointer-events:none}
+
+.pie{margin-top:48px;padding-top:20px;border-top:2px solid var(--tinta);font-size:12.5px;
+  line-height:1.7;color:var(--tinta2);max-width:900px}
+.pie b{color:var(--tinta)}
+.pie code{font-family:var(--fm);background:var(--card);padding:1px 6px;border:1px solid var(--borde2)}
+@media(max-width:1100px){.rej.c6{grid-template-columns:repeat(3,minmax(0,1fr))}.rej.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.rej.c6,.rej.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Catálogo de formas</h1>
+<p class="sub">Cada variante está aplicada a los componentes reales del sitio, con la paleta de la Opción 2. Elige por letra: <em>"tarjeta C, bloque E, panel P3"</em>. Se pueden mezclar libremente.</p>
+
+<div class="aviso"><b>Todo lo que ves aquí sale solo de CSS.</b> Ninguna variante toca el HTML ni el JavaScript, así que cambiar de una a otra no puede romper el sitio ni afectar los datos. Las esquinas cortadas usan <code>clip-path</code>, los corchetes y las pestañas son pseudo-elementos.</div>
+
+<!-- ============ TARJETA-DÍA ============ -->
+<h2>Tarjeta-día · columna de la semana</h2>
+<p class="h2n">Es el componente que más se repite: seis por semana, y es donde el alumno pasa la vista primero.</p>
+
+<div class="rej c6">
+  <div class="item v-a">
+    <div class="et"><span class="k">A</span><span class="n">Caja simple</span></div>
+    <div class="dia"><div class="cab"><span class="d">MIÉ</span><span class="n">5</span></div>
+      <div class="b l"><div class="t">09:00–14:00</div><div class="c">Libre</div></div>
+      <div class="b o"><div class="t">14:00–17:00</div><div class="c">CAD/CAM</div></div>
+      <div class="b x"><div class="t">18:00–21:00</div><div class="c">Limpieza</div></div></div>
+    <p class="desc">La actual. Borde uniforme, sin adornos. Neutra y silenciosa.</p>
+  </div>
+
+  <div class="item v-b">
+    <div class="et"><span class="k">B</span><span class="n">Esquina cortada</span></div>
+    <div class="dia"><div class="cab"><span class="d">MIÉ</span><span class="n">5</span></div>
+      <div class="b l"><div class="t">09:00–14:00</div><div class="c">Libre</div></div>
+      <div class="b o"><div class="t">14:00–17:00</div><div class="c">CAD/CAM</div></div>
+      <div class="b x"><div class="t">18:00–21:00</div><div class="c">Limpieza</div></div></div>
+    <p class="desc">Chaflán superior derecho. El gesto más característico del techwear.</p>
+  </div>
+
+  <div class="item v-c">
+    <div class="et"><span class="k">C</span><span class="n">Cabecera invertida</span></div>
+    <div class="dia"><div class="cab"><span class="d">MIÉ</span><span class="n">5</span></div>
+      <div class="b l"><div class="t">09:00–14:00</div><div class="c">Libre</div></div>
+      <div class="b o"><div class="t">14:00–17:00</div><div class="c">CAD/CAM</div></div>
+      <div class="b x"><div class="t">18:00–21:00</div><div class="c">Limpieza</div></div></div>
+    <p class="desc">El día vive dentro de una barra grafito. Ancla la columna y separa mejor los seis días.</p>
+  </div>
+
+  <div class="item v-d">
+    <div class="et"><span class="k">D</span><span class="n">Corchetes</span></div>
+    <div class="dia"><div class="marco"></div><div class="cab"><span class="d">MIÉ</span><span class="n">5</span></div>
+      <div class="b l"><div class="t">09:00–14:00</div><div class="c">Libre</div></div>
+      <div class="b o"><div class="t">14:00–17:00</div><div class="c">CAD/CAM</div></div>
+      <div class="b x"><div class="t">18:00–21:00</div><div class="c">Limpieza</div></div></div>
+    <p class="desc">Solo las cuatro esquinas, sin borde continuo. Lenguaje de visor o mira.</p>
+  </div>
+
+  <div class="item v-e">
+    <div class="et"><span class="k">E</span><span class="n">Pestaña lateral</span></div>
+    <div class="dia"><div class="pest"><span>MIÉ 5</span></div>
+      <div class="b l"><div class="t">09:00–14:00</div><div class="c">Libre</div></div>
+      <div class="b o"><div class="t">14:00–17:00</div><div class="c">CAD/CAM</div></div>
+      <div class="b x"><div class="t">18:00–21:00</div><div class="c">Limpieza</div></div></div>
+    <p class="desc">El día pasa a una pestaña vertical. Gana altura útil, pierde tamaño de cifra.</p>
+  </div>
+
+  <div class="item v-f">
+    <div class="et"><span class="k">F</span><span class="n">Borde asimétrico</span></div>
+    <div class="dia"><div class="cab"><span class="d">MIÉ</span><span class="n">5</span></div>
+      <div class="b l"><div class="t">09:00–14:00</div><div class="c">Libre</div></div>
+      <div class="b o"><div class="t">14:00–17:00</div><div class="c">CAD/CAM</div></div>
+      <div class="b x"><div class="t">18:00–21:00</div><div class="c">Limpieza</div></div></div>
+    <p class="desc">Grueso arriba y a la izquierda, fino abajo. Da dirección de lectura sin adornos.</p>
+  </div>
+</div>
+
+<!-- ============ BLOQUE ============ -->
+<h2>Bloque de reserva</h2>
+<p class="h2n">El elemento que carga el estado. Su forma es lo que separa reservado de libre y de bloqueado cuando el color no alcanza.</p>
+
+<div class="rej c6">
+  <div class="item"><div class="et"><span class="k">A</span><span class="n">Relleno pleno</span></div>
+    <div class="caja"><div class="bq q1"><div class="h">11:00 – 15:00</div><div class="m">CAD/CAM</div></div></div>
+    <p class="desc">La actual. Máxima presencia, el estado se lee de lejos.</p></div>
+
+  <div class="item"><div class="et"><span class="k">B</span><span class="n">Barra lateral</span></div>
+    <div class="caja"><div class="bq q2"><div class="h">11:00 – 15:00</div><div class="m">CAD/CAM</div></div></div>
+    <p class="desc">Fondo claro y barra gruesa de color. Más liviano, mejor para días muy cargados.</p></div>
+
+  <div class="item"><div class="et"><span class="k">C</span><span class="n">Doble chaflán</span></div>
+    <div class="caja"><div class="bq q3"><div class="h">11:00 – 15:00</div><div class="m">CAD/CAM</div></div></div>
+    <p class="desc">Esquinas cortadas en diagonal opuesta. El más marcado del conjunto.</p></div>
+
+  <div class="item"><div class="et"><span class="k">D</span><span class="n">Trama y contorno</span></div>
+    <div class="caja"><div class="bq q4"><div class="h">11:00 – 15:00</div><div class="m">CAD/CAM</div></div></div>
+    <p class="desc">Sin relleno macizo. Deja ver la retícula por debajo; el más sobrio.</p></div>
+
+  <div class="item"><div class="et"><span class="k">E</span><span class="n">Cinta superior</span></div>
+    <div class="caja"><div class="bq q5"><div class="m" style="margin-top:2px">CAD/CAM</div><div class="m">J. ANGLAS</div></div></div>
+    <p class="desc">La hora en una cinta de color, el contenido en claro debajo. El que más texto admite.</p></div>
+
+  <div class="item"><div class="et"><span class="k">F</span><span class="n">Corchetes</span></div>
+    <div class="caja"><div class="bq q6"><div class="h">11:00 – 15:00</div><div class="m">CAD/CAM</div></div></div>
+    <p class="desc">Relleno pleno con marcas en las esquinas. Coherente con la tarjeta D.</p></div>
+</div>
+
+<!-- ============ PANEL ============ -->
+<h2>Panel · contenedor de cada zona</h2>
+<p class="h2n">El marco de la barra lateral, del calendario y de la ficha. Define el tono general antes que cualquier otra cosa.</p>
+
+<div class="rej c4">
+  <div class="item"><div class="et"><span class="k">P1</span><span class="n">Marco simple</span></div>
+    <div class="pn p1"><div class="tt">Cronograma</div><div class="cu">Borde uniforme de 1 px. El actual.</div></div></div>
+  <div class="item"><div class="et"><span class="k">P2</span><span class="n">Chaflán</span></div>
+    <div class="pn p2"><div class="tt">Cronograma</div><div class="cu">Esquina cortada, a juego con la tarjeta B.</div></div></div>
+  <div class="item"><div class="et"><span class="k">P3</span><span class="n">Título montado</span></div>
+    <div class="pn p3"><div class="tt">Cronograma</div><div class="cu">El título se monta sobre el borde superior, como una etiqueta de archivo.</div></div></div>
+  <div class="item"><div class="et"><span class="k">P4</span><span class="n">Doble marco</span></div>
+    <div class="pn p4"><div class="tt">Cronograma</div><div class="cu">Filete interior. Lenguaje de lámina técnica.</div></div></div>
+</div>
+
+<div class="pie">
+  <b>Cómo elegir.</b> Respóndeme con las letras, por ejemplo: <code>tarjeta C · bloque B · panel P3</code>. Se pueden combinar sin restricción, aunque algunas se acompañan mejor — la tarjeta <b>B</b> con el panel <b>P2</b> comparten el chaflán, y la tarjeta <b>D</b> con el bloque <b>F</b> comparten los corchetes.<br><br>
+  <b>Una advertencia útil.</b> El bloque <b>D</b> (trama y contorno) es el único que <em>no</em> puede usarse para reservado: el bloqueado ya usa trama diagonal, y tener dos estados rayados los vuelve indistinguibles en escala de grises. Si eliges D para reservado, el bloqueado tendría que pasar a relleno macizo — se puede, pero conviene decidirlo a propósito.<br><br>
+  Y si ninguna te convence, dime qué gesto buscas y lo agrego al catálogo. Esto no es una lista cerrada.
+</div>
+
+</div>
+</body>
+</html>

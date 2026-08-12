@@ -1,0 +1,521 @@
+/* ============================================================================
+   OPCIÓN 3 — "Nube"
+   Guardada el 2026-08-10. Base: dashboard SugarCRM de Ron Design + lámina de
+   marca (fuente Lufga). Fidelidad literal: radio grande, sombras difusas,
+   paneles anidados con degradado, cromo negro, geométrica ligera.
+
+   Combinación de forma: tarjeta F (bloques a sangre) · bloque A (relleno
+   pleno) · panel 2 (degradado lavanda).
+
+   ESQUEMA DE COLOR B — verde = reservado. Elegido por Jose el 2026-08-10
+   sobre la recomendación contraria. Ver la nota "RIESGO ASUMIDO" abajo.
+
+   Estados            relleno              texto        contraste
+     libre            #FFFFFF              #10141A       18.47:1
+     reservado        #86AF93              #10141A        7.53:1
+     bloqueado        #10141A + trama      #FFFFFF       18.47:1
+     cerrado (mes)    #C2C7D1              #10141A       10.89:1
+   Énfasis "ahora": azul #44649D (5.91 sobre blanco)
+
+   Para activarla: copiar este archivo sobre css/estilos.css
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   TIPOGRAFÍA
+   Poppins sustituye a Lufga (de pago). Se carga desde Google Fonts para no
+   tocar index.html y mantener las opciones intercambiables.
+
+   DEUDA CONOCIDA: esto añade una petición a fonts.googleapis y otra a
+   fonts.gstatic antes de pintar el texto. Para producción hay que
+   autoalojarla: descargar el subconjunto latino en woff2 (~20 KB), dejarlo en
+   assets/ y reemplazar este @import por un @font-face con font-display:swap.
+   Mientras tanto el stack de respaldo mantiene el sitio legible si la fuente
+   no llega.
+   -------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+:root{
+  /* ---- superficies ---- */
+  --bg:#E4E4E4;          /* campo */
+  --card:#FFFFFF;        /* tarjeta */
+  --panel:#EEF0F7;       /* panel anidado, claro */
+  --panel2:#E9EAF2;      /* panel anidado, oscuro (fin del degradado) */
+
+  /* ---- tinta ---- */
+  --tinta:#10141A;       /* 18.47 sobre card · 14.53 sobre campo */
+  --tinta2:#585E68;      /* 6.53 sobre card · 5.73 sobre panel */
+  --tinta3:#5F656D;      /* rótulos: 5.88 card · 5.17 panel · 4.63 campo */
+
+  /* En esta opción los bordes casi no existen: la separación la dan las
+     sombras. Los que quedan son filos de 1 px muy tenues. */
+  --borde:rgba(16,20,26,.09);
+  --borde2:rgba(16,20,26,.06);
+  --borde-f:rgba(16,20,26,.14);
+  --linea:rgba(16,20,26,.055);
+
+  /* ---- estados — ESQUEMA B ----
+     RIESGO ASUMIDO: la separación entre libre (#FFFFFF) y reservado (#86AF93)
+     es de 2.45:1, por debajo del umbral de 3:1. Es la más baja de los tres
+     esquemas evaluados. Por eso el reservado NO se distingue solo por color:
+       · lleva la palabra "Reservado" en el rótulo (regla más abajo),
+       · lleva un filo izquierdo de 3 px en verde oscuro,
+       · es el único relleno macizo claro; el libre es la propia tarjeta.
+     Quitar cualquiera de las tres cosas rompe la lectura en escala de grises
+     y para quien tenga daltonismo. No es decoración.
+
+     Advertencia adicional, ya conversada: en interfaces de reserva el verde
+     significa "disponible". Aquí significa lo contrario. El rótulo explícito
+     es lo que sostiene la decisión.
+
+     El verde oscuro --reserv-bd está calculado para que el filo se vea CONTRA
+     su propio relleno: 3.34:1 sobre el verde. Un tono intermedio (#345E46)
+     daba 3.02, al filo del umbral; se bajó a #305741 para tener margen.     */
+  --libre-bg:#FFFFFF;  --libre-bd:rgba(16,20,26,.14); --libre-tx:#10141A;
+  --reserv:#86AF93;    --reserv-bd:#305741;           --reserv-cl:#D9E9DE;
+  --bloq:#10141A;      --bloq-2:#1E242E;              --bloq-bd:#10141A;
+  --cerr:#C2C7D1;
+
+  /* El azul es cromo: "ahora", selección, enlaces. Nunca es un estado. */
+  --acento:#44649D;    --acento-cl:#E7EDF8;
+
+  /* ---- forma ---- */
+  --r:20px;   /* panel */
+  --r2:14px;  /* tarjeta-día, tarjetas internas */
+  --r3:10px;  /* bloques sueltos, chips */
+  --pill:999px;
+  --hh:46px;
+
+  --so-1:0 1px 2px rgba(16,20,26,.05);
+  --so-2:0 1px 2px rgba(16,20,26,.04), 0 6px 18px rgba(16,20,26,.07);
+  --so-3:0 2px 4px rgba(16,20,26,.04), 0 14px 40px rgba(16,20,26,.09);
+
+  --f:Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fm:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--f);background:var(--bg);color:var(--tinta);
+  -webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden;
+  font-weight:400;letter-spacing:-.005em}
+.mono{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+
+:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:var(--r3)}
+.saltar{position:absolute;left:-999px;top:0;z-index:60;background:var(--tinta);color:#fff;
+  padding:11px 18px;font-size:12px;font-weight:500;border-radius:0 0 var(--r3) 0}
+.saltar:focus{left:0}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- encabezado: barra carbón, píldoras a la derecha ---------- */
+.top{position:sticky;top:0;z-index:40;background:var(--tinta);color:#fff;
+  padding:13px 22px;display:flex;align-items:center;gap:16px}
+.marca{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.marca .dot{width:10px;height:10px;background:var(--reserv);border-radius:var(--pill);flex:none}
+.marca .t{font-size:16px;font-weight:500;letter-spacing:-.025em;line-height:1.1;color:#fff}
+.marca .t small{display:block;font-size:10px;font-weight:300;letter-spacing:.02em;
+  color:#C7CBD2;margin-top:1px}
+.top .sp{flex:1}
+.ts{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:400;
+  color:#C7CBD2;white-space:nowrap;background:rgba(255,255,255,.08);
+  padding:7px 14px;border-radius:var(--pill)}
+.ts .pt{width:7px;height:7px;border-radius:var(--pill);background:var(--reserv);flex:none}
+.ts .pt.viejo{background:#E0A05C}
+.ts.actualizando .pt{animation:pulso 1s ease-in-out infinite}
+.btn-r{border:0;background:rgba(255,255,255,.12);border-radius:var(--pill);
+  min-width:28px;height:28px;font-size:13px;color:#fff;cursor:pointer;line-height:1;flex:none;
+  display:grid;place-items:center}
+.btn-r:hover{background:rgba(255,255,255,.22)}
+.btn-r:active{transform:scale(.94)}
+
+/* ---------- banner de caché ---------- */
+#banner:empty{display:none}
+.banner{background:var(--reserv);padding:12px 22px;display:flex;gap:11px;align-items:flex-start;
+  animation:bajar .2s cubic-bezier(.32,.72,0,1);color:var(--tinta)}
+.banner .i{font-size:14px;line-height:1.3;flex:none}
+.banner .tx{font-size:12.5px;line-height:1.5;font-weight:300}
+.banner .tx b{display:block;font-size:12px;font-weight:600;margin-bottom:2px;letter-spacing:-.01em}
+
+/* ---------- retícula ---------- */
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:18px;
+  padding:20px 22px 34px;align-items:start;max-width:none;width:100%}
+#centro{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{background:var(--card);border:0;border-radius:var(--r);box-shadow:var(--so-2);overflow:hidden}
+/* PANEL 2: el contenedor del calendario lleva el degradado lavanda de la
+   referencia; las tarjetas-día blancas se apoyan encima. */
+#calendario{background:linear-gradient(165deg,var(--panel) 0%,var(--panel2) 100%)}
+
+/* ---------- lateral ---------- */
+.buscador{padding:12px 12px 8px}
+.buscador input{width:100%;border:0;border-radius:var(--pill);
+  padding:12px 16px;font:inherit;font-size:12.5px;font-weight:400;
+  color:var(--tinta);background:var(--panel);letter-spacing:-.01em}
+.buscador input::placeholder{color:var(--tinta3);font-weight:300}
+.buscador input:focus{outline:2px solid var(--acento);outline-offset:1px}
+.grupo-vacio{padding:16px 18px;font-size:12px;font-weight:300;color:var(--tinta2)}
+.gh{display:flex;align-items:center;gap:10px;padding:13px 14px;margin:2px 8px;
+  cursor:pointer;background:transparent;width:calc(100% - 16px);text-align:left;border:0;
+  border-radius:var(--r3);transition:background-color .18s cubic-bezier(.32,.72,0,1)}
+.gh:hover{background:rgba(16,20,26,.04)}
+.gh .chev{font-size:8px;color:var(--tinta3);width:9px;flex:none;
+  transition:transform .22s cubic-bezier(.32,.72,0,1)}
+.gh[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.gh .gn{font-size:13px;font-weight:500;letter-spacing:-.015em;flex:1}
+/* Contador de grupo visible: en esta opción el lateral sí lleva el "3 de 5
+   libres" — es lo que sostiene haber eliminado la pestaña "Ahora mismo". */
+.gh .cnt{font-size:11px;font-weight:300;color:var(--tinta2)}
+.gh .cnt em{font-style:normal;font-weight:500;color:var(--acento)}
+.gh[aria-expanded="true"]{background:var(--panel)}
+.rec{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:2px 8px;
+  cursor:pointer;background:transparent;width:calc(100% - 16px);text-align:left;border:0;
+  border-radius:var(--r3);transition:background-color .18s cubic-bezier(.32,.72,0,1)}
+.rec:hover{background:rgba(16,20,26,.035)}
+.rec .est{display:block;width:7px;height:7px;border-radius:var(--pill);flex:none}
+.rec .n{font-size:12.5px;line-height:1.35;font-weight:400;letter-spacing:-.01em;flex:1}
+.rec .s{display:block;font-size:10.5px;font-weight:300;color:var(--tinta2)}
+.rec.on{background:var(--tinta)}
+.rec.on .n{font-weight:500;color:#fff}
+.rec.on .s{color:rgba(255,255,255,.72)}
+.rec:active{transform:scale(.985)}
+.e-libre{background:#3E9B6B}   .t-libre{color:#2E6B45}
+.e-ocup{background:var(--reserv-bd)} .t-ocup{color:var(--reserv-bd)}
+.e-bloq{background:var(--tinta3)}    .t-bloq{color:var(--tinta2)}
+.e-cerr{background:var(--cerr)}      .t-cerr{color:var(--tinta3)}
+.rec.on .e-bloq{background:rgba(255,255,255,.5)}
+
+/* ---------- cabecera de zona ---------- */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 20px 14px;flex-wrap:wrap}
+.cab h3{font-size:19px;font-weight:500;letter-spacing:-.03em;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:6px}
+.nav button{width:38px;height:38px;border:0;border-radius:var(--pill);
+  display:grid;place-items:center;font-size:14px;color:var(--tinta);cursor:pointer;
+  background:var(--card);box-shadow:var(--so-1);
+  transition:box-shadow .18s cubic-bezier(.32,.72,0,1),transform .12s cubic-bezier(.32,.72,0,1)}
+.nav button:hover{box-shadow:var(--so-2)}
+.nav button:active{transform:scale(.94)}
+.nav .hoy{width:auto;padding:0 18px;font-size:12.5px;font-weight:500;letter-spacing:-.01em}
+.conm{display:inline-flex;background:var(--card);border-radius:var(--pill);
+  padding:4px;box-shadow:var(--so-1);gap:2px}
+.conm button{font-size:12.5px;font-weight:500;letter-spacing:-.01em;
+  padding:8px 18px;border-radius:var(--pill);color:var(--tinta2);cursor:pointer;border:0;
+  background:transparent;transition:background-color .2s cubic-bezier(.32,.72,0,1),color .2s}
+.conm button.on{background:var(--tinta);color:#fff}
+.conm button:not(.on):hover{color:var(--tinta)}
+.conm button:active{transform:scale(.97)}
+
+/* ---------- SEMANA ---------- */
+.sem{padding:6px 20px 20px}
+.sem-head{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 12px;margin-bottom:10px}
+.sem-head>div{text-align:left;min-width:0}
+.sem-head .dl{font-size:9.5px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3)}
+.sem-head .dn{font-size:26px;font-weight:500;letter-spacing:-.04em;line-height:1;margin-top:2px}
+.sem-head .act .dn{color:var(--acento)}
+.sem-head .act .dl{color:var(--acento)}
+.sem-head .dens{display:none}
+
+/* Rampa de ocupación del mes. El segmento vacío es casi del color de la
+   tarjeta, así que se ve por su BORDE, no por su relleno. */
+.dens i{border-radius:3px;background:var(--card);display:block;border:1px solid var(--libre-bd)}
+.dens i.p{background:var(--reserv-cl);border-color:var(--reserv-bd)}
+.dens i.f{background:var(--reserv);border-color:var(--reserv-bd)}
+.dens i.x{border-color:var(--bloq);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 3px,var(--bloq-2) 3px 6px)}
+
+/* Leyenda compartida por semana y mes. Las muestras son globales, no
+   anidadas: la franja de resumen del detalle vive fuera de .leyenda-est. */
+.leyenda-est{display:flex;gap:20px;flex-wrap:wrap;align-items:center;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--borde2)}
+.leyenda-est span{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:300;
+  color:var(--tinta2)}
+.leyenda-est i{width:24px;height:14px;border-radius:5px;display:block;flex:none}
+.k-libre{background:var(--card);border:1px solid var(--libre-bd)}
+.k-reserv{background:var(--reserv);box-shadow:inset 3px 0 0 var(--reserv-bd)}
+.k-bloq{background:var(--bloq);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)}
+.k-parcial{background:var(--reserv-cl);border:1px solid var(--reserv-bd)}
+.k-ahora{background:var(--acento);height:4px;border-radius:2px}
+.leyenda-est .k-ahora{height:4px}
+
+.sem-body{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 12px}
+
+/* Las etiquetas de hora se alinean con su LÍNEA, no con el centro del hueco. */
+.ejeh{display:grid;grid-template-rows:repeat(12,var(--hh))}
+.ejeh span{font-size:10px;font-weight:400;color:var(--tinta3);text-align:right;padding-right:12px;
+  align-self:start;line-height:1;transform:translateY(-50%);
+  font-variant-numeric:tabular-nums;font-family:var(--fm)}
+
+/* TARJETA-DÍA · variante F: los bloques van a sangre, sin margen interno.
+   Recupera ~18 % de superficie útil frente a la variante A, que es lo que
+   cuesta el radio grande en un celular de 360 px. */
+.dia{position:relative;display:grid;grid-template-rows:repeat(720,1fr);height:calc(var(--hh)*12);
+  background-color:var(--card);
+  background-image:repeating-linear-gradient(to bottom,var(--linea) 0,var(--linea) 1px,transparent 1px,transparent var(--hh));
+  background-repeat:repeat-y;background-size:100% calc(var(--hh)*12);
+  border:0;border-radius:var(--r2);box-shadow:var(--so-2);
+  cursor:pointer;container-type:inline-size;overflow:hidden;padding:0;text-align:left;
+  transition:box-shadow .2s cubic-bezier(.32,.72,0,1),transform .14s cubic-bezier(.32,.72,0,1)}
+.dia.act{box-shadow:var(--so-3),0 0 0 2px var(--acento)}
+.dia:hover:not(.act){box-shadow:var(--so-3)}
+.dia:active{transform:scale(.992)}
+
+/* BLOQUE · variante A: relleno pleno, a sangre dentro de la tarjeta. */
+.blk{margin:0;border-radius:0;padding:6px 10px;overflow:hidden;z-index:2;min-height:0;
+  position:relative}
+.blk .bt{font-size:10.5px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.blk .bc{font-size:9.5px;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-weight:300;opacity:.8}
+
+.blk.l{background:var(--libre-bg);color:var(--libre-tx);
+  box-shadow:inset 0 -1px 0 var(--borde2)}
+.blk.o{background:var(--reserv);color:var(--tinta);
+  box-shadow:inset 3px 0 0 var(--reserv-bd)}
+.blk.b{background:var(--bloq);color:#FFF;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.11) 0 5px,transparent 5px 11px)}
+
+/* CONDICIÓN DEL ESQUEMA B.
+   semana.js escribe el curso en .bc y solo pone "Reservado" cuando no hay
+   curso. Con el verde ocupando el lugar del rojo, la palabra tiene que estar
+   SIEMPRE: es lo que impide que un alumno lea "verde = puedo usarla".
+   Se añade sobre la línea de la hora (.bt), que nunca lleva esa palabra, así
+   que no se duplica — y no hace falta tocar el JavaScript.
+   NO BORRAR sin cambiar antes el esquema de color.                         */
+.blk.o .bt::after{content:" · Reservado";font-weight:300;opacity:.85}
+
+/* Bajo 112 px de ancho de tarjeta el rótulo no cabe: se oculta y el estado
+   queda en el color, el filo y la trama. Mismo componente en escritorio y
+   celular, sin variante móvil. */
+@container (max-width:112px){ .blk .bt,.blk .bc{display:none} .blk{padding:0} }
+
+.ahora-l{position:absolute;left:0;right:0;height:2px;background:var(--acento);z-index:5;pointer-events:none}
+.ahora-l::before{content:"";position:absolute;left:0;top:-3px;width:8px;height:8px;
+  border-radius:var(--pill);background:var(--acento);animation:latido 2.4s ease-out infinite}
+.cerrado-n{margin-top:14px;font-size:11px;font-weight:300;color:var(--tinta3);text-align:center}
+
+/* ---------- DETALLE: riel ---------- */
+.det{padding:18px 20px 20px}
+.det-h{font-size:17px;font-weight:500;letter-spacing:-.025em;margin-bottom:14px}
+.det-h em{font-style:normal;font-weight:300;color:var(--tinta2);margin-left:9px;font-size:12.5px}
+.resumen{border:0;border-radius:var(--r2);padding:0;margin-bottom:18px;
+  background:var(--panel);overflow:hidden}
+.res-top{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+.res-top b{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:500;
+  letter-spacing:-.01em;padding:14px 18px;flex:1;min-width:150px}
+.res-top b i{width:14px;height:14px;border-radius:4px;display:block;flex:none}
+.res-prox{padding:13px 18px;font-size:12px;font-weight:300;color:var(--tinta2);
+  background:var(--acento-cl)}
+.res-prox strong{color:var(--acento);font-weight:600;font-variant-numeric:tabular-nums;font-size:13.5px}
+.det-cerrado{border:0;border-radius:var(--r2);padding:30px 18px;text-align:center;
+  font-size:12.5px;font-weight:300;color:var(--tinta2);background:var(--panel)}
+
+.riel{display:grid;grid-template-columns:70px 24px minmax(0,1fr);align-items:stretch}
+.rw{display:contents}
+.rw .hr{font-size:12.5px;font-weight:500;text-align:right;padding:16px 12px 16px 0;
+  font-variant-numeric:tabular-nums;font-family:var(--fm);color:var(--tinta2);white-space:nowrap}
+.rw .rl{position:relative;display:flex;justify-content:center}
+.rw .rl::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--borde);border-radius:2px}
+.rw:first-child .rl::before{top:20px}
+.rw:last-child .rl::before{bottom:calc(100% - 20px)}
+.rw .nd{width:11px;height:11px;border-radius:var(--pill);background:var(--card);
+  box-shadow:0 0 0 2px var(--borde-f);margin-top:19px;z-index:2;position:relative}
+.rw .co{padding:15px 0 15px 8px;border-bottom:1px solid var(--borde2);min-width:0}
+.rw:last-child .co{border-bottom:none}
+.rw .t1{font-size:14.5px;font-weight:500;line-height:1.3;letter-spacing:-.02em}
+.rw .t2{font-size:12px;color:var(--tinta2);margin-top:3px;line-height:1.45;font-weight:300}
+.rw .tag{display:inline-block;font-size:10.5px;font-weight:500;letter-spacing:-.01em;
+  padding:4px 12px;border-radius:var(--pill);margin-bottom:6px}
+.rw.l .nd{box-shadow:0 0 0 2px var(--libre-bd);background:var(--card)}
+.rw.l .tag{color:var(--tinta);background:var(--panel)}
+.rw.o .nd{background:var(--reserv);box-shadow:0 0 0 2px var(--reserv-bd)}
+.rw.o .tag{background:var(--reserv);color:var(--tinta)}
+.rw.b .nd{background:var(--bloq);box-shadow:0 0 0 2px var(--bloq)}
+.rw.b .tag{color:#FFF;background:var(--bloq);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+
+/* Campos etiquetados de la reserva */
+.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin-top:9px}
+.campos dt{font-size:10.5px;font-weight:400;color:var(--tinta3);white-space:nowrap;padding-top:2px}
+.campos dd{font-size:12.5px;font-weight:400;color:var(--tinta);line-height:1.35;min-width:0}
+.campos dd.alu{font-size:14px;font-weight:500;letter-spacing:-.015em}
+.rw.now .hr{color:var(--acento);font-weight:600}
+.rw.now .nd{background:var(--acento);box-shadow:0 0 0 4px rgba(68,100,157,.22)}
+
+/* ---------- ficha ---------- */
+.ficha{padding:20px}
+.ficha .ic2{width:44px;height:44px;border-radius:var(--r3);background:var(--tinta);
+  display:grid;place-items:center;margin-bottom:14px;color:#fff}
+.ficha .ic2 svg{width:21px;height:21px}
+.ficha h4{font-size:19px;font-weight:500;line-height:1.2;letter-spacing:-.03em;margin-bottom:10px}
+.ficha .g{display:inline-block;font-size:11px;font-weight:400;color:var(--tinta2);
+  background:var(--panel);padding:6px 14px;border-radius:var(--pill);margin-bottom:16px}
+.estado-box{border-radius:var(--r2);padding:14px 16px;margin-bottom:16px;border:0}
+.estado-box .a{font-size:13px;font-weight:500;letter-spacing:-.015em}
+.estado-box .b{font-size:11.5px;margin-top:4px;font-weight:300;opacity:.85}
+.estado-box.libre{background:var(--card);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--libre-bd)}
+.estado-box.ocup{background:var(--reserv);color:var(--tinta);box-shadow:inset 4px 0 0 var(--reserv-bd)}
+.estado-box.bloq{color:#FFF;background:var(--bloq);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.11) 0 6px,transparent 6px 13px)}
+.estado-box.cerr{background:var(--cerr);color:var(--tinta)}
+/* El mismo rótulo obligatorio del esquema B, aquí en la ficha. */
+.estado-box.ocup .a::after{content:" · Reservado";font-weight:300;opacity:.8}
+
+.cond-acc{margin:0}
+.cond-t{font-size:11.5px;font-weight:500;color:var(--tinta2);letter-spacing:-.01em;
+  margin-bottom:12px;padding-top:16px;border-top:1px solid var(--borde2);cursor:pointer;
+  display:flex;align-items:center;gap:8px;list-style:none}
+.cond-t::-webkit-details-marker{display:none}
+.cond-t .chev{font-size:7px;transition:transform .22s cubic-bezier(.32,.72,0,1)}
+.cond-acc[open] .cond-t .chev{transform:rotate(90deg)}
+.cond{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.cond li{font-size:12px;line-height:1.55;color:var(--tinta2);font-weight:300;padding-left:17px;position:relative}
+.cond li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;
+  border-radius:var(--pill);background:var(--acento)}
+.sim{display:flex;align-items:center;gap:11px;background:var(--acento);color:#fff;
+  border:0;border-radius:var(--r3);padding:14px 16px;font-size:12.5px;font-weight:500;
+  letter-spacing:-.01em;text-decoration:none;margin-top:4px;box-shadow:var(--so-1);
+  transition:box-shadow .18s cubic-bezier(.32,.72,0,1),transform .12s cubic-bezier(.32,.72,0,1)}
+.sim:hover{box-shadow:var(--so-3)}
+.sim:active{transform:scale(.97)}
+.sim small{display:block;font-weight:300;font-size:10.5px;opacity:.82;margin-top:2px}
+.sim .ar{margin-left:auto}
+
+/* ---------- MES ---------- */
+.mes{padding:6px 20px 20px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:9px}
+.dow span{text-align:center;font-size:10px;font-weight:500;color:var(--tinta3);letter-spacing:.12em}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.dm{border:0;border-radius:var(--r3);padding:10px 8px 11px;min-height:70px;
+  display:flex;flex-direction:column;gap:9px;cursor:pointer;background:var(--card);
+  text-align:center;box-shadow:var(--so-1);
+  transition:box-shadow .18s cubic-bezier(.32,.72,0,1),transform .12s cubic-bezier(.32,.72,0,1)}
+.dm:hover{box-shadow:var(--so-2)}
+.dm:active{transform:scale(.97)}
+.dm .num{font-size:16px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.dm .dens{height:15px;gap:3px}
+.dm.off{background:transparent;box-shadow:none;cursor:default}
+.dm.off .num{color:var(--cerr)}
+.dm.dom{background:var(--panel);box-shadow:none;cursor:default}
+.dm.dom .num{color:var(--tinta3)}
+.dm.act{box-shadow:var(--so-2),0 0 0 2px var(--acento)}
+.dm.hoy .num::after{content:"";display:block;width:16px;height:3px;border-radius:2px;
+  background:var(--acento);margin:4px auto 0}
+.mes-ley{display:flex;gap:18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--borde2);flex-wrap:wrap}
+.mes-ley span{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:300;color:var(--tinta2)}
+.mes-ley i{width:12px;height:12px;border-radius:4px;display:block}
+
+/* ---------- estados de interfaz ---------- */
+.aviso-c{padding:44px 24px;text-align:center;color:var(--tinta2)}
+.aviso-c .em{font-size:26px;margin-bottom:14px}
+.aviso-c h3{font-size:15px;font-weight:500;letter-spacing:-.02em;color:var(--tinta);margin-bottom:9px}
+.aviso-c p{font-size:12.5px;line-height:1.6;font-weight:300;max-width:340px;margin:0 auto 18px}
+.aviso-c .btn{display:inline-block;background:var(--tinta);color:#fff;border:0;
+  border-radius:var(--pill);padding:12px 24px;font-size:12.5px;font-weight:500;
+  letter-spacing:-.01em;cursor:pointer;box-shadow:var(--so-2)}
+.aviso-c .btn:hover{box-shadow:var(--so-3)}
+.aviso-c .btn:active{transform:scale(.97)}
+.nota-vacio{padding:14px 18px;font-size:11.5px;font-weight:300;color:var(--tinta2);background:var(--panel)}
+
+.sk{background:linear-gradient(90deg,var(--panel) 25%,var(--card) 37%,var(--panel) 63%);
+  background-size:400% 100%;animation:brillo 1.4s ease infinite;border-radius:var(--r3)}
+.sk-fila{height:40px;margin:10px 14px}
+.sk-cal{height:380px;margin:18px}
+.sk-linea{height:14px;margin:11px 18px}
+
+/* ============================================================================
+   MOVIMIENTO
+   Curva única cubic-bezier(.32,.72,0,1) — arranca rápido y frena largo. Nunca
+   ease-in: retrasa el inicio justo cuando el ojo está mirando. Todo por debajo
+   de 300 ms salvo el latido, que es señal de vida y por eso es lento y tenue.
+   Solo transform y opacity: las dos propiedades que no fuerzan relayout.
+   ========================================================================== */
+@keyframes brillo{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes bajar{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes entrar{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes crecer{from{opacity:0;transform:scaleY(.82)}to{opacity:1;transform:none}}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(68,100,157,.5)}
+  70%{box-shadow:0 0 0 8px rgba(68,100,157,0)}100%{box-shadow:0 0 0 0 rgba(68,100,157,0)}}
+
+/* 1. Las tarjetas-día entran escalonadas al cambiar de semana o de recurso.
+      Dice: "esto que estás viendo se acaba de recalcular". */
+.dia{animation:entrar .22s cubic-bezier(.32,.72,0,1) both}
+.dia:nth-child(2){animation-delay:0s}     .dia:nth-child(3){animation-delay:.03s}
+.dia:nth-child(4){animation-delay:.06s}   .dia:nth-child(5){animation-delay:.09s}
+.dia:nth-child(6){animation-delay:.12s}   .dia:nth-child(7){animation-delay:.15s}
+
+/* 2. Los bloques crecen desde su borde superior, sobre el eje de horas.
+      Dice: "esto está anclado al tiempo, no puesto encima". */
+.blk{animation:crecer .2s cubic-bezier(.32,.72,0,1) both;animation-delay:.14s;transform-origin:top}
+
+/* 3. Las filas del riel entran en orden cronológico, de arriba abajo.
+      Dice: "el día transcurre en esta dirección". */
+.rw .hr,.rw .rl,.rw .co{animation:entrar .18s cubic-bezier(.32,.72,0,1) both}
+.rw:nth-child(1) .hr,.rw:nth-child(1) .rl,.rw:nth-child(1) .co{animation-delay:.02s}
+.rw:nth-child(2) .hr,.rw:nth-child(2) .rl,.rw:nth-child(2) .co{animation-delay:.06s}
+.rw:nth-child(3) .hr,.rw:nth-child(3) .rl,.rw:nth-child(3) .co{animation-delay:.10s}
+.rw:nth-child(4) .hr,.rw:nth-child(4) .rl,.rw:nth-child(4) .co{animation-delay:.14s}
+.rw:nth-child(5) .hr,.rw:nth-child(5) .rl,.rw:nth-child(5) .co{animation-delay:.18s}
+.rw:nth-child(n+6) .hr,.rw:nth-child(n+6) .rl,.rw:nth-child(n+6) .co{animation-delay:.22s}
+
+/* 4. Los recursos aparecen al desplegar su grupo. Dice: "esto salió de ahí". */
+.rec{animation:entrar .16s cubic-bezier(.32,.72,0,1) both}
+.rec:nth-of-type(2){animation-delay:.02s}  .rec:nth-of-type(3){animation-delay:.04s}
+.rec:nth-of-type(4){animation-delay:.06s}  .rec:nth-of-type(5){animation-delay:.08s}
+
+/* 5. El punto de "ahora" late despacio. Es lo único que dice que el dato está
+      vivo y no es una captura vieja. 2.4 s y sin desplazar nada. */
+
+.det,.ficha{transition:opacity .18s cubic-bezier(.32,.72,0,1)}
+
+/* ---------- pantallas intermedias ---------- */
+@media (max-width:1280px){
+  .cols{grid-template-columns:264px minmax(0,1fr) 290px;gap:14px;padding:14px 16px 26px}
+  .sem-head .dn{font-size:22px}
+  .cab h3{font-size:17px}
+  .ficha h4{font-size:17px}
+}
+
+/* ---------- celular ---------- */
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr;padding:12px;gap:12px}
+  :root{--hh:30px; --r:16px; --r2:12px}
+  .top{padding:11px 14px}
+  #lateral{order:1}
+  #centro{order:2}
+  #ficha{order:3}
+  .sem{padding:4px 12px 14px}
+  .sem-head{grid-template-columns:26px repeat(6,minmax(0,1fr));gap:0 6px}
+  .sem-head .dn{font-size:18px}
+  .sem-head .dl{font-size:8px;letter-spacing:.1em}
+  .sem-body{grid-template-columns:26px repeat(6,minmax(0,1fr));gap:0 6px}
+  .ejeh span{font-size:8.5px;padding-right:5px}
+  .riel{grid-template-columns:56px 22px minmax(0,1fr)}
+  .rw .hr{font-size:11.5px;padding:12px 9px 12px 0}
+  .rw .t1{font-size:13.5px}
+  .res-top b{min-width:0;flex:1 1 100%;padding:11px 15px}
+  .dm{min-height:54px;padding:7px 5px 8px;gap:6px}
+  .dm .num{font-size:13.5px}
+  .dm .dens{height:11px;gap:2px}
+  .cab{padding:14px 15px 10px}
+  .ficha h4{font-size:16px}
+  /* objetivos táctiles cómodos */
+  .gh{padding:14px}
+  .rec{padding:12px 14px}
+  .nav button{width:36px;height:36px}
+}
+
+/* Si el sistema pide menos movimiento, todo se apaga: las cinco animaciones,
+   el latido y las transiciones. No queda ni una excepción. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-delay:0ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .ahora-l::before{animation:none !important;box-shadow:none !important}
+  .dia:active,.dm:active,.rec:active,.sim:active,.nav button:active,
+  .conm button:active,.btn-r:active,.aviso-c .btn:active{transform:none !important}
+}

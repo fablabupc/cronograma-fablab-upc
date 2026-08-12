@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  iconos.svg — Fuente de los íconos por grupo. Copia de trazabilidad.
+  En producción el sprite va INLINE dentro de index.html (cero peticiones de red):
+  este archivo existe solo como referencia editable. Si cambias un símbolo aquí,
+  cópialo también al bloque <svg> del inicio de index.html.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+  <defs>
+    <symbol id="ic-ambientes" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="ic-cnc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></symbol>
+    <symbol id="ic-diseno" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 20l3.5-1 9-9-2.5-2.5-9 9zM14.5 5l2.5-2.5a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2L17 7.5z"/></symbol>
+    <symbol id="ic-drones" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 8.4 10 12h4l4-3.6M10 12l-1.5 5h7L14 12"/></symbol>
+    <symbol id="ic-electronica" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol>
+    <symbol id="ic-impresion" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7.5 9V4h9v5M7.5 16v4h9v-4"/></symbol>
+    <symbol id="ic-moda" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M9 3l3 3 3-3 5 4-2.5 3L18 9v11H6V9L3.5 10 1 7z" transform="translate(1)"/></symbol>
+    <symbol id="ic-robotica" viewBox="0 0 24 24"><rect x="6" y="8" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 8V5M12 5a1.4 1.4 0 1 0 0-2.8A1.4 1.4 0 0 0 12 5"/><circle cx="9.5" cy="12.5" r="1.1" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="ic-scanner" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M4 12h16"/></symbol>
+    <symbol id="ic-default" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></symbol>
+  </defs>
+</svg>

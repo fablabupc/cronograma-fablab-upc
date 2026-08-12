@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Fab Lab UPC · Disponibilidad — marcado para rediseño</title>
+
+<!--
+================================================================================
+  ARCHIVO DE ENTREGA PARA REDISEÑO
+  Web pública de disponibilidad del Fab Lab UPC Monterrico (Lima, Perú)
+  Generado 2026-08-10 · marcado extraído verbatim de js/*.js
+================================================================================
+
+  QUÉ ES ESTO
+  Este archivo contiene EXACTAMENTE el HTML que genera el JavaScript del sitio,
+  con datos realistas y todos los estados visibles a la vez. No es una maqueta:
+  cada clase aquí existe en el código real.
+
+  El CSS de abajo es un ANDAMIO NEUTRO a propósito: solo lo estructural que el
+  JavaScript da por hecho. Todo lo estético está deliberadamente vacío.
+  El rediseño consiste en reemplazar ese CSS.
+
+  QUÉ SE PUEDE REDISEÑAR: absolutamente todo lo visual, y también la
+  disposición. La retícula de tres columnas, la semana como rejilla horaria, el
+  riel del detalle, el acordeón lateral — nada de eso es sagrado. Si el concepto
+  pide otra cosa, se cambia.
+
+  LO ÚNICO QUE NO SE PUEDE ROMPER está marcado abajo como  /* ⚠ ESTRUCTURAL */.
+  Son cuatro cosas, y romperlas hace que el sitio deje de funcionar.
+
+================================================================================
+-->
+
+<style>
+/* ==========================================================================
+   ANDAMIO ESTRUCTURAL — lo que el JavaScript da por hecho
+   ========================================================================== */
+
+/* ⚠ ESTRUCTURAL 1 — LA REJILLA DE 720 MINUTOS.
+   semana.js posiciona cada bloque con  style="grid-row: 121/301"  calculado en
+   MINUTOS desde la apertura (09:00). Si .dia deja de ser un grid de 720 filas,
+   todos los bloques pierden su posición horaria y el calendario deja de decir
+   la verdad. Se puede cambiar el alto, el fondo, el borde, todo — pero
+   display:grid y las 720 filas se quedan.                                   */
+.dia{
+  display:grid;
+  grid-template-rows:repeat(720,1fr);
+  position:relative;
+  overflow:hidden;
+  container-type:inline-size;   /* ⚠ ESTRUCTURAL 2 — ver abajo */
+}
+.blk{min-height:0;overflow:hidden}
+
+/* ⚠ ESTRUCTURAL 2 — LA CONSULTA DE CONTENEDOR.
+   No hay variante móvil de la tarjeta-día: es el mismo componente y los
+   rótulos se ocultan cuando la columna se estrecha. Eso exige
+   container-type:inline-size en .dia. Si se quita, hace falta escribir una
+   variante móvil entera a mano.                                             */
+@container (max-width:112px){ .blk .bt, .blk .bc{display:none} }
+
+/* ⚠ ESTRUCTURAL 3 — EL BANNER VACÍO.
+   app.js deja #banner con innerHTML vacío cuando no hay nada que avisar.
+   Sin esta regla queda una franja fantasma permanente.                      */
+#banner:empty{display:none}
+
+/* ⚠ ESTRUCTURAL 4 — TRES VARIABLES QUE VIVEN EN EL JAVASCRIPT.
+   detalle-dia.js escribe estilos EN LÍNEA:
+       <b style="color:var(--verde)">   <b style="color:var(--reserv)">
+       <b style="color:var(--bloq)">
+   La paleta nueva DEBE definir esos tres nombres o las tres cifras del resumen
+   del día pierden el color sin avisar. Hoy --verde ni siquiera existe: es un
+   fallo real del código actual, no una decisión.                            */
+:root{
+  --verde:#2E6B45;    /* libre     — reemplazar por el color del concepto */
+  --reserv:#9E3838;   /* reservado — reemplazar */
+  --bloq:#333333;     /* bloqueado — reemplazar */
+}
+
+/* --------------------------------------------------------------------------
+   Andamio mínimo: sin esto la página es ilegible y no se puede juzgar nada.
+   TODO lo de aquí abajo es reemplazable.
+   -------------------------------------------------------------------------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;color:#1a1a1a;background:#f4f4f4}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+svg{width:20px;height:20px}
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:16px;
+  padding:16px;align-items:start}
+#centro{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:#fff;border:1px solid #ddd}
+.top{display:flex;align-items:center;gap:16px;padding:12px 16px;background:#fff;border-bottom:1px solid #ddd}
+.top .sp{flex:1}
+.sem-head,.sem-body{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 10px}
+.ejeh{display:grid;grid-template-rows:repeat(12,44px)}
+.ejeh span{font-size:10px;text-align:right;padding-right:8px;align-self:start;transform:translateY(-50%)}
+.dia{height:528px;background:#fafafa;border:1px solid #ddd}
+.blk{padding:4px 6px;font-size:10px;border:1px solid #ccc;background:#eee}
+.blk.o{background:#e8d5d5} .blk.b{background:#d5d5d5} .blk.l{background:#fff}
+.riel{display:grid;grid-template-columns:64px 22px minmax(0,1fr)}
+.rw{display:contents}
+.rw .rl{display:flex;justify-content:center}
+.rw .nd{width:10px;height:10px;border:2px solid #999;background:#fff;margin-top:16px}
+.rw .co{padding:12px 0 12px 6px;border-bottom:1px solid #eee}
+.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin-top:6px}
+.res-top{display:flex;flex-wrap:wrap}
+.res-top b{flex:1;min-width:150px;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.res-top b i,.leyenda-est i{width:16px;height:12px;display:block;flex:none;border:1px solid #999}
+.leyenda-est{display:flex;gap:16px;flex-wrap:wrap;padding-top:10px;margin-top:10px;border-top:1px solid #eee}
+.leyenda-est span{display:flex;align-items:center;gap:7px;font-size:10px}
+.dow,.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dm{min-height:64px;padding:8px 6px;border:1px solid #ddd;background:#fff;text-align:center;
+  display:flex;flex-direction:column;gap:6px}
+.dens{display:flex;gap:3px;height:14px}
+.dens i{flex:1;display:block;border:1px solid #bbb;background:#fff}
+.dens i.p{background:#ddd} .dens i.f{background:#bbb} .dens i.x{background:#666}
+.gh,.rec{display:flex;align-items:center;gap:9px;width:100%;padding:11px 13px;border-top:1px solid #eee}
+.rec{padding-left:24px;align-items:flex-start}
+.rec .est{width:7px;height:7px;background:#999;flex:none;margin-top:5px}
+.rec .n{display:block;font-size:12px}
+.rec .s{display:block;font-size:10px;color:#666}
+.gh .gn{flex:1} .gh .cnt{font-size:11px;color:#666}
+.sem,.mes,.det,.ficha,.buscador{padding:14px 16px}
+.buscador input{width:100%;padding:9px 11px;border:1px solid #ccc;font:inherit;font-size:12px}
+.estado-box{padding:12px 14px;margin-bottom:14px;border:1px solid #ccc}
+.cond{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.sim{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #ccc;text-decoration:none;color:inherit}
+.sim .ar{margin-left:auto}
+.ahora-l{position:absolute;left:0;right:0;height:2px;background:#c00;z-index:5}
+.sk{background:#e8e8e8}
+.sk-fila{height:40px;margin:8px 13px} .sk-cal{height:300px;margin:14px} .sk-linea{height:14px;margin:9px 16px}
+.aviso-c{padding:36px 20px;text-align:center}
+.aviso-c .btn{border:1px solid #999;padding:10px 18px;margin-top:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ic2{width:38px;height:38px;border:1px solid #ccc;display:grid;place-items:center;margin-bottom:10px}
+
+/* Sólo para esta hoja de entrega: separa las secciones. Borrar al rediseñar. */
+.ENTREGA{max-width:1500px;margin:0 auto;padding:24px 16px 60px}
+.ENTREGA h2{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  margin:44px 0 4px;padding-bottom:8px;border-bottom:2px solid #1a1a1a}
+.ENTREGA .n{font-size:13px;color:#555;margin-bottom:16px;max-width:820px}
+.ENTREGA .brief{background:#fff;border:2px solid #1a1a1a;padding:24px 26px;margin-bottom:12px;
+  font-size:14px;line-height:1.7}
+.ENTREGA .brief h3{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:12px}
+.ENTREGA .brief ul{margin:10px 0 0 20px}
+.ENTREGA .brief li{margin-bottom:7px}
+.ENTREGA code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;
+  background:#eee;padding:1px 5px}
+.marco{border:1px dashed #bbb;padding:14px;background:#f9f9f9}
+</style>
+</head>
+<body>
+
+<!-- Enlace de salto: invisible hasta que recibe foco por teclado. -->
+<a class="saltar" href="#centro">Saltar al calendario</a>
+
+<div class="ENTREGA">
+
+<div class="brief">
+<h3>Briefing · qué es esta pantalla</h3>
+<p><b>Cara pública de solo lectura</b> de un sistema de reservas que ya existe sobre Google Sheets. La web <b>no reserva</b>: el alumno consulta si una máquina está libre y luego le pide al docente que reserve por el canal actual.</p>
+
+<p style="margin-top:12px"><b>Quién la usa y cómo.</b> Alumnos de la UPC, mayoritariamente <b>desde el celular, de pie en un pasillo, con prisa</b>. La pregunta que traen es siempre la misma: <i>“¿cuándo puedo usar esta máquina?”</i>. El éxito se mide en segundos hasta esa respuesta, no en cuánto se parece a un dashboard.</p>
+
+<p style="margin-top:12px"><b>Qué hay que mostrar.</b> 23 recursos en 9 grupos (Ambientes, CNC, Diseño, Drones, Electrónica, Impresión 3D, Diseño de moda, Robótica, Escáner 3D). Para cada uno, su día partido en tramos con tres estados: <b>libre</b>, <b>reservado</b>, <b>bloqueado</b>. Horario 09:00–21:00, lunes a sábado; domingo cerrado.</p>
+
+<h3 style="margin-top:22px">Restricciones que no se negocian</h3>
+<ul>
+<li><b>Sin framework, sin build.</b> HTML + CSS + JS vanilla servido desde Vercel. Nada de React, Tailwind, ni librerías. El rediseño se entrega como <b>CSS</b>.</li>
+<li><b>Contraste verificado numéricamente.</b> Texto ≥ 4.5:1, marcas de interfaz ≥ 3:1, calculado con luminancia relativa WCAG. Se lee al sol de un pasillo.</li>
+<li><b>El bloqueado siempre lleva trama o textura</b>, nunca solo color: es lo único que lo separa del reservado en escala de grises.</li>
+<li><b>Los grupos de recursos no tienen color propio.</b> Si lo tuvieran, añadir un grupo en la hoja obligaría a tocar código.</li>
+<li><b>Presupuesto de carga.</b> Como mucho una fuente web, subseteada a latín, autoalojada en woff2. Sin iconos de terceros: hay un sprite SVG en línea.</li>
+<li><b>Privacidad.</b> Nunca se muestran correos ni notas. Nombre, curso, carrera y docente sí.</li>
+</ul>
+
+<h3 style="margin-top:22px">Lo que se busca — y lo que no</h3>
+<p>Se busca un <b>replanteo del concepto</b>, no una paleta nueva. La disposición actual (tres columnas, semana como rejilla horaria, riel cronológico) es una hipótesis, no un requisito: si hay una forma mejor de responder “¿cuándo puedo usarla?”, cámbiala. El <b>marcado</b> se puede reorganizar con CSS moderno (grid, subgrid, <code>order</code>, <code>display:contents</code>) sin tocar el JavaScript.</p>
+<p style="margin-top:10px">Lo que <b>no</b> sirve: un dashboard bonito con menos horas visibles por pantalla. Cada píxel de aire que se añade en el celular se paga en scroll, y el alumno con prisa no hace scroll.</p>
+</div>
+
+<div class="brief" style="border-color:#8B2020">
+<h3 style="color:#8B2020">Las cuatro cosas que no se pueden romper</h3>
+<ol style="margin-left:20px">
+<li style="margin-bottom:8px"><b>La rejilla de 720 minutos.</b> <code>.dia</code> es un grid de 720 filas y cada bloque trae <code>style="grid-row:121/301"</code> calculado en minutos desde las 09:00. Es lo que ancla los bloques a su hora real.</li>
+<li style="margin-bottom:8px"><b><code>container-type:inline-size</code> en <code>.dia</code>.</b> No existe variante móvil: el mismo componente oculta sus rótulos cuando la columna se estrecha. Quitarlo obliga a escribir la variante móvil entera.</li>
+<li style="margin-bottom:8px"><b><code>#banner:empty{display:none}</code>.</b> Sin esto queda una franja fantasma permanente.</li>
+<li><b>Definir <code>--verde</code>, <code>--reserv</code> y <code>--bloq</code>.</b> <code>detalle-dia.js</code> los escribe en línea. Hoy <code>--verde</code> no existe en el CSS: es un fallo real que hay que arreglar de paso.</li>
+</ol>
+<p style="margin-top:14px">Todo lo demás — colores, tipografía, espaciado, bordes, sombras, radios, animación, y también la disposición de las tres zonas — es terreno libre.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2>1 · Cabecera</h2>
+<p class="n">Barra superior fija. El indicador de la derecha tiene tres estados: normal, datos de caché (<code>.viejo</code>) y actualizando.</p>
+<div class="marco">
+
+<header class="top">
+  <div class="marca">
+    <span class="dot" aria-hidden="true"></span>
+    <div class="t">Fab Lab UPC<small>Disponibilidad</small></div>
+  </div>
+  <div class="sp"></div>
+  <div class="ts" id="ts" aria-live="off">
+    <span class="pt"></span>Actualizado hace 2 min
+    <button class="btn-r" aria-label="Actualizar ahora" title="Actualizar ahora">⟳</button>
+  </div>
+</header>
+
+<p style="font-size:11px;color:#777;margin:14px 0 6px">Variante · datos de caché:</p>
+<header class="top">
+  <div class="marca"><span class="dot"></span><div class="t">Fab Lab UPC<small>Disponibilidad</small></div></div>
+  <div class="sp"></div>
+  <div class="ts"><span class="pt viejo"></span>Datos guardados hace 14 min
+    <button class="btn-r" aria-label="Actualizar ahora">⟳</button></div>
+</header>
+
+<p style="font-size:11px;color:#777;margin:14px 0 6px">Variante · actualizando:</p>
+<header class="top">
+  <div class="marca"><span class="dot"></span><div class="t">Fab Lab UPC<small>Disponibilidad</small></div></div>
+  <div class="sp"></div>
+  <div class="ts actualizando"><span class="pt"></span>Actualizando…</div>
+</header>
+
+<p style="font-size:11px;color:#777;margin:14px 0 6px">Aviso de sin conexión (<code>#banner</code>):</p>
+<div id="banner" role="status" aria-live="polite">
+  <div class="banner"><span class="i" aria-hidden="true">⚠</span>
+    <div class="tx"><b>Sin conexión con la hoja</b>Mostrando los últimos datos guardados (hace 14 min). Puede haber reservas nuevas.</div>
+  </div>
+</div>
+</div>
+
+<!-- ===================================================================== -->
+<h2>2 · Pantalla completa · vista semana</h2>
+<p class="n">La disposición real: lateral, calendario + detalle, ficha. Esta estructura de tres columnas <b>es discutible</b> — cámbiala si el concepto lo pide.</p>
+
+<main class="cols" id="app">
+
+  <!-- ================= LATERAL ================= -->
+  <aside class="panel" id="lateral" aria-label="Recursos del laboratorio">
+    <div class="buscador">
+      <input type="search" id="buscar" placeholder="Buscar equipo…" aria-label="Buscar equipo" autocomplete="off">
+    </div>
+    <div class="lista" role="tree" aria-label="Recursos por grupo">
+
+      <button class="gh" data-grupo="Impresión 3D" aria-expanded="true">
+        <span class="chev" aria-hidden="true">▶</span>
+        <span class="gn">Impresión 3D</span>
+        <span class="cnt">5 · <em>3 libres</em></span>
+      </button>
+      <button class="rec on" data-id="r1" role="treeitem" aria-selected="true">
+        <span class="est e-ocup" aria-hidden="true"></span>
+        <span><span class="n">Prusa MK4 #2</span><span class="s t-ocup">Ocupado hasta 11:20</span></span>
+      </button>
+      <button class="rec" data-id="r2" role="treeitem" aria-selected="false">
+        <span class="est e-libre" aria-hidden="true"></span>
+        <span><span class="n">Prusa MK4 #1</span><span class="s t-libre">Libre</span></span>
+      </button>
+      <button class="rec" data-id="r3" role="treeitem" aria-selected="false">
+        <span class="est e-libre" aria-hidden="true"></span>
+        <span><span class="n">Bambu Lab X1 Carbon</span><span class="s t-libre">Libre</span></span>
+      </button>
+      <button class="rec" data-id="r4" role="treeitem" aria-selected="false">
+        <span class="est e-bloq" aria-hidden="true"></span>
+        <span><span class="n">Formlabs Form 3</span><span class="s t-bloq">Bloqueado · Mantenimiento</span></span>
+      </button>
+      <button class="rec" data-id="r5" role="treeitem" aria-selected="false">
+        <span class="est e-cerr" aria-hidden="true"></span>
+        <span><span class="n">Ender 3 V3</span><span class="s t-cerr">Cerrado</span></span>
+      </button>
+
+      <button class="gh" data-grupo="CNC" aria-expanded="false">
+        <span class="chev" aria-hidden="true">▶</span><span class="gn">CNC</span>
+        <span class="cnt">3 · <em>1 libre</em></span></button>
+      <button class="gh" data-grupo="Ambientes" aria-expanded="false">
+        <span class="chev" aria-hidden="true">▶</span><span class="gn">Ambientes</span>
+        <span class="cnt">4 · <em>2 libres</em></span></button>
+      <button class="gh" data-grupo="Electronica" aria-expanded="false">
+        <span class="chev" aria-hidden="true">▶</span><span class="gn">Electronica</span>
+        <span class="cnt">6 · <em>4 libres</em></span></button>
+      <button class="gh" data-grupo="Robótica" aria-expanded="false">
+        <span class="chev" aria-hidden="true">▶</span><span class="gn">Robótica</span>
+        <span class="cnt">4 · <em>2 libres</em></span></button>
+      <button class="gh" data-grupo="SCANNER 3D" aria-expanded="false">
+        <span class="chev" aria-hidden="true">▶</span><span class="gn">SCANNER 3D</span>
+        <span class="cnt">2 · <em>0 libres</em></span></button>
+    </div>
+  </aside>
+
+  <section id="centro" tabindex="-1">
+
+    <!-- ================= CALENDARIO · SEMANA ================= -->
+    <div class="panel" id="calendario">
+      <div class="cab">
+        <h3>10 – 15 de agosto</h3>
+        <div class="nav">
+          <button data-accion="prev" aria-label="Semana anterior">‹</button>
+          <button class="hoy" data-accion="hoy">Esta semana</button>
+          <button data-accion="next" aria-label="Semana siguiente">›</button>
+        </div>
+        <div class="conm" role="tablist" aria-label="Vista del calendario">
+          <button class="on" role="tab" aria-selected="true" data-accion="v-semana">Semana</button>
+          <button role="tab" aria-selected="false" data-accion="v-mes">Mes</button>
+        </div>
+      </div>
+
+      <div class="sem">
+        <div class="sem-head">
+          <div></div>
+          <div><div class="dl">lun</div><div class="dn">10</div>
+            <div class="dens" aria-hidden="true"><i></i><i class="p"></i><i class="f"></i><i class="f"></i></div></div>
+          <div class="act"><div class="dl">mar</div><div class="dn">11</div>
+            <div class="dens" aria-hidden="true"><i class="f"></i><i></i><i class="x"></i><i></i></div></div>
+          <div><div class="dl">mié</div><div class="dn">12</div>
+            <div class="dens" aria-hidden="true"><i></i><i></i><i class="f"></i><i class="f"></i></div></div>
+          <div><div class="dl">jue</div><div class="dn">13</div>
+            <div class="dens" aria-hidden="true"><i class="f"></i><i class="p"></i><i class="f"></i><i></i></div></div>
+          <div><div class="dl">vie</div><div class="dn">14</div>
+            <div class="dens" aria-hidden="true"><i></i><i class="f"></i><i class="f"></i><i></i></div></div>
+          <div><div class="dl">sáb</div><div class="dn">15</div>
+            <div class="dens" aria-hidden="true"><i></i><i class="p"></i><i></i><i></i></div></div>
+        </div>
+
+        <div class="sem-body">
+          <div class="ejeh">
+            <span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span>
+            <span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span>
+            <span>17:00</span><span>18:00</span><span>19:00</span><span>20:00</span>
+          </div>
+
+          <!-- grid-row en MINUTOS desde las 09:00. 1 = 09:00, 721 = 21:00 -->
+          <button class="dia" data-fecha="2026-08-10" aria-pressed="false"
+            aria-label="Lunes 10: ocupado de 11:45 a 14:45; ocupado de 17:20 a 20:30. Ver detalle.">
+            <div class="blk l" style="grid-row:1/166"><div class="bt">Libre</div><div class="bc">09:00 – 11:45</div></div>
+            <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div>
+            <div class="blk l" style="grid-row:346/501"><div class="bt">Libre</div><div class="bc">14:45 – 17:20</div></div>
+            <div class="blk o" style="grid-row:501/691"><div class="bt">17:20 – 20:30</div><div class="bc">Proyecto Integrador</div></div>
+          </button>
+
+          <button class="dia act" data-fecha="2026-08-11" aria-pressed="true"
+            aria-label="Martes 11: ocupado de 09:00 a 11:20; bloqueado de 14:40 a 17:00. Ver detalle.">
+            <div class="blk o" style="grid-row:1/141"><div class="bt">09:00 – 11:20</div><div class="bc">Prototipado I</div></div>
+            <div class="blk l" style="grid-row:141/341"><div class="bt">Libre</div><div class="bc">11:20 – 14:40</div></div>
+            <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div>
+            <div class="blk l" style="grid-row:481/721"><div class="bt">Libre</div><div class="bc">17:00 – 21:00</div></div>
+            <div class="ahora-l" style="top:38.19%"></div>
+          </button>
+
+          <button class="dia" data-fecha="2026-08-12" aria-pressed="false"
+            aria-label="Miércoles 12: ocupado de 13:40 a 21:00. Ver detalle.">
+            <div class="blk l" style="grid-row:1/281"><div class="bt">Libre</div><div class="bc">09:00 – 13:40</div></div>
+            <div class="blk o" style="grid-row:281/521"><div class="bt">13:40 – 17:40</div><div class="bc">CAD/CAM</div></div>
+            <div class="blk o" style="grid-row:521/721"><div class="bt">17:40 – 21:00</div><div class="bc">Taller abierto</div></div>
+          </button>
+
+          <button class="dia" data-fecha="2026-08-13" aria-pressed="false"
+            aria-label="Jueves 13: ocupado de 09:00 a 10:35; ocupado de 12:30 a 16:00. Ver detalle.">
+            <div class="blk o" style="grid-row:1/96"><div class="bt">09:00 – 10:35</div><div class="bc">Materiales</div></div>
+            <div class="blk l" style="grid-row:96/211"><div class="bt">Libre</div><div class="bc">10:35 – 12:30</div></div>
+            <div class="blk o" style="grid-row:211/421"><div class="bt">12:30 – 16:00</div><div class="bc">Diseño Industrial</div></div>
+            <div class="blk l" style="grid-row:421/721"><div class="bt">Libre</div><div class="bc">16:00 – 21:00</div></div>
+          </button>
+
+          <button class="dia" data-fecha="2026-08-14" aria-pressed="false"
+            aria-label="Viernes 14: ocupado de 11:10 a 16:20. Ver detalle.">
+            <div class="blk l" style="grid-row:1/131"><div class="bt">Libre</div><div class="bc">09:00 – 11:10</div></div>
+            <div class="blk o" style="grid-row:131/441"><div class="bt">11:10 – 16:20</div><div class="bc">Proyecto Final · EPE</div></div>
+            <div class="blk l" style="grid-row:441/721"><div class="bt">Libre</div><div class="bc">16:20 – 21:00</div></div>
+          </button>
+
+          <!-- Sábado: cierra a las 13:00. Los minutos posteriores NO se dibujan. -->
+          <button class="dia" data-fecha="2026-08-15" aria-pressed="false"
+            aria-label="Sábado 15: ocupado de 11:10 a 13:00. Ver detalle.">
+            <div class="blk l" style="grid-row:1/131"><div class="bt">Libre</div><div class="bc">09:00 – 11:10</div></div>
+            <div class="blk o" style="grid-row:131/241"><div class="bt">11:10 – 13:00</div><div class="bc">Taller Robótica</div></div>
+          </button>
+        </div>
+
+        <div class="cerrado-n">Fab Lab cerrado los domingos</div>
+        <div class="leyenda-est">
+          <span><i class="k-libre"></i>Libre</span>
+          <span><i class="k-reserv"></i>Reservado</span>
+          <span><i class="k-bloq"></i>Bloqueado</span>
+          <span><i class="k-ahora"></i>Ahora</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DETALLE ================= -->
+    <div class="panel" id="detalle" aria-live="polite">
+      <div class="det">
+        <div class="det-h">Martes 11 de agosto de 2026<em>· toca una tarjeta para cambiar de día</em></div>
+
+        <div class="resumen">
+          <div class="res-top">
+            <b style="color:var(--verde)"><i class="k-libre"></i>7.3 h libres</b>
+            <b style="color:var(--reserv)"><i class="k-reserv"></i>2.3 h reservadas</b>
+            <b style="color:var(--bloq)"><i class="k-bloq"></i>2.3 h bloqueadas</b>
+          </div>
+          <div class="res-prox">Próxima ventana libre: <strong>13:35 – 14:40</strong> · 1 h 5 min</div>
+        </div>
+
+        <div class="riel">
+          <!-- fila de reserva CON campos etiquetados -->
+          <div class="rw o">
+            <div class="hr">09:00</div>
+            <div class="rl"><span class="nd"></span></div>
+            <div class="co">
+              <span class="tag">Reservado · hasta 11:20</span>
+              <dl class="campos">
+                <dt>Alumno encargado</dt><dd class="alu">Marco Quispe Ríos</dd>
+                <dt>Curso</dt><dd>Prototipado I</dd>
+                <dt>Carrera</dt><dd>Ing. Mecatrónica</dd>
+                <dt>Docente</dt><dd>J. Anglas</dd>
+              </dl>
+            </div>
+          </div>
+
+          <!-- fila libre, en curso -->
+          <div class="rw l now">
+            <div class="hr">11:20</div>
+            <div class="rl"><span class="nd"></span></div>
+            <div class="co">
+              <span class="tag">Libre</span>
+              <div class="t1">3 h 20 min disponibles</div>
+              <div class="t2">Hasta las 14:40</div>
+            </div>
+          </div>
+
+          <!-- fila bloqueada -->
+          <div class="rw b">
+            <div class="hr">14:40</div>
+            <div class="rl"><span class="nd"></span></div>
+            <div class="co">
+              <span class="tag">Bloqueado · hasta 17:00</span>
+              <div class="t1">Mantenimiento preventivo</div>
+            </div>
+          </div>
+
+          <!-- fila libre -->
+          <div class="rw l">
+            <div class="hr">17:00</div>
+            <div class="rl"><span class="nd"></span></div>
+            <div class="co">
+              <span class="tag">Libre</span>
+              <div class="t1">4 h disponibles</div>
+              <div class="t2">Hasta las 21:00</div>
+            </div>
+          </div>
+
+        </div>
+
+        <p style="font-size:11px;color:#777;margin:18px 0 6px">Variante · reserva sin datos de alumno
+          (<code>MOSTRAR_NOMBRES = ninguno</code>, o la fila viene incompleta):</p>
+        <div class="riel">
+          <div class="rw o">
+            <div class="hr">15:30</div>
+            <div class="rl"><span class="nd"></span></div>
+            <div class="co">
+              <span class="tag">Reservado · hasta 17:00</span>
+              <div class="t1">Reservado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FICHA ================= -->
+  <aside class="panel" id="ficha" aria-label="Ficha del recurso" aria-live="polite">
+    <div class="ficha">
+      <div class="ic2">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="9" width="14" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7.5 9V4h9v5M7.5 16v4h9v-4"/>
+        </svg>
+      </div>
+      <h4>Prusa MK4 #2</h4>
+      <span class="g">Impresión 3D</span>
+      <div class="estado-box ocup">
+        <div class="a">Ocupado ahora</div>
+        <div class="b">Se libera a las 11:20</div>
+      </div>
+      <details class="cond-acc" open>
+        <summary class="cond-t"><span class="chev" aria-hidden="true">▶</span>Condiciones de uso</summary>
+        <ul class="cond">
+          <li>Reserva mínima de 1 hora, máxima de 4 horas seguidas.</li>
+          <li>El archivo debe venir laminado y validado en PrusaSlicer.</li>
+          <li>Filamento PLA y PETG provistos por el laboratorio. Otros materiales, con autorización previa del encargado.</li>
+          <li>Retirar la pieza el mismo día; el laboratorio no almacena impresiones.</li>
+        </ul>
+      </details>
+      <a class="sim" href="#" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">↗</span>
+        <span>Simulador de uso<small>Se abre en otra pestaña</small></span>
+        <span class="ar" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </aside>
+</main>
+
+<!-- ===================================================================== -->
+<h2>3 · Ficha · los otros tres estados</h2>
+<p class="n">El mismo componente con <code>.estado-box.libre</code>, <code>.bloq</code> y <code>.cerr</code>. El bloqueado necesita trama, no solo color.</p>
+<div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <aside class="panel"><div class="ficha">
+    <h4>Prusa MK4 #1</h4><span class="g">Impresión 3D</span>
+    <div class="estado-box libre"><div class="a">Libre ahora</div><div class="b">Disponible ahora</div></div>
+  </div></aside>
+  <aside class="panel"><div class="ficha">
+    <h4>Formlabs Form 3</h4><span class="g">Impresión 3D</span>
+    <div class="estado-box bloq"><div class="a">Bloqueado</div><div class="b">Mantenimiento preventivo</div></div>
+  </div></aside>
+  <aside class="panel"><div class="ficha">
+    <h4>Ender 3 V3</h4><span class="g">Impresión 3D</span>
+    <div class="estado-box cerr"><div class="a">Cerrado</div><div class="b">Fuera del horario de operación</div></div>
+  </div></aside>
+</div>
+
+<!-- ===================================================================== -->
+<h2>4 · Vista mes</h2>
+<p class="n">Solo navegación: no muestra horas. Cada día lleva una barra de densidad de 4 jornadas — mañana, mediodía, tarde, noche. Clases: vacío, <code>.p</code> parcial, <code>.f</code> lleno, <code>.x</code> bloqueado.</p>
+<div class="panel">
+  <div class="cab">
+    <h3>Agosto 2026</h3>
+    <div class="nav">
+      <button data-accion="prev" aria-label="Mes anterior">‹</button>
+      <button class="hoy" data-accion="hoy">Este mes</button>
+      <button data-accion="next" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="conm" role="tablist">
+      <button role="tab" aria-selected="false" data-accion="v-semana">Semana</button>
+      <button class="on" role="tab" aria-selected="true" data-accion="v-mes">Mes</button>
+    </div>
+  </div>
+  <div class="mes">
+    <div class="dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="dias">
+      <div class="dm off"><div class="num">28</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+      <div class="dm off"><div class="num">29</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+      <div class="dm off"><div class="num">30</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+      <div class="dm off"><div class="num">31</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+      <button class="dm" data-fecha="2026-08-01"><div class="num">1</div>
+        <div class="dens"><i></i><i class="p"></i><i class="f"></i><i></i></div></button>
+      <div class="dm dom" aria-hidden="true"><div class="num">2</div></div>
+      <button class="dm" data-fecha="2026-08-03"><div class="num">3</div>
+        <div class="dens"><i class="f"></i><i class="f"></i><i></i><i></i></div></button>
+      <button class="dm" data-fecha="2026-08-04"><div class="num">4</div>
+        <div class="dens"><i></i><i class="x"></i><i class="x"></i><i></i></div></button>
+      <button class="dm" data-fecha="2026-08-05"><div class="num">5</div>
+        <div class="dens"><i class="p"></i><i></i><i class="f"></i><i class="f"></i></div></button>
+      <button class="dm" data-fecha="2026-08-06"><div class="num">6</div>
+        <div class="dens"><i></i><i></i><i></i><i></i></div></button>
+      <button class="dm" data-fecha="2026-08-07"><div class="num">7</div>
+        <div class="dens"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div></button>
+      <button class="dm" data-fecha="2026-08-08"><div class="num">8</div>
+        <div class="dens"><i></i><i class="p"></i><i></i><i></i></div></button>
+      <div class="dm dom" aria-hidden="true"><div class="num">9</div></div>
+      <button class="dm hoy" data-fecha="2026-08-10"><div class="num">10</div>
+        <div class="dens"><i></i><i class="p"></i><i class="f"></i><i class="f"></i></div></button>
+      <button class="dm act" data-fecha="2026-08-11" aria-pressed="true"><div class="num">11</div>
+        <div class="dens"><i class="f"></i><i></i><i class="x"></i><i></i></div></button>
+      <button class="dm" data-fecha="2026-08-12"><div class="num">12</div>
+        <div class="dens"><i></i><i></i><i class="f"></i><i class="f"></i></div></button>
+      <button class="dm" data-fecha="2026-08-13"><div class="num">13</div>
+        <div class="dens"><i class="f"></i><i class="p"></i><i class="f"></i><i></i></div></button>
+      <button class="dm" data-fecha="2026-08-14"><div class="num">14</div>
+        <div class="dens"><i></i><i class="f"></i><i class="f"></i><i></i></div></button>
+      <button class="dm" data-fecha="2026-08-15"><div class="num">15</div>
+        <div class="dens"><i></i><i class="p"></i><i></i><i></i></div></button>
+      <div class="dm dom" aria-hidden="true"><div class="num">16</div></div>
+    </div>
+    <div class="leyenda-est mes-ley">
+      <span><i class="k-libre"></i>Libre</span>
+      <span><i class="k-parcial"></i>Parcial</span>
+      <span><i class="k-reserv"></i>Lleno</span>
+      <span><i class="k-bloq"></i>Bloqueado</span>
+      <span style="margin-left:auto;font-weight:600;letter-spacing:.05em">Cada día: mañana · mediodía · tarde · noche</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<h2>5 · Estados de interfaz</h2>
+<p class="n">Carga, error, día cerrado y búsqueda sin resultados. Se ven poco pero se ven, y hoy están sin diseñar.</p>
+
+<div class="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div>
+    <p style="font-size:11px;color:#777;margin-bottom:6px">Esqueleto de carga</p>
+    <div class="panel">
+      <div class="buscador"><div class="sk" style="height:36px"></div></div>
+      <div class="sk sk-fila"></div><div class="sk sk-fila"></div><div class="sk sk-fila"></div>
+    </div>
+    <div class="panel" style="margin-top:12px"><div class="sk sk-cal"></div></div>
+    <p style="font-size:11px;color:#777;margin:16px 0 6px">Esqueleto del detalle y de la ficha (<code>.sk-linea</code>)</p>
+    <div class="panel">
+      <div class="sk sk-linea" style="height:52px"></div>
+      <div class="sk sk-linea"></div><div class="sk sk-linea"></div><div class="sk sk-linea"></div>
+    </div>
+    <p style="font-size:11px;color:#777;margin:16px 0 6px">Grupo desplegado sin recursos visibles (<code>.nota-vacio</code>)</p>
+    <div class="panel">
+      <button class="gh" aria-expanded="true"><span class="chev">▶</span>
+        <span class="gn">Drones</span><span class="cnt">2 · <em>0 libres</em></span></button>
+      <div class="nota-vacio">Ningún equipo de este grupo coincide con el filtro.</div>
+    </div>
+    <p style="font-size:11px;color:#777;margin:16px 0 6px">Texto solo para lectores de pantalla (<code>.vh</code>) — no debe verse</p>
+    <div class="panel" style="padding:12px">
+      <span class="vh">Disponibilidad actualizada</span><span style="font-size:11px;color:#999">(el <code>.vh</code> de la izquierda está oculto a propósito)</span>
+    </div>
+  </div>
+  <div>
+    <p style="font-size:11px;color:#777;margin-bottom:6px">Error de carga</p>
+    <div class="panel">
+      <div class="aviso-c">
+        <div class="em" aria-hidden="true">📡</div>
+        <h3>No pudimos cargar la disponibilidad</h3>
+        <p>Revisa tu conexión e inténtalo de nuevo. Si el problema sigue, la hoja del laboratorio podría estar temporalmente fuera de línea.</p>
+        <button class="btn">Reintentar</button>
+      </div>
+    </div>
+    <p style="font-size:11px;color:#777;margin:16px 0 6px">Domingo · detalle cerrado</p>
+    <div class="panel"><div class="det">
+      <div class="det-h">Domingo 16 de agosto de 2026<em>· toca una tarjeta para cambiar de día</em></div>
+      <div class="det-cerrado">Fab Lab cerrado los domingos</div>
+    </div></div>
+    <p style="font-size:11px;color:#777;margin:16px 0 6px">Búsqueda sin resultados</p>
+    <div class="panel">
+      <div class="buscador"><input type="search" value="tornoxyz" aria-label="Buscar equipo"></div>
+      <div class="grupo-vacio">Sin resultados para tu búsqueda.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<h2>6 · Inventario de clases</h2>
+<p class="n">Todas las clases que produce el JavaScript, para que ninguna quede sin estilo. Si una regla del rediseño no cubre alguna de estas, ese elemento aparecerá sin diseñar en producción.</p>
+<div class="brief" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:2">
+<b>Cascarón</b> · <code>.top</code> <code>.marca</code> <code>.dot</code> <code>.t</code> <code>.sp</code> <code>.ts</code> <code>.ts.actualizando</code> <code>.pt</code> <code>.pt.viejo</code> <code>.btn-r</code> <code>#banner</code> <code>.banner</code> <code>.i</code> <code>.tx</code> <code>.cols</code> <code>#centro</code> <code>.panel</code> <code>.saltar</code> <code>.vh</code><br>
+<b>Lateral</b> · <code>.buscador</code> <code>.lista</code> <code>.gh</code> <code>.gh[aria-expanded]</code> <code>.chev</code> <code>.gn</code> <code>.cnt</code> <code>.rec</code> <code>.rec.on</code> <code>.est</code> <code>.n</code> <code>.s</code> <code>.grupo-vacio</code> <code>.e-libre</code> <code>.e-ocup</code> <code>.e-bloq</code> <code>.e-cerr</code> <code>.t-libre</code> <code>.t-ocup</code> <code>.t-bloq</code> <code>.t-cerr</code><br>
+<b>Cabecera de zona</b> · <code>.cab</code> <code>.nav</code> <code>.hoy</code> <code>.conm</code> <code>.conm button.on</code><br>
+<b>Semana</b> · <code>.sem</code> <code>.sem-head</code> <code>.dl</code> <code>.dn</code> <code>.act</code> <code>.dens</code> <code>.dens i</code> <code>.p</code> <code>.f</code> <code>.x</code> <code>.sem-body</code> <code>.ejeh</code> <code>.dia</code> <code>.dia.act</code> <code>.blk</code> <code>.blk.l</code> <code>.blk.o</code> <code>.blk.b</code> <code>.bt</code> <code>.bc</code> <code>.ahora-l</code> <code>.cerrado-n</code><br>
+<b>Leyenda</b> · <code>.leyenda-est</code> <code>.k-libre</code> <code>.k-reserv</code> <code>.k-bloq</code> <code>.k-parcial</code> <code>.k-ahora</code><br>
+<b>Detalle</b> · <code>.det</code> <code>.det-h</code> <code>.resumen</code> <code>.res-top</code> <code>.res-prox</code> <code>.det-cerrado</code> <code>.riel</code> <code>.rw</code> <code>.rw.l</code> <code>.rw.o</code> <code>.rw.b</code> <code>.rw.now</code> <code>.hr</code> <code>.rl</code> <code>.nd</code> <code>.co</code> <code>.tag</code> <code>.t1</code> <code>.t2</code> <code>.campos</code> <code>dt</code> <code>dd</code> <code>dd.alu</code><br>
+<b>Ficha</b> · <code>.ficha</code> <code>.ic2</code> <code>h4</code> <code>.g</code> <code>.estado-box</code> <code>.libre</code> <code>.ocup</code> <code>.bloq</code> <code>.cerr</code> <code>.a</code> <code>.b</code> <code>.cond-acc</code> <code>.cond-t</code> <code>.cond</code> <code>.sim</code> <code>.ar</code><br>
+<b>Mes</b> · <code>.mes</code> <code>.dow</code> <code>.dias</code> <code>.dm</code> <code>.dm.off</code> <code>.dm.dom</code> <code>.dm.act</code> <code>.dm.hoy</code> <code>.num</code> <code>.mes-ley</code><br>
+<b>Estados</b> · <code>.sk</code> <code>.sk-fila</code> <code>.sk-cal</code> <code>.sk-linea</code> <code>.aviso-c</code> <code>.em</code> <code>.btn</code> <code>.nota-vacio</code>
+</div>
+
+<div class="brief" style="margin-top:22px">
+<h3>Cómo se entrega el rediseño</h3>
+<p>Un solo archivo <code>estilos.css</code> que reemplaza al actual. Debe cubrir todas las clases del inventario, respetar las cuatro reglas estructurales y venir con los contrastes calculados — el proyecto verifica cada par de texto con luminancia relativa WCAG antes de adoptar nada.</p>
+<p style="margin-top:10px">Si el concepto necesita cambiar el HTML, dilo explícitamente y por qué: se puede tocar el JavaScript, pero deja de ser un cambio reversible de una línea y hay que decidirlo a propósito.</p>
+</div>
+
+</div>
+</body>
+</html>

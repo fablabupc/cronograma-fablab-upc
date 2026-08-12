@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup v1.3 — Web de Disponibilidad Fab Lab UPC</title>
+<style>
+:root{
+  --bg:#EDEDED; --card:#FFFFFF; --panel:#F6F6F7;
+  --linea:#DCDCDE; --borde:#D9D9DC; --borde2:#E7E7E9;
+  --tx:#14161C; --tx2:#5A5F6B; --tx3:#9195A0;
+
+  --azul:#2B3FD9; --azul-osc:#1F2FA8; --celeste:#C3DDF5; --celeste-t:rgba(195,221,245,.55);
+
+  --rojo:#F5233C;      /* relleno decorativo — NO texto */
+  --rojo-tx:#C41230;   /* texto: 6.04:1 sobre blanco */
+  --rojo-bg:#FDE7EA;
+  --verde:#0F7B4F;   --verde-bg:#E3F3EB;
+  --ambar:#8A6A0B;   --ambar-bg:#F7EFD6;
+
+  --r:14px; --r2:8px; --r3:6px;
+  --hh:46px;   /* alto de hora, rejilla semanal */
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:#E2E2E4;color:var(--tx);-webkit-font-smoothing:antialiased;padding:40px 24px 72px}
+.wrap{max-width:1560px;margin:0 auto}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ---------- documento ---------- */
+.doc-h{margin-bottom:26px;max-width:900px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--rojo-tx);margin-bottom:10px}
+.doc-h h1{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-bottom:10px}
+.doc-h p{font-size:15px;line-height:1.62;color:var(--tx2)}
+.paleta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sw{background:var(--card);border:1px solid var(--borde);border-radius:var(--r2);padding:8px 12px 9px;min-width:132px}
+.sw i{display:block;height:22px;border-radius:5px;margin-bottom:7px}
+.sw b{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.sw span{display:block;font-size:10.5px;color:var(--tx2);margin-top:2px;font-variant-numeric:tabular-nums}
+.aviso{margin-top:16px;background:#FFF6D9;border:1px solid #EBD79A;border-left:3px solid #B08A0E;border-radius:var(--r2);padding:12px 16px;font-size:13.5px;line-height:1.6;color:#5F4A08;max-width:900px}
+.aviso b{color:#3F3005}
+.seccion-t{display:flex;align-items:baseline;gap:12px;margin:46px 0 16px}
+.seccion-t h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.seccion-t span{font-size:13px;color:var(--tx2)}
+
+/* ---------- marco ---------- */
+.marco{background:#1C1E24;border-radius:16px;padding:11px;box-shadow:0 18px 50px rgba(16,20,32,.16)}
+.barra{display:flex;align-items:center;gap:7px;padding:0 6px 10px}
+.barra i{width:9px;height:9px;border-radius:50%;background:#484C58;display:block}
+.barra .url{margin-left:10px;flex:1;background:#282B33;border-radius:5px;padding:5px 12px;font-size:11px;color:#868C9C;font-family:ui-monospace,Menlo,monospace}
+.pantalla{background:var(--bg);border-radius:8px;overflow:hidden}
+
+/* ---------- top ---------- */
+.top{background:var(--card);border-bottom:1px solid var(--borde);padding:11px 18px;display:flex;align-items:center;gap:16px}
+.marca{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.marca .dot{width:8px;height:24px;border-radius:2px;background:var(--rojo)}
+.marca .t{font-size:15px;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.marca .t small{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--tx2);text-transform:uppercase;margin-top:1px}
+.top .sp{flex:1}
+.ts{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);white-space:nowrap}
+.ts .ok{width:7px;height:7px;border-radius:50%;background:var(--verde)}
+.btn-r{border:1px solid var(--borde);background:var(--card);border-radius:var(--r3);width:28px;height:28px;font-size:13px;color:var(--tx2);cursor:pointer;line-height:1}
+
+.cols{display:grid;grid-template-columns:266px 1fr 292px;gap:14px;padding:14px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--borde);border-radius:var(--r);overflow:hidden}
+
+/* ---------- lateral: acordeón ---------- */
+.buscador{padding:10px}
+.buscador input{width:100%;border:1px solid var(--borde);border-radius:var(--r3);padding:8px 11px;font:inherit;font-size:13px;color:var(--tx2);background:var(--panel)}
+.gh{display:flex;align-items:center;gap:9px;padding:11px 13px;border-top:1px solid var(--borde2);cursor:pointer;background:var(--card)}
+.gh .chev{font-size:9px;color:var(--tx3);width:9px}
+.gh .gn{font-size:12.5px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;flex:1}
+.gh .cnt{font-size:11px;font-weight:700;color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gh .cnt em{font-style:normal;color:var(--verde)}
+.gh.open{background:var(--panel)}
+.gh.open .gn{color:var(--azul)}
+.rec{display:flex;align-items:flex-start;gap:9px;padding:8px 13px 8px 31px;border-top:1px solid var(--borde2);cursor:pointer;background:var(--card)}
+.rec .est{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}
+.rec .n{font-size:12.5px;line-height:1.35;font-weight:500}
+.rec .s{font-size:10.5px;margin-top:2px;font-weight:600}
+.rec.on{background:var(--celeste-t);box-shadow:inset 3px 0 0 var(--azul)}
+.rec.on .n{font-weight:700;color:var(--azul-osc)}
+.e-libre{background:var(--verde)} .t-libre{color:var(--verde)}
+.e-ocup{background:var(--rojo)}   .t-ocup{color:var(--rojo-tx)}
+.e-bloq{background:var(--ambar)}  .t-bloq{color:var(--ambar)}
+.e-cerr{background:#B0B4BD}       .t-cerr{color:var(--tx2)}
+
+/* ---------- cabecera de zona ---------- */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--borde)}
+.cab h3{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:5px}
+.nav b{width:25px;height:25px;border:1px solid var(--borde);border-radius:var(--r3);display:grid;place-items:center;font-size:11px;color:var(--tx2);cursor:pointer;background:var(--card)}
+.nav .hoy{width:auto;padding:0 10px;font-size:11px;font-weight:700}
+.conm{display:flex;background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:2px}
+.conm span{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 13px;border-radius:999px;color:var(--tx2);cursor:pointer}
+.conm span.on{background:var(--tx);color:#fff}
+
+/* ---------- SEMANA: rejilla de fondo + tarjetas por día ---------- */
+.sem{padding:12px 14px 14px}
+.sem-head{display:grid;grid-template-columns:50px repeat(6,1fr);gap:0 8px;margin-bottom:7px}
+.sem-head>div{text-align:center}
+.sem-head .dl{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.sem-head .dn{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.sem-head .act .dn{color:var(--azul)}
+.sem-head .act .dl{color:var(--azul)}
+.sem-head .dens{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;height:6px;margin-top:5px}
+.dens i{border-radius:2px;background:#E1E3E6;display:block}
+.dens i.p{background:#F7A08E}
+.dens i.f{background:var(--rojo)}
+.dens i.x{background:var(--ambar)}
+
+.sem-body{display:grid;grid-template-columns:50px repeat(6,1fr);gap:0 8px;
+  background-image:repeating-linear-gradient(to bottom,var(--linea) 0,var(--linea) 1px,transparent 1px,transparent var(--hh));
+  background-position:0 0;background-size:100% calc(var(--hh)*12)}
+.ejeh{display:grid;grid-template-rows:repeat(12,var(--hh))}
+.ejeh span{font-size:10px;font-weight:600;color:var(--tx3);text-align:right;padding-right:9px;transform:translateY(-6px);font-variant-numeric:tabular-nums}
+.dia{position:relative;display:grid;grid-template-rows:repeat(720,1fr);height:calc(var(--hh)*12);
+  background:rgba(255,255,255,.62);border:1px solid var(--borde);border-radius:var(--r2);cursor:pointer;
+  container-type:inline-size;overflow:hidden}
+.dia.act{background:var(--celeste-t);border-color:var(--azul);box-shadow:0 0 0 1px var(--azul)}
+.dia.hov{background:rgba(255,255,255,.9)}
+.blk{margin:2px 3px;border-radius:var(--r3);padding:4px 6px;overflow:hidden;z-index:2;min-height:0}
+.blk .bt{font-size:10px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.blk .bc{font-size:9.5px;line-height:1.3;margin-top:1px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.o{background:var(--rojo-bg);border-left:3px solid var(--rojo);color:var(--rojo-tx)}
+.blk.b{background:var(--ambar-bg);border-left:3px solid var(--ambar);color:var(--ambar)}
+.blk.l{background:var(--verde-bg);border:1px dashed #B9DFCB;border-left:3px solid var(--verde);color:var(--verde)}
+/* container query: el rótulo aparece solo si la columna da el ancho */
+@container (max-width:108px){ .blk .bt,.blk .bc{display:none} .blk{padding:0} }
+@container (max-width:108px){ .blk.l{background:transparent;border:none;border-left:3px solid rgba(15,123,79,.35)} }
+.ahora-l{position:absolute;left:-3px;right:-3px;height:2px;background:var(--azul);z-index:5}
+.ahora-l::before{content:"";position:absolute;left:-2px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--azul)}
+.cerrado-n{margin-top:9px;font-size:11px;font-weight:600;color:var(--tx2);text-align:center;letter-spacing:.02em}
+
+/* ---------- DETALLE: riel de tiempo ---------- */
+.det{padding:13px 14px 14px}
+.det-h{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:11px}
+.det-h em{font-style:normal;font-weight:600;letter-spacing:0;text-transform:none;color:var(--tx2);margin-left:6px}
+.resumen{border:1px solid var(--borde);border-radius:var(--r2);padding:11px 14px;margin-bottom:14px;background:var(--panel)}
+.res-top{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.res-top b{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800}
+.res-top b i{width:9px;height:9px;border-radius:2px;display:block;flex:none}
+.res-prox{margin-top:9px;padding-top:9px;border-top:1px solid var(--borde);font-size:12.5px;color:var(--tx2)}
+.res-prox strong{color:var(--verde);font-weight:800;font-variant-numeric:tabular-nums}
+
+.riel{display:grid;grid-template-columns:56px 22px 1fr;align-items:stretch}
+.rw{display:contents}
+.rw .hr{font-size:12px;font-weight:700;text-align:right;padding:12px 10px 12px 0;font-variant-numeric:tabular-nums;color:var(--tx2);white-space:nowrap}
+.rw .rl{position:relative;display:flex;justify-content:center}
+.rw .rl::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--borde)}
+.rw:first-child .rl::before{top:16px}
+.rw:last-child .rl::before{bottom:calc(100% - 16px)}
+.rw .nd{width:11px;height:11px;border-radius:50%;background:var(--card);border:2px solid var(--borde);margin-top:15px;z-index:2;position:relative}
+.rw .co{padding:11px 0 11px 4px;border-bottom:1px solid var(--borde2)}
+.rw:last-child .co{border-bottom:none}
+.rw .t1{font-size:13.5px;font-weight:700;line-height:1.3}
+.rw .t2{font-size:12px;color:var(--tx2);margin-top:2px;line-height:1.45}
+.rw .tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-bottom:4px}
+/* estados del riel */
+.rw.l .nd{border-color:var(--verde)} .rw.l .tag{background:var(--verde-bg);color:var(--verde)} .rw.l .t1{color:var(--verde)}
+.rw.o .nd{border-color:var(--rojo)}  .rw.o .tag{background:var(--rojo-bg);color:var(--rojo-tx)}
+.rw.b .nd{border-color:var(--ambar)} .rw.b .tag{background:var(--ambar-bg);color:var(--ambar)} .rw.b .t1{color:var(--ambar)}
+.rw.now .hr{color:var(--azul);font-weight:800}
+.rw.now .hr::before{content:"● ";font-size:8px;vertical-align:middle}
+.rw.now .nd{background:var(--azul);border-color:var(--azul);box-shadow:0 0 0 4px rgba(43,63,217,.16)}
+
+/* ---------- ficha ---------- */
+.ficha{padding:14px}
+.ficha .ic2{width:36px;height:36px;border-radius:9px;background:var(--celeste);display:grid;place-items:center;font-size:17px;margin-bottom:10px}
+.ficha h4{font-size:15px;font-weight:800;line-height:1.28;letter-spacing:-.01em;margin-bottom:6px}
+.ficha .g{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--azul);background:var(--celeste-t);border:1px solid var(--celeste);padding:3px 8px;border-radius:999px;margin-bottom:12px}
+.estado-box{border-radius:var(--r2);padding:10px 12px;margin-bottom:13px}
+.estado-box .a{font-size:13px;font-weight:800}
+.estado-box .b{font-size:11.5px;margin-top:2px;opacity:.9}
+.estado-box.o{background:var(--rojo-bg);color:var(--rojo-tx)}
+.cond-t{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--tx3);margin-bottom:9px;padding-top:12px;border-top:1px solid var(--borde)}
+.cond{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:13px}
+.cond li{font-size:12px;line-height:1.5;color:var(--tx2);padding-left:15px;position:relative}
+.cond li::before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:1px;background:var(--rojo);opacity:.65}
+.sim{display:flex;align-items:center;gap:10px;background:var(--azul);color:#fff;border-radius:var(--r2);padding:11px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+.sim small{display:block;font-weight:500;font-size:10px;opacity:.82;margin-top:1px}
+.sim .ar{margin-left:auto}
+
+/* ---------- MES ---------- */
+.mes{padding:12px 14px 14px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.dow span{text-align:center;font-size:10px;font-weight:800;color:var(--tx3);letter-spacing:.09em}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dm{border:1px solid var(--borde);border-radius:var(--r2);padding:7px 6px 8px;min-height:56px;display:flex;flex-direction:column;gap:7px;cursor:pointer;background:var(--card)}
+.dm .num{font-size:14px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dm .dens{height:13px;gap:2px}
+.dm.off{background:var(--panel);border-color:var(--borde2)}
+.dm.off .num{color:#C4C7CD}
+.dm.dom{background:#E7E7E9;border-color:var(--borde2);cursor:default}
+.dm.dom .num{color:#B0B4BD}
+.dm.act{border-color:var(--azul);background:var(--celeste-t);box-shadow:0 0 0 1px var(--azul)}
+.dm.act .num{color:var(--azul)}
+.mes-ley{display:flex;gap:14px;margin-top:12px;padding-top:11px;border-top:1px solid var(--borde);flex-wrap:wrap}
+.mes-ley span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx2)}
+.mes-ley i{width:11px;height:11px;border-radius:2px;display:block}
+
+/* ---------- celular ---------- */
+.movil-fila{display:grid;grid-template-columns:repeat(3,312px);gap:32px;justify-content:start;overflow-x:auto;padding-bottom:8px}
+.tel{background:#1C1E24;border-radius:30px;padding:9px;box-shadow:0 18px 50px rgba(16,20,32,.16)}
+.tel-p{background:var(--bg);border-radius:23px;overflow:hidden;height:646px;display:flex;flex-direction:column;--hh:30px}
+.tel-cap{font-size:12.5px;color:var(--tx2);margin-top:12px;line-height:1.55;padding:0 4px}
+.tel-cap b{color:var(--tx);display:block;font-size:13px;margin-bottom:2px}
+.notch{height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:10px;font-weight:700;color:var(--tx2);background:var(--card)}
+.m-body{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.m-zona{background:var(--card);border-bottom:1px solid var(--borde)}
+.m-sel{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--borde)}
+.m-sel .est{width:9px;height:9px;border-radius:50%;flex:none}
+.m-sel .n{font-size:12px;font-weight:700;line-height:1.3}
+.m-sel .s{font-size:10.5px;margin-top:2px;font-weight:600}
+.m-sel .ch{margin-left:auto;color:var(--tx3);font-size:11px}
+.m-acc{background:var(--card);padding:10px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--borde)}
+.m-acc .tt{font-size:11.5px;font-weight:700}
+.m-acc .ch{margin-left:auto;color:var(--tx3);font-size:11px}
+.m-pie{background:var(--card);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--tx2);margin-top:auto;border-top:1px solid var(--borde)}
+.banner{background:#FFF6D9;border-bottom:1px solid #EBD79A;padding:8px 12px;display:flex;gap:8px;align-items:flex-start}
+.banner .i{color:#B08A0E;font-size:12px}
+.banner .tx{font-size:10.5px;line-height:1.45;color:#5F4A08}
+.banner .tx b{display:block;font-size:11px;color:#3F3005}
+
+.leyenda{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.ley{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--borde);border-radius:999px;padding:6px 13px;font-size:12px;color:var(--tx2)}
+.ley i{width:9px;height:9px;border-radius:2px;display:block}
+.nota{margin-top:24px;font-size:13.5px;line-height:1.68;color:var(--tx2);max-width:900px}
+.nota b{color:var(--tx)}
+.nota+.nota{margin-top:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.movil-fila{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="doc-h">
+  <div class="eyebrow">Mockup visual · Blueprint v1.3</div>
+  <h1>Web de Disponibilidad — Fab Lab UPC Monterrico</h1>
+  <p>Dirección clara y estructurada, según tus cuatro referencias. Lateral en acordeón, semana con rejilla de fondo y tarjeta por día, detalle en riel de tiempo. Datos reales de la hoja <em>Reservas FabLab</em>.</p>
+
+  <div class="paleta">
+    <div class="sw"><i style="background:#EDEDED;border:1px solid #D9D9DC"></i><b>Fondo</b><span>#EDEDED</span></div>
+    <div class="sw"><i style="background:#2B3FD9"></i><b>Azul · cromo</b><span>#2B3FD9 · 7.5:1</span></div>
+    <div class="sw"><i style="background:#C3DDF5"></i><b>Celeste · selección</b><span>#C3DDF5</span></div>
+    <div class="sw"><i style="background:#F5233C"></i><b>Carmesí · relleno</b><span>#F5233C · solo fondo</span></div>
+    <div class="sw"><i style="background:#C41230"></i><b>Carmesí · texto</b><span>#C41230 · 6.0:1</span></div>
+    <div class="sw"><i style="background:#0F7B4F"></i><b>Verde · libre</b><span>#0F7B4F · 5.3:1</span></div>
+    <div class="sw"><i style="background:#8A6A0B"></i><b>Ámbar · bloqueado</b><span>#8A6A0B · 5.1:1</span></div>
+    <div class="sw"><i style="background:#14161C"></i><b>Texto</b><span>#14161C · 18:1</span></div>
+  </div>
+
+  <div class="aviso"><b>El carmesí puro no puede llevar texto.</b> Verifiqué los ratios: <code>#F5233C</code> con texto blanco da 4.05:1, por debajo del mínimo AA de 4.5:1. Queda como relleno decorativo — barras laterales de bloque, punto de marca. Todo texto rojo usa <code>#C41230</code>, que da 6.04:1 sobre blanco. Los valores de tu referencia los leí aproximados de la imagen: <b>si tienes los hex exactos, pásamelos y reverifico.</b></div>
+</div>
+
+<!-- ================= SEMANA ================= -->
+<div class="seccion-t"><h2>Escritorio · vista semanal</h2><span>rejilla de horas al fondo · una tarjeta por día · seis columnas</span></div>
+
+<div class="marco">
+  <div class="barra"><i></i><i></i><i></i><div class="url">disponibilidad-fablab.vercel.app/#recurso=cortadora-y-grabadora-laser-boss-hp-3655&amp;fecha=2026-08-06&amp;vista=semana</div></div>
+  <div class="pantalla">
+
+    <div class="top">
+      <div class="marca"><span class="dot"></span><div class="t">Fab Lab UPC<small>Disponibilidad</small></div></div>
+      <div class="sp"></div>
+      <div class="ts"><span class="ok"></span>Actualizado hace 2 min</div>
+      <button class="btn-r">⟳</button>
+    </div>
+
+    <div class="cols">
+
+      <!-- LATERAL — acordeón -->
+      <div class="panel">
+        <div class="buscador"><input placeholder="Buscar equipo…"></div>
+
+        <div class="gh"><span class="chev">▶</span><span class="gn">Ambientes</span><span class="cnt">5 · <em>4 libres</em></span></div>
+
+        <div class="gh open"><span class="chev">▼</span><span class="gn">CNC</span><span class="cnt">5 · <em>3 libres</em></span></div>
+        <div class="rec"><span class="est e-libre"></span><div><div class="n">Cortadora de vinil GS-24</div><div class="s t-libre">Libre</div></div></div>
+        <div class="rec on"><span class="est e-ocup"></span><div><div class="n">Cortadora y grabadora láser Boss HP 3655</div><div class="s t-ocup">Ocupado hasta 15:00</div></div></div>
+        <div class="rec"><span class="est e-libre"></span><div><div class="n">Fresadora de sobremesa SRM-20</div><div class="s t-libre">Libre</div></div></div>
+        <div class="rec"><span class="est e-bloq"></span><div><div class="n">Fresadora Pocket NC V2-10</div><div class="s t-bloq">Mantenimiento</div></div></div>
+        <div class="rec"><span class="est e-libre"></span><div><div class="n">Fresadora ShopBot PRS Alpha 96</div><div class="s t-libre">Libre</div></div></div>
+
+        <div class="gh"><span class="chev">▶</span><span class="gn">Diseño</span><span class="cnt">3 · <em>3 libres</em></span></div>
+        <div class="gh"><span class="chev">▶</span><span class="gn">Drones</span><span class="cnt">1 · <em>1 libre</em></span></div>
+        <div class="gh"><span class="chev">▶</span><span class="gn">Electrónica</span><span class="cnt">2 · <em>2 libres</em></span></div>
+        <div class="gh"><span class="chev">▶</span><span class="gn">Impresión 3D</span><span class="cnt">2 · <em>1 libre</em></span></div>
+        <div class="gh"><span class="chev">▶</span><span class="gn">Diseño de moda</span><span class="cnt">1 · <em>1 libre</em></span></div>
+        <div class="gh"><span class="chev">▶</span><span class="gn">Robótica</span><span class="cnt">3 · <em>3 libres</em></span></div>
+        <div class="gh"><span class="chev">▶</span><span class="gn">Scanner 3D</span><span class="cnt">1 · <em>1 libre</em></span></div>
+      </div>
+
+      <!-- CENTRO -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <div class="panel">
+          <div class="cab">
+            <h3>4 – 9 de agosto</h3>
+            <div class="nav"><b>‹</b><b class="hoy">Esta semana</b><b>›</b></div>
+            <div class="conm"><span class="on">Semana</span><span>Mes</span></div>
+          </div>
+          <div class="sem">
+            <div class="sem-head">
+              <div></div>
+              <div><div class="dl">Lun</div><div class="dn">3</div><div class="dens"><i></i><i class="f"></i><i class="p"></i><i></i></div></div>
+              <div><div class="dl">Mar</div><div class="dn">4</div><div class="dens"><i></i><i></i><i></i><i class="x"></i></div></div>
+              <div><div class="dl">Mié</div><div class="dn">5</div><div class="dens"><i class="p"></i><i class="f"></i><i></i><i></i></div></div>
+              <div class="act"><div class="dl">Jue</div><div class="dn">6</div><div class="dens"><i class="p"></i><i class="f"></i><i></i><i class="x"></i></div></div>
+              <div><div class="dl">Vie</div><div class="dn">7</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+              <div><div class="dl">Sáb</div><div class="dn">8</div><div class="dens"><i></i><i class="p"></i><i class="p"></i><i></i></div></div>
+            </div>
+
+            <div class="sem-body">
+              <div class="ejeh">
+                <span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span><span>13:00</span><span>14:00</span>
+                <span>15:00</span><span>16:00</span><span>17:00</span><span>18:00</span><span>19:00</span><span>20:00</span>
+              </div>
+
+              <!-- Lun 3 -->
+              <div class="dia">
+                <div class="blk l" style="grid-row:1/181"><div class="bt">Libre</div><div class="bc">09:00 – 12:00</div></div>
+                <div class="blk o" style="grid-row:181/421"><div class="bt">12:00 – 16:00</div><div class="bc">Biomateriales</div></div>
+                <div class="blk l" style="grid-row:421/721"><div class="bt">Libre</div><div class="bc">16:00 – 21:00</div></div>
+              </div>
+              <!-- Mar 4 -->
+              <div class="dia">
+                <div class="blk l" style="grid-row:1/541"><div class="bt">Libre</div><div class="bc">09:00 – 18:00</div></div>
+                <div class="blk b" style="grid-row:541/721"><div class="bt">18:00 – 21:00</div><div class="bc">Limpieza</div></div>
+              </div>
+              <!-- Mié 5 -->
+              <div class="dia">
+                <div class="blk l" style="grid-row:1/121"><div class="bt">Libre</div><div class="bc">09:00 – 11:00</div></div>
+                <div class="blk o" style="grid-row:121/361"><div class="bt">11:00 – 15:00</div><div class="bc">CAD/CAM</div></div>
+                <div class="blk l" style="grid-row:361/721"><div class="bt">Libre</div><div class="bc">15:00 – 21:00</div></div>
+              </div>
+              <!-- Jue 6 · activo -->
+              <div class="dia act">
+                <div class="blk l" style="grid-row:1/121"><div class="bt">Libre</div><div class="bc">09:00 – 11:00</div></div>
+                <div class="blk o" style="grid-row:121/361"><div class="bt">11:00 – 15:00</div><div class="bc">CAD/CAM</div></div>
+                <div class="blk l" style="grid-row:361/541"><div class="bt">Libre</div><div class="bc">15:00 – 18:00</div></div>
+                <div class="blk b" style="grid-row:541/721"><div class="bt">18:00 – 21:00</div><div class="bc">Limpieza</div></div>
+                <div class="ahora-l" style="top:41.7%"></div>
+              </div>
+              <!-- Vie 7 -->
+              <div class="dia">
+                <div class="blk l" style="grid-row:1/721"><div class="bt">Libre todo el día</div><div class="bc">09:00 – 21:00</div></div>
+              </div>
+              <!-- Sáb 8 -->
+              <div class="dia hov">
+                <div class="blk l" style="grid-row:1/241"><div class="bt">Libre</div><div class="bc">09:00 – 13:00</div></div>
+                <div class="blk o" style="grid-row:241/421"><div class="bt">13:00 – 16:00</div><div class="bc">Prototipado</div></div>
+                <div class="blk l" style="grid-row:421/721"><div class="bt">Libre</div><div class="bc">16:00 – 21:00</div></div>
+              </div>
+            </div>
+            <div class="cerrado-n">Fab Lab cerrado los domingos</div>
+          </div>
+        </div>
+
+        <!-- DETALLE · riel -->
+        <div class="panel">
+          <div class="det">
+            <div class="det-h">Jueves 6 de agosto <em>· clic en una tarjeta para cambiar de día</em></div>
+
+            <div class="resumen">
+              <div class="res-top">
+                <b style="color:var(--verde)"><i style="background:var(--verde)"></i>5 h libres</b>
+                <b style="color:var(--rojo-tx)"><i style="background:var(--rojo)"></i>4 h ocupadas</b>
+                <b style="color:var(--ambar)"><i style="background:var(--ambar)"></i>3 h bloqueadas</b>
+              </div>
+              <div class="res-prox">Próxima ventana libre: <strong>15:00 – 18:00</strong> · 3 horas seguidas</div>
+            </div>
+
+            <div class="riel">
+              <div class="rw l">
+                <div class="hr">09:00</div><div class="rl"><span class="nd"></span></div>
+                <div class="co"><span class="tag">Libre</span><div class="t1">2 horas disponibles</div><div class="t2">Hasta las 11:00</div></div>
+              </div>
+              <div class="rw o now">
+                <div class="hr">11:00</div><div class="rl"><span class="nd"></span></div>
+                <div class="co"><span class="tag">Reservado · hasta 15:00</span><div class="t1">Jose Anglas Santiago</div><div class="t2">Diseño Industrial · CAD/CAM · Doc. Christopher Córdova</div></div>
+              </div>
+              <div class="rw l">
+                <div class="hr">15:00</div><div class="rl"><span class="nd"></span></div>
+                <div class="co"><span class="tag">Libre</span><div class="t1">3 horas disponibles</div><div class="t2">Hasta las 18:00</div></div>
+              </div>
+              <div class="rw b">
+                <div class="hr">18:00</div><div class="rl"><span class="nd"></span></div>
+                <div class="co"><span class="tag">Bloqueado · hasta 21:00</span><div class="t1">Limpieza profunda</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FICHA -->
+      <div class="panel">
+        <div class="ficha">
+          <div class="ic2">⚙</div>
+          <h4>Cortadora y grabadora láser Boss HP 3655</h4>
+          <span class="g">CNC</span>
+          <div class="estado-box o"><div class="a">Ocupado ahora</div><div class="b">Se libera a las 15:00</div></div>
+          <div class="cond-t">Condiciones de uso</div>
+          <ul class="cond">
+            <li>Prohibido cortar PVC, vinil clorado o materiales que liberen gases tóxicos.</li>
+            <li>Nunca dejar la máquina sin supervisión mientras opera.</li>
+            <li>Extractor encendido durante todo el corte.</li>
+            <li>Conocer la ubicación del extintor y mantenerlo accesible.</li>
+            <li>Limpiar la cama y retirar retazos al terminar.</li>
+          </ul>
+          <div class="sim"><span>↗</span><div>Simulador de uso<small>Se abre en otra pestaña</small></div><span class="ar">›</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="leyenda">
+  <span class="ley"><i style="background:var(--verde)"></i>Libre</span>
+  <span class="ley"><i style="background:var(--rojo)"></i>Ocupado</span>
+  <span class="ley"><i style="background:var(--ambar)"></i>Bloqueado</span>
+  <span class="ley"><i style="background:#B0B4BD"></i>Cerrado</span>
+  <span class="ley" style="border-color:var(--azul);color:var(--azul)"><i style="background:var(--azul)"></i>Azul = cromo y selección, nunca un estado</span>
+</div>
+
+<!-- ================= MES ================= -->
+<div class="seccion-t"><h2>Escritorio · vista mensual</h2><span>solo para ubicar un día futuro · misma barra de densidad que la cabecera de la semana</span></div>
+
+<div class="marco">
+  <div class="barra"><i></i><i></i><i></i><div class="url">disponibilidad-fablab.vercel.app/#recurso=cortadora-y-grabadora-laser-boss-hp-3655&amp;vista=mes</div></div>
+  <div class="pantalla">
+    <div style="padding:14px;max-width:780px">
+      <div class="panel">
+        <div class="cab">
+          <h3>Agosto 2026</h3>
+          <div class="nav"><b>‹</b><b class="hoy">Este mes</b><b>›</b></div>
+          <div class="conm"><span>Semana</span><span class="on">Mes</span></div>
+        </div>
+        <div class="mes">
+          <div class="dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="dias">
+            <div class="dm off"><div class="num">28</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm off"><div class="num">29</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm off"><div class="num">30</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm off"><div class="num">31</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">1</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">2</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm dom"><div class="num">3</div></div>
+
+            <div class="dm"><div class="num">3</div><div class="dens"><i></i><i class="f"></i><i class="p"></i><i></i></div></div>
+            <div class="dm"><div class="num">4</div><div class="dens"><i></i><i></i><i></i><i class="x"></i></div></div>
+            <div class="dm"><div class="num">5</div><div class="dens"><i class="p"></i><i class="f"></i><i></i><i></i></div></div>
+            <div class="dm act"><div class="num">6</div><div class="dens"><i class="p"></i><i class="f"></i><i></i><i class="x"></i></div></div>
+            <div class="dm"><div class="num">7</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">8</div><div class="dens"><i></i><i class="p"></i><i class="p"></i><i></i></div></div>
+            <div class="dm dom"><div class="num">9</div></div>
+
+            <div class="dm"><div class="num">10</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">11</div><div class="dens"><i></i><i></i><i class="p"></i><i></i></div></div>
+            <div class="dm"><div class="num">12</div><div class="dens"><i class="f"></i><i class="f"></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">13</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">14</div><div class="dens"><i></i><i class="p"></i><i class="f"></i><i class="f"></i></div></div>
+            <div class="dm"><div class="num">15</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm dom"><div class="num">16</div></div>
+
+            <div class="dm"><div class="num">17</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">18</div><div class="dens"><i class="p"></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">19</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">20</div><div class="dens"><i class="f"></i><i class="f"></i><i class="f"></i><i class="p"></i></div></div>
+            <div class="dm"><div class="num">21</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">22</div><div class="dens"><i></i><i></i><i class="p"></i><i></i></div></div>
+            <div class="dm dom"><div class="num">23</div></div>
+
+            <div class="dm"><div class="num">24</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">25</div><div class="dens"><i></i><i class="p"></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">26</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">27</div><div class="dens"><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i></div></div>
+            <div class="dm"><div class="num">28</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm"><div class="num">29</div><div class="dens"><i></i><i></i><i></i><i></i></div></div>
+            <div class="dm dom"><div class="num">30</div></div>
+          </div>
+          <div class="mes-ley">
+            <span><i style="background:#E1E3E6"></i>Libre</span>
+            <span><i style="background:#F7A08E"></i>Parcial</span>
+            <span><i style="background:var(--rojo)"></i>Lleno</span>
+            <span><i style="background:var(--ambar)"></i>Bloqueado</span>
+            <span style="margin-left:auto;color:var(--tx3)">Cada día: mañana · mediodía · tarde · noche</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:13px;font-size:12.5px;color:var(--tx2);line-height:1.6">
+        El <b>27</b> está bloqueado entero. El <b>20</b> casi lleno. El <b>7, 13, 15, 17, 21</b> libres. Al tocar un día, salta a su semana con el detalle abierto.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CELULAR ================= -->
+<div class="seccion-t"><h2>Celular</h2><span>360 px · mismo componente, el rótulo de los bloques se oculta por container query</span></div>
+
+<div class="movil-fila">
+
+  <div>
+    <div class="tel"><div class="tel-p">
+      <div class="notch"><span>09:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top" style="padding:8px 12px">
+        <div class="marca"><span class="dot" style="width:6px;height:18px"></span><div class="t" style="font-size:12.5px">Fab Lab UPC<small style="font-size:8.5px">Disponibilidad</small></div></div>
+      </div>
+      <div class="m-body">
+        <div class="m-sel">
+          <span class="est e-ocup"></span>
+          <div><div class="n">Cortadora y grabadora láser Boss HP 3655</div><div class="s t-ocup">CNC · Ocupado hasta 15:00</div></div>
+          <span class="ch">▾</span>
+        </div>
+
+        <div class="m-zona">
+          <div class="cab" style="padding:8px 11px">
+            <h3 style="font-size:11px">4 – 9 ago</h3>
+            <div class="nav"><b style="width:21px;height:21px">‹</b><b style="width:21px;height:21px">›</b></div>
+            <div class="conm"><span class="on" style="padding:3px 9px;font-size:9.5px">Semana</span><span style="padding:3px 9px;font-size:9.5px">Mes</span></div>
+          </div>
+          <div class="sem" style="padding:8px 10px 9px">
+            <div class="sem-head" style="grid-template-columns:24px repeat(6,1fr);gap:0 4px;margin-bottom:5px">
+              <div></div>
+              <div><div class="dl" style="font-size:8.5px">L</div><div class="dn" style="font-size:14px">3</div><div class="dens" style="height:4px"><i></i><i class="f"></i><i class="p"></i><i></i></div></div>
+              <div><div class="dl" style="font-size:8.5px">M</div><div class="dn" style="font-size:14px">4</div><div class="dens" style="height:4px"><i></i><i></i><i></i><i class="x"></i></div></div>
+              <div><div class="dl" style="font-size:8.5px">M</div><div class="dn" style="font-size:14px">5</div><div class="dens" style="height:4px"><i class="p"></i><i class="f"></i><i></i><i></i></div></div>
+              <div class="act"><div class="dl" style="font-size:8.5px">J</div><div class="dn" style="font-size:14px">6</div><div class="dens" style="height:4px"><i class="p"></i><i class="f"></i><i></i><i class="x"></i></div></div>
+              <div><div class="dl" style="font-size:8.5px">V</div><div class="dn" style="font-size:14px">7</div><div class="dens" style="height:4px"><i></i><i></i><i></i><i></i></div></div>
+              <div><div class="dl" style="font-size:8.5px">S</div><div class="dn" style="font-size:14px">8</div><div class="dens" style="height:4px"><i></i><i class="p"></i><i class="p"></i><i></i></div></div>
+            </div>
+            <div class="sem-body" style="grid-template-columns:24px repeat(6,1fr);gap:0 4px">
+              <div class="ejeh">
+                <span style="font-size:8px;padding-right:4px">09</span><span style="font-size:8px;padding-right:4px">10</span>
+                <span style="font-size:8px;padding-right:4px">11</span><span style="font-size:8px;padding-right:4px">12</span>
+                <span style="font-size:8px;padding-right:4px">13</span><span style="font-size:8px;padding-right:4px">14</span>
+                <span style="font-size:8px;padding-right:4px">15</span><span style="font-size:8px;padding-right:4px">16</span>
+                <span style="font-size:8px;padding-right:4px">17</span><span style="font-size:8px;padding-right:4px">18</span>
+                <span style="font-size:8px;padding-right:4px">19</span><span style="font-size:8px;padding-right:4px">20</span>
+              </div>
+              <div class="dia"><div class="blk l" style="grid-row:1/181"></div><div class="blk o" style="grid-row:181/421"></div><div class="blk l" style="grid-row:421/721"></div></div>
+              <div class="dia"><div class="blk l" style="grid-row:1/541"></div><div class="blk b" style="grid-row:541/721"></div></div>
+              <div class="dia"><div class="blk l" style="grid-row:1/121"></div><div class="blk o" style="grid-row:121/361"></div><div class="blk l" style="grid-row:361/721"></div></div>
+              <div class="dia act"><div class="blk l" style="grid-row:1/121"></div><div class="blk o" style="grid-row:121/361"></div><div class="blk l" style="grid-row:361/541"></div><div class="blk b" style="grid-row:541/721"></div><div class="ahora-l" style="top:41.7%"></div></div>
+              <div class="dia"><div class="blk l" style="grid-row:1/721"></div></div>
+              <div class="dia"><div class="blk l" style="grid-row:1/241"></div><div class="blk o" style="grid-row:241/421"></div><div class="blk l" style="grid-row:421/721"></div></div>
+            </div>
+            <div class="cerrado-n" style="font-size:9.5px;margin-top:7px">Fab Lab cerrado los domingos</div>
+          </div>
+        </div>
+
+        <div class="m-zona">
+          <div class="det" style="padding:10px 11px 11px">
+            <div class="det-h" style="font-size:11px;margin-bottom:8px">Jueves 6 de agosto</div>
+            <div class="resumen" style="padding:8px 10px;margin-bottom:9px">
+              <div class="res-top" style="gap:10px">
+                <b style="color:var(--verde);font-size:11px"><i style="background:var(--verde);width:7px;height:7px"></i>5 h libres</b>
+                <b style="color:var(--rojo-tx);font-size:11px"><i style="background:var(--rojo);width:7px;height:7px"></i>4 h ocup.</b>
+                <b style="color:var(--ambar);font-size:11px"><i style="background:var(--ambar);width:7px;height:7px"></i>3 h bloq.</b>
+              </div>
+              <div class="res-prox" style="font-size:10.5px;margin-top:7px;padding-top:7px">Próxima libre: <strong>15:00 – 18:00</strong></div>
+            </div>
+            <div class="riel" style="grid-template-columns:42px 20px 1fr">
+              <div class="rw l"><div class="hr" style="font-size:10.5px;padding:8px 8px 8px 0">09:00</div><div class="rl"><span class="nd" style="margin-top:11px;width:9px;height:9px"></span></div><div class="co" style="padding:8px 0 8px 3px"><span class="tag" style="font-size:8.5px">Libre</span><div class="t1" style="font-size:12px">2 horas disponibles</div></div></div>
+              <div class="rw o now"><div class="hr" style="font-size:10.5px;padding:8px 8px 8px 0">11:00</div><div class="rl"><span class="nd" style="margin-top:11px;width:9px;height:9px"></span></div><div class="co" style="padding:8px 0 8px 3px"><span class="tag" style="font-size:8.5px">Reservado · hasta 15:00</span><div class="t1" style="font-size:12px">Jose Anglas Santiago</div><div class="t2" style="font-size:10.5px">Diseño Industrial · CAD/CAM<br>Doc. Christopher Córdova</div></div></div>
+              <div class="rw l"><div class="hr" style="font-size:10.5px;padding:8px 8px 8px 0">15:00</div><div class="rl"><span class="nd" style="margin-top:11px;width:9px;height:9px"></span></div><div class="co" style="padding:8px 0 8px 3px"><span class="tag" style="font-size:8.5px">Libre</span><div class="t1" style="font-size:12px">3 horas disponibles</div></div></div>
+              <div class="rw b"><div class="hr" style="font-size:10.5px;padding:8px 8px 8px 0">18:00</div><div class="rl"><span class="nd" style="margin-top:11px;width:9px;height:9px"></span></div><div class="co" style="padding:8px 0 8px 3px"><span class="tag" style="font-size:8.5px">Bloqueado</span><div class="t1" style="font-size:12px">Limpieza profunda</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-acc"><span style="color:var(--rojo-tx)">⚠</span><span class="tt">Condiciones de uso</span><span class="ch">▾</span></div>
+        <div class="m-pie"><span style="width:6px;height:6px;border-radius:50%;background:var(--verde);display:block"></span>Actualizado hace 2 min<span style="margin-left:auto">⟳</span></div>
+      </div>
+    </div></div>
+    <div class="tel-cap"><b>Todo en una pantalla</b>Rejilla y detalle juntos, sin scroll. Los bloques pierden el rótulo automáticamente: la columna baja de 108 px y la <code>container query</code> lo oculta. Mismo componente, misma marca.</div>
+  </div>
+
+  <div>
+    <div class="tel"><div class="tel-p">
+      <div class="notch"><span>09:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top" style="padding:8px 12px">
+        <div class="marca"><span class="dot" style="width:6px;height:18px"></span><div class="t" style="font-size:12.5px">Fab Lab UPC<small style="font-size:8.5px">Disponibilidad</small></div></div>
+      </div>
+      <div class="m-body">
+        <div class="buscador" style="background:var(--card);border-bottom:1px solid var(--borde)"><input placeholder="Buscar equipo…" style="font-size:12px"></div>
+        <div style="background:var(--card);flex:1;overflow:hidden">
+          <div class="gh"><span class="chev">▶</span><span class="gn">Ambientes</span><span class="cnt">5 · <em>4 libres</em></span></div>
+          <div class="gh open"><span class="chev">▼</span><span class="gn">CNC</span><span class="cnt">5 · <em>3 libres</em></span></div>
+          <div class="rec"><span class="est e-libre"></span><div><div class="n">Cortadora de vinil GS-24</div><div class="s t-libre">Libre</div></div></div>
+          <div class="rec on"><span class="est e-ocup"></span><div><div class="n">Cortadora y grabadora láser Boss HP 3655</div><div class="s t-ocup">Ocupado hasta 15:00</div></div></div>
+          <div class="rec"><span class="est e-libre"></span><div><div class="n">Fresadora de sobremesa SRM-20</div><div class="s t-libre">Libre</div></div></div>
+          <div class="rec"><span class="est e-bloq"></span><div><div class="n">Fresadora Pocket NC V2-10</div><div class="s t-bloq">Mantenimiento</div></div></div>
+          <div class="rec"><span class="est e-libre"></span><div><div class="n">Fresadora ShopBot PRS Alpha 96</div><div class="s t-libre">Libre</div></div></div>
+          <div class="gh"><span class="chev">▶</span><span class="gn">Diseño</span><span class="cnt">3 · <em>3 libres</em></span></div>
+          <div class="gh"><span class="chev">▶</span><span class="gn">Drones</span><span class="cnt">1 · <em>1 libre</em></span></div>
+          <div class="gh"><span class="chev">▶</span><span class="gn">Electrónica</span><span class="cnt">2 · <em>2 libres</em></span></div>
+          <div class="gh"><span class="chev">▶</span><span class="gn">Impresión 3D</span><span class="cnt">2 · <em>1 libre</em></span></div>
+          <div class="gh"><span class="chev">▶</span><span class="gn">Robótica</span><span class="cnt">3 · <em>3 libres</em></span></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="tel-cap"><b>Acordeón de grupos</b>El contador dice cuántas máquinas hay <em>y</em> cuántas están libres. Así el barrido de los 23 recursos sobrevive aunque los grupos estén cerrados — que era el riesgo de colapsarlos.</div>
+  </div>
+
+  <div>
+    <div class="tel"><div class="tel-p">
+      <div class="notch"><span>09:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top" style="padding:8px 12px">
+        <div class="marca"><span class="dot" style="width:6px;height:18px"></span><div class="t" style="font-size:12.5px">Fab Lab UPC<small style="font-size:8.5px">Disponibilidad</small></div></div>
+      </div>
+      <div class="banner"><span class="i">⚠</span><div class="tx"><b>Sin conexión con la hoja</b>Mostrando datos guardados del 5 ago, 14:32. Puede haber reservas nuevas.</div></div>
+      <div class="m-body">
+        <div class="m-sel">
+          <span class="est e-cerr"></span>
+          <div><div class="n">Cortadora y grabadora láser Boss HP 3655</div><div class="s t-cerr">CNC · Cerrado hasta mañana 09:00</div></div>
+          <span class="ch">▾</span>
+        </div>
+        <div class="m-zona">
+          <div class="cab" style="padding:8px 11px">
+            <h3 style="font-size:11px">Agosto 2026</h3>
+            <div class="nav"><b style="width:21px;height:21px">‹</b><b style="width:21px;height:21px">›</b></div>
+            <div class="conm"><span style="padding:3px 9px;font-size:9.5px">Semana</span><span class="on" style="padding:3px 9px;font-size:9.5px">Mes</span></div>
+          </div>
+          <div class="mes" style="padding:8px 10px 11px">
+            <div class="dow" style="gap:3px"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+            <div class="dias" style="gap:3px">
+              <div class="dm off" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">28</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm off" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">29</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm off" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">30</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm off" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">31</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">1</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">2</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm dom" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">3</div></div>
+
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">3</div><div class="dens" style="height:9px"><i></i><i class="f"></i><i class="p"></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">4</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i class="x"></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">5</div><div class="dens" style="height:9px"><i class="p"></i><i class="f"></i><i></i><i></i></div></div>
+              <div class="dm act" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">6</div><div class="dens" style="height:9px"><i class="p"></i><i class="f"></i><i></i><i class="x"></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">7</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">8</div><div class="dens" style="height:9px"><i></i><i class="p"></i><i class="p"></i><i></i></div></div>
+              <div class="dm dom" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">9</div></div>
+
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">10</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">11</div><div class="dens" style="height:9px"><i></i><i></i><i class="p"></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">12</div><div class="dens" style="height:9px"><i class="f"></i><i class="f"></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">13</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">14</div><div class="dens" style="height:9px"><i></i><i class="p"></i><i class="f"></i><i class="f"></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">15</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm dom" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">16</div></div>
+
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">17</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">18</div><div class="dens" style="height:9px"><i class="p"></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">19</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">20</div><div class="dens" style="height:9px"><i class="f"></i><i class="f"></i><i class="f"></i><i class="p"></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">21</div><div class="dens" style="height:9px"><i></i><i></i><i></i><i></i></div></div>
+              <div class="dm" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">22</div><div class="dens" style="height:9px"><i></i><i></i><i class="p"></i><i></i></div></div>
+              <div class="dm dom" style="min-height:40px;padding:5px 3px 6px"><div class="num" style="font-size:11px">23</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="m-pie" style="background:#FFF6D9;color:#5F4A08"><span style="width:6px;height:6px;border-radius:50%;background:#B08A0E;display:block"></span>Datos de hace 19 h<span style="margin-left:auto">⟳</span></div>
+      </div>
+    </div></div>
+    <div class="tel-cap"><b>Vista mensual y estado degradado</b>Sin conexión, fuera de horario. Los datos siguen visibles con aviso ámbar: nunca pantalla en blanco, nunca datos viejos en silencio.</div>
+  </div>
+
+</div>
+
+<div class="nota">
+  <b>La rejilla de fondo hace el trabajo pesado.</b> Las líneas de hora se dibujan detrás de todo y las tarjetas-día son translúcidas (<code>rgba(255,255,255,.62)</code>), así que las líneas se ven a través. Eso es lo que hace que los bloques se lean contra una estructura en vez de flotar — y de paso es la única transparencia del proyecto, aplicada donde sí aporta. La columna activa usa el celeste de tu imagen 4.
+</div>
+<div class="nota">
+  <b>Un componente, dos tamaños, sin código alternativo.</b> Los bloques llevan hora y curso cuando la columna da el ancho, y se quedan en color puro cuando no. No lo decide un <em>media query</em> de pantalla sino una <code>container query</code> sobre la tarjeta: la misma tarjeta se comporta bien en una columna de 140 px del escritorio y en una de 48 px del celular. Tus instrucciones ya pedían container queries; este es el caso que las justifica.
+</div>
+<div class="nota">
+  <b>El azul nunca es un estado.</b> Es cromo: retícula, navegación, selección, "ahora". Los estados son verde, carmesí y ámbar. Mantener esa frontera es lo que evita que el alumno confunda "este día está seleccionado" con "este día está ocupado" — y es la razón por la que el carmesí de tu referencia pasó a ser el color de <em>ocupado</em> en vez del color de marca: contra la semántica del rojo no se puede pelear.
+</div>
+
+</div>
+</body>
+</html>

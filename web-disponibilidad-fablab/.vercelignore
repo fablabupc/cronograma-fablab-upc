@@ -1,0 +1,19 @@
+# Qué NO se sube a Vercel.
+#
+# Todo lo de aquí abajo vive en el repositorio a propósito, pero no forma parte
+# de la web: si se sube, Vercel lo sirve aunque nadie lo pida y engorda el
+# despliegue sin dar nada a cambio.
+
+# La foto original de la que salieron los fondos: 4.7 MB, y la web usa las
+# versiones de 1.8 KB y 2.9 KB. Pesa 280 veces más que todos los fondos juntos.
+assets/JPG 2K (4).jpg
+
+# Las cinco opciones de diseño y sus mockups. Solo estilos.css está en uso.
+css/opciones/
+
+# Documentación de trabajo: blueprint, entregas, mockups intermedios.
+docs/
+
+# Notas del proyecto.
+CLAUDE.md
+COMO-VERLO.md

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Disponibilidad horaria de los ambientes y equipos del Fab Lab UPC Monterrico. Consulta si un equipo está libre antes de pedir tu reserva.">
+<meta name="color-scheme" content="light">
+<title>Fab Lab UPC · Disponibilidad — vista mes</title>
+<style>
+/* ACTIVA: Opción 2 — Ficha técnica. Original en css/opciones/opcion-2.css */
+
+:root{
+  /* ---- superficies: campo gris frío del póster ---- */
+  --bg:#BFBFBD;          /* campo */
+  --card:#D2D2D0;        /* tarjeta */
+  --panel:#C4C4C2;       /* panel intermedio */
+  --tinta:#242C30;       /* grafito: 8.13 sobre campo, 9.95 sobre tarjeta */
+  --tinta2:#40484D;
+  --tinta3:#5F686D;
+
+  --borde:#9A9A98;
+  --borde2:#B4B4B2;
+  --borde-f:#242C30;
+  --linea:rgba(36,44,48,.13);
+
+  /* ---- estados ----
+     libre     texto #3C4247 sobre #E6E6E4 .... 8.15:1
+     reservado texto #FFFFFF sobre #C41C2A .... 5.92:1
+     bloqueado texto #FFFFFF sobre #242C30 ... 14.21:1
+     cerrado   texto #242C30 sobre #ADADAB .... 6.32:1
+
+     Separación entre rellenos: libre-reservado 4.74, libre-bloqueado 11.37.
+     Mucho mejor que en la Opción 1. La única baja es reservado-bloqueado
+     (2.40), así que el bloqueado conserva la trama diagonal.
+
+     El rojo del póster (#F0343D) da 3.99 con blanco: NO sirve de relleno con
+     texto. Se oscurece a #C41C2A para el estado, y el vivo queda para la línea
+     de "ahora" y la marca. Los dos rojos son distintos a propósito.      */
+  --libre-bg:#E6E6E4;  --libre-bd:#9A9A98;  --libre-tx:#3C4247;
+  --reserv:#C41C2A;    --reserv-bd:#8E1420; --reserv-cl:#E88B92;
+  --bloq:#242C30;      --bloq-2:#333C41;    --bloq-bd:#151A1D;
+  --cerr:#ADADAB;
+
+  --acento:#F0343D;      /* rojo vivo del póster: "ahora", marca, selección */
+
+  --r:0px; --r2:0px; --r3:0px;
+  --hh:46px;
+  --f:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fm:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+
+
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--f);background:var(--bg);color:var(--tinta);
+  -webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden;
+  /* retícula técnica de fondo: solo asoma entre las tarjetas, como en el póster */
+  background-image:
+    linear-gradient(var(--linea) 1px,transparent 1px),
+    linear-gradient(90deg,var(--linea) 1px,transparent 1px);
+  background-size:28px 28px}
+.mono{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+
+:focus-visible{outline:2px solid var(--tinta);outline-offset:2px;border-radius:0}
+.saltar{position:absolute;left:-999px;top:0;z-index:60;background:var(--tinta);color:var(--bg);
+  padding:9px 14px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.saltar:focus{left:0}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- encabezado: barra de carbón, como la referencia ---------- */
+.top{position:sticky;top:0;z-index:40;background:var(--tinta);color:var(--bg);
+  border-bottom:2px solid var(--tinta);padding:12px 20px;display:flex;align-items:center;gap:16px}
+.marca{display:flex;align-items:center;gap:11px;white-space:nowrap}
+.marca .dot{width:10px;height:26px;background:var(--reserv);border-radius:0}
+.marca .t{font-size:16px;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;line-height:1.05;color:#fff}
+.marca .t small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;
+  color:var(--bg);opacity:.72;text-transform:uppercase;margin-top:2px}
+.top .sp{flex:1}
+.ts{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--bg);white-space:nowrap}
+.ts .pt{width:7px;height:7px;border-radius:0;background:var(--bg);flex:none}
+.ts .pt.viejo{background:var(--reserv)}
+.ts.actualizando .pt{animation:pulso 1s ease-in-out infinite}
+.btn-r{border:1px solid rgba(195,216,197,.42);background:transparent;border-radius:0;
+  min-width:30px;height:30px;font-size:13px;color:var(--bg);cursor:pointer;line-height:1;flex:none}
+.btn-r:hover{background:var(--acento);border-color:var(--acento);color:#fff}
+
+/* ---------- banner de caché ---------- */
+#banner:empty{display:none}
+.banner{background:var(--reserv);border-bottom:2px solid var(--tinta);padding:10px 20px;
+  display:flex;gap:10px;align-items:flex-start;animation:bajar .2s ease;color:var(--tinta)}
+.banner .i{font-size:13px;line-height:1.3;flex:none}
+.banner .tx{font-size:12px;line-height:1.5}
+.banner .tx b{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+
+/* ---------- retícula: ANCHO COMPLETO, sin límite central ---------- */
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:16px;
+  padding:16px 20px 28px;align-items:start;max-width:none;width:100%}
+#centro{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--borde-f);border-radius:0;overflow:hidden}
+
+/* ---------- lateral ---------- */
+.buscador{padding:10px;border-bottom:1px solid var(--borde)}
+.buscador input{width:100%;border:1px solid var(--borde-f);border-radius:0;
+  padding:10px 11px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;
+  color:var(--tinta);background:transparent}
+.buscador input::placeholder{color:var(--tinta3);text-transform:uppercase;font-size:10.5px;letter-spacing:.1em}
+.grupo-vacio{padding:16px 13px;font-size:12px;color:var(--tinta2);border-top:1px solid var(--borde2)}
+.gh{display:flex;align-items:center;gap:10px;padding:12px 13px;border-top:1px solid var(--borde);
+  cursor:pointer;background:transparent;width:100%;text-align:left;border-left:0;border-right:0;border-bottom:0}
+.gh .chev{font-size:8px;color:var(--tinta2);width:9px;flex:none;transition:transform .18s ease}
+.gh[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.gh .gn{font-size:11.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;flex:1}
+/* Contador de grupo oculto por decisión de diseño: la barra lateral es
+   navegación pura; el estado vive en el calendario. Se quita con CSS, no
+   tocando el JS — volver a mostrarlo es borrar este display:none. */
+.gh .cnt{display:none}
+.gh[aria-expanded="true"]{background:var(--tinta);color:#fff}
+.gh[aria-expanded="true"] .gn,.gh[aria-expanded="true"] .chev{color:#fff}
+.gh[aria-expanded="true"] .cnt{color:var(--bg)}
+.gh[aria-expanded="true"] .cnt em{color:var(--reserv)}
+.rec{display:flex;align-items:flex-start;gap:10px;padding:11px 13px 11px 26px;
+  border-top:1px solid var(--borde2);cursor:pointer;background:transparent;width:100%;
+  text-align:left;border-left:0;border-right:0;border-bottom:0}
+.rec:hover{background:var(--panel)}
+/* Punto de estado y etiqueta "LIBRE" ocultos: misma razón que el contador. */
+.rec .est{display:none}
+.rec .s{display:none}
+.rec .n{font-size:12px;line-height:1.35;font-weight:600}
+.rec.on{background:var(--panel);box-shadow:inset 4px 0 0 var(--acento)}
+.rec.on .n{font-weight:800}
+.e-libre{background:var(--libre-tx)}   .t-libre{color:var(--libre-tx)}
+.e-ocup{background:var(--reserv)}      .t-ocup{color:var(--reserv-bd)}
+.e-bloq{background:var(--bloq)}        .t-bloq{color:var(--bloq-bd)}
+.e-cerr{background:var(--cerr)}        .t-cerr{color:var(--tinta3)}
+
+/* ---------- cabecera de zona ---------- */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--borde-f);flex-wrap:wrap}
+.cab h3{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:0}
+.nav button{width:30px;height:28px;border:1px solid var(--borde-f);border-radius:0;
+  display:grid;place-items:center;font-size:11px;color:var(--tinta);cursor:pointer;
+  background:transparent;margin-left:-1px}
+.nav button:hover{background:var(--tinta);color:#fff}
+.nav .hoy{width:auto;padding:0 12px;font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.conm{display:flex;border:1px solid var(--borde-f);border-radius:0;padding:0}
+.conm button{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  padding:6px 15px;border-radius:0;color:var(--tinta);cursor:pointer;border:0;background:transparent}
+.conm button.on{background:var(--tinta);color:#fff}
+
+/* ---------- SEMANA ---------- */
+.sem{padding:14px 16px 16px}
+.sem-head{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 10px;margin-bottom:9px}
+.sem-head>div{text-align:left;min-width:0}
+.sem-head .dl{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta3)}
+.sem-head .dn{font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:1px}
+.sem-head .act .dn{color:var(--tinta)}
+.sem-head .act .dl{color:var(--acento)}
+/* Barra de densidad oculta a pedido. El .dens del mes SÍ se conserva. */
+.sem-head .dens{display:none}
+/* Rampa de ocupación del mes: la misma familia petróleo, de claro a oscuro.
+   Cada segmento lleva borde propio porque los tonos contiguos están cerca. */
+/* El segmento vacío es casi del color de la tarjeta (1.17:1): invisible por sí
+   solo. Lo que lo hace legible es un BORDE SÓLIDO a 2.44:1 — la caja se ve por
+   su contorno, no por su relleno. Sin ese borde el mes entero parece vacío. */
+.dens i{border-radius:0;background:var(--libre-bg);display:block;border:1px solid var(--libre-bd)}
+.dens i.p{background:var(--reserv-cl);border-color:var(--reserv-bd)}
+.dens i.f{background:var(--reserv);border-color:var(--reserv-bd)}
+.dens i.x{border-color:var(--bloq-bd);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 3px,var(--bloq-2) 3px 6px)}
+
+/* Leyenda compartida por la semana y el mes */
+.leyenda-est{display:flex;gap:18px;flex-wrap:wrap;align-items:center;
+  margin-top:12px;padding-top:11px;border-top:1px solid var(--borde)}
+.leyenda-est span{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--tinta2)}
+.leyenda-est i{width:20px;height:13px;border-radius:0;display:block;flex:none;border:1px solid transparent}
+/* Muestras de color GLOBALES, no anidadas: las usa la leyenda y también la
+   franja de resumen del detalle, que vive fuera de .leyenda-est. Anidarlas
+   dejaba sin color los cuadros del resumen. */
+.k-libre{background:var(--libre-bg);border:1px solid var(--libre-bd)}
+.k-reserv{background:var(--reserv);border:1px solid var(--reserv-bd)}
+.k-bloq{border:1px solid var(--bloq-bd);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 4px,var(--bloq-2) 4px 8px)}
+.k-parcial{background:var(--reserv-cl);border:1px solid var(--reserv-bd)}
+.k-ahora{background:var(--acento);border:1px solid var(--acento);height:4px}
+.leyenda-est .k-ahora{height:4px}
+
+.sem-body{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 10px}
+
+/* Las etiquetas de hora se alinean con su LÍNEA, no con el centro del hueco:
+   la caja arranca en el borde superior de la fila y el texto se sube media
+   línea, de modo que su centro cae exactamente sobre la marca de la hora. */
+.ejeh{display:grid;grid-template-rows:repeat(12,var(--hh))}
+.ejeh span{font-size:9.5px;font-weight:700;color:var(--tinta3);text-align:right;padding-right:10px;
+  align-self:start;line-height:1;transform:translateY(-50%);
+  font-variant-numeric:tabular-nums;letter-spacing:.03em}
+
+/* La retícula se dibuja DENTRO de cada tarjeta-día. Antes iba en .sem-body y
+   quedaba tapada por el fondo opaco de las tarjetas: las líneas existían pero
+   no se veían, y las horas parecían flotar sin referencia. */
+.dia{position:relative;display:grid;grid-template-rows:repeat(720,1fr);height:calc(var(--hh)*12);
+  background-image:repeating-linear-gradient(to bottom,var(--linea) 0,var(--linea) 1px,transparent 1px,transparent var(--hh));
+  background-color:var(--card);background-repeat:repeat-y;background-size:100% calc(var(--hh)*12);
+  border:1px solid var(--borde);border-radius:0;
+  cursor:pointer;container-type:inline-size;overflow:hidden;padding:0;text-align:left;transition:background-color .18s ease}
+.dia.act{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.dia:hover:not(.act){background-color:#FFF}
+
+/* Estados por PESO, no por tono — ver nota del encabezado */
+.blk{margin:1px 2px;border-radius:0;padding:5px 7px;overflow:hidden;z-index:2;min-height:0}
+.blk .bt{font-size:10px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.blk .bc{font-size:9px;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;letter-spacing:.05em;text-transform:uppercase;font-weight:600;opacity:.78}
+.blk.l{background:var(--libre-bg);border:1px solid var(--libre-bd);color:var(--libre-tx)}   /* claro */
+.blk.o{background:var(--reserv);color:var(--tinta);border:1px solid var(--reserv-bd)}       /* naranja    */
+.blk.b{color:#FFF;border:1px solid var(--bloq-bd);                                          /* RAYADO */
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 7px,var(--bloq-2) 7px 14px)}
+@container (max-width:112px){ .blk .bt,.blk .bc{display:none} .blk{padding:0} }
+
+.ahora-l{position:absolute;left:-4px;right:-4px;height:2px;background:var(--acento);z-index:5;pointer-events:none}
+.ahora-l::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;background:var(--acento);
+  animation:latido 2.4s ease-out infinite}
+.cerrado-n{margin-top:11px;font-size:9.5px;font-weight:700;color:var(--tinta3);
+  text-align:center;letter-spacing:.14em;text-transform:uppercase}
+
+/* ---------- DETALLE: riel ---------- */
+.det{padding:14px 16px 16px}
+.det-h{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:12px}
+.det-h em{font-style:normal;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--tinta3);margin-left:8px;font-size:9.5px}
+.resumen{border:1px solid var(--borde-f);border-radius:0;padding:0;margin-bottom:16px;background:transparent}
+.res-top{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+.res-top b{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;
+  letter-spacing:.05em;text-transform:uppercase;padding:12px 16px;flex:1;min-width:150px;
+  border-right:1px solid var(--borde)}
+.res-top b:last-child{border-right:0}
+.res-top b i{width:14px;height:14px;border-radius:0;display:block;flex:none}
+.res-prox{padding:11px 16px;border-top:1px solid var(--borde);font-size:11px;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--tinta2);background:var(--panel)}
+.res-prox strong{color:var(--tinta);font-weight:800;font-variant-numeric:tabular-nums;font-size:13px}
+.det-cerrado{border:1px solid var(--borde-f);border-radius:0;padding:26px 14px;text-align:center;
+  font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta2);background:var(--panel)}
+
+.riel{display:grid;grid-template-columns:64px 22px minmax(0,1fr);align-items:stretch}
+.rw{display:contents}
+.rw .hr{font-size:13px;font-weight:800;text-align:right;padding:14px 12px 14px 0;
+  font-variant-numeric:tabular-nums;color:var(--tinta2);white-space:nowrap;letter-spacing:-.01em}
+.rw .rl{position:relative;display:flex;justify-content:center}
+.rw .rl::before{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--borde)}
+.rw:first-child .rl::before{top:18px}
+.rw:last-child .rl::before{bottom:calc(100% - 18px)}
+.rw .nd{width:11px;height:11px;border-radius:0;background:var(--card);border:2px solid var(--borde);
+  margin-top:17px;z-index:2;position:relative}
+.rw .co{padding:13px 0 13px 6px;border-bottom:1px solid var(--borde2);min-width:0}
+.rw:last-child .co{border-bottom:none}
+.rw .t1{font-size:14px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.rw .t2{font-size:11.5px;color:var(--tinta2);margin-top:3px;line-height:1.45}
+.rw .tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  padding:3px 8px;border-radius:0;margin-bottom:5px;border:1px solid currentColor}
+.rw.l .nd{border-color:var(--libre-bd);background:var(--libre-bg)}
+.rw.l .tag{color:var(--libre-tx);background:var(--libre-bg);border-color:var(--libre-bd)}
+.rw.o .nd{border-color:var(--reserv-bd);background:var(--reserv)}
+.rw.o .tag{background:var(--reserv);color:var(--tinta);border-color:var(--reserv-bd)}
+.rw.b .nd{border-color:var(--bloq-bd);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 3px,var(--bloq-2) 3px 6px)}
+.rw.b .tag{border-color:var(--bloq-bd);color:#FFF;
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 6px,var(--bloq-2) 6px 12px)}
+.rw.b .t1{color:var(--bloq-bd)}
+
+/* Campos etiquetados de la reserva */
+.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:7px}
+.campos dt{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--tinta3);white-space:nowrap;padding-top:2px}
+.campos dd{font-size:12.5px;font-weight:600;color:var(--tinta);line-height:1.35;min-width:0}
+.campos dd.alu{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.rw.now .hr{color:var(--acento)}
+.rw.now .hr::before{content:"▸ ";font-size:9px}
+.rw.now .nd{background:var(--acento);border-color:var(--acento)}
+
+/* ---------- ficha ---------- */
+.ficha{padding:16px}
+.ficha .ic2{width:38px;height:38px;border-radius:0;background:var(--tinta);
+  display:grid;place-items:center;margin-bottom:12px;color:var(--bg)}
+.ficha .ic2 svg{width:20px;height:20px}
+.ficha h4{font-size:19px;font-weight:800;line-height:1.15;letter-spacing:-.03em;margin-bottom:9px}
+.ficha .g{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tinta);background:transparent;border:1px solid var(--tinta);padding:4px 9px;border-radius:0;margin-bottom:14px}
+.estado-box{border-radius:0;padding:12px 14px;margin-bottom:14px;border:1px solid var(--tinta)}
+.estado-box .a{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.estado-box .b{font-size:11px;margin-top:4px;font-weight:600}
+.estado-box.libre{background:var(--libre-bg);color:var(--libre-tx);border-color:var(--libre-bd)}
+.estado-box.ocup{background:var(--reserv);color:var(--tinta);border-color:var(--reserv-bd)}
+.estado-box.bloq{color:#FFF;border-color:var(--bloq-bd);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 8px,var(--bloq-2) 8px 16px)}
+.estado-box.cerr{background:var(--cerr);color:var(--tinta)}
+.cond-acc{margin:0}
+.cond-t{font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--tinta2);
+  margin-bottom:11px;padding-top:14px;border-top:1px solid var(--borde-f);cursor:pointer;
+  display:flex;align-items:center;gap:8px;list-style:none}
+.cond-t::-webkit-details-marker{display:none}
+.cond-t .chev{font-size:7px;transition:transform .18s ease}
+.cond-acc[open] .cond-t .chev{transform:rotate(90deg)}
+.cond{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.cond li{font-size:11.5px;line-height:1.5;color:var(--tinta2);padding-left:16px;position:relative}
+.cond li::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;background:var(--reserv)}
+.sim{display:flex;align-items:center;gap:10px;background:var(--acento);color:#fff;
+  border:1px solid var(--tinta);border-radius:0;padding:12px 14px;font-size:11px;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;text-decoration:none;margin-top:4px}
+.sim:hover{background:var(--tinta);color:#fff}
+.sim small{display:block;font-weight:600;font-size:9px;letter-spacing:.06em;opacity:.8;margin-top:2px;text-transform:none}
+.sim .ar{margin-left:auto}
+
+/* ---------- MES ---------- */
+.mes{padding:14px 16px 16px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:7px}
+.dow span{text-align:center;font-size:9px;font-weight:800;color:var(--tinta3);letter-spacing:.16em}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dm{border:1px solid var(--borde);border-radius:0;padding:9px 7px 10px;min-height:68px;
+  display:flex;flex-direction:column;gap:8px;cursor:pointer;background:var(--card);text-align:center}
+.dm:hover{border-color:var(--tinta)}
+.dm .num{font-size:17px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.dm .dens{height:15px;gap:3px}
+.dm.off{background:transparent;border-color:var(--borde2);cursor:default}
+.dm.off .num{color:var(--borde)}
+.dm.dom{background:var(--panel);border-color:var(--borde2);cursor:default}
+.dm.dom .num{color:var(--cerr)}
+.dm.act{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.dm.hoy .num::after{content:"";display:block;width:16px;height:3px;background:var(--acento);margin:3px auto 0}
+.mes-ley{display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--borde-f);flex-wrap:wrap}
+.mes-ley span{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--tinta2)}
+.mes-ley i{width:11px;height:11px;border-radius:0;display:block}
+
+/* ---------- estados de interfaz ---------- */
+.aviso-c{padding:38px 22px;text-align:center;color:var(--tinta2)}
+.aviso-c .em{font-size:24px;margin-bottom:12px}
+.aviso-c h3{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta);margin-bottom:8px}
+.aviso-c p{font-size:12px;line-height:1.55;max-width:330px;margin:0 auto 16px}
+.aviso-c .btn{display:inline-block;background:var(--acento);color:#fff;border:1px solid var(--tinta);
+  border-radius:0;padding:11px 20px;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;cursor:pointer}
+.aviso-c .btn:hover{background:var(--tinta);color:#fff}
+.nota-vacio{padding:13px 16px;font-size:11px;font-weight:600;letter-spacing:.05em;
+  color:var(--tinta2);background:var(--panel);border-top:1px solid var(--borde)}
+
+.sk{background:linear-gradient(90deg,var(--panel) 25%,var(--card) 37%,var(--panel) 63%);
+  background-size:400% 100%;animation:brillo 1.4s ease infinite;border-radius:0}
+.sk-fila{height:40px;margin:9px 13px;border-top:1px solid transparent}
+.sk-cal{height:360px;margin:16px}
+.sk-linea{height:14px;margin:10px 16px}
+
+/* ============================================================================
+   MOVIMIENTO
+   Regla del proyecto: cada transición responde a "¿qué le comunica al alumno?".
+   Cinco animaciones, ninguna decorativa, todas por debajo de 300 ms salvo el
+   latido, que es una señal de vida y por eso es lenta y muy tenue.
+   ========================================================================== */
+@keyframes brillo{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes bajar{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes entrar{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes crecer{from{opacity:0;transform:scaleY(.82)}to{opacity:1;transform:none}}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(14,90,99,.5)}70%{box-shadow:0 0 0 8px rgba(14,90,99,0)}100%{box-shadow:0 0 0 0 rgba(14,90,99,0)}}
+
+/* 1. Las tarjetas-día entran escalonadas al cambiar de semana o de recurso.
+      Dice: "esto que estás viendo se acaba de recalcular". */
+.dia{animation:entrar .22s ease both}
+.dia:nth-child(2){animation-delay:0s}     .dia:nth-child(3){animation-delay:.03s}
+.dia:nth-child(4){animation-delay:.06s}   .dia:nth-child(5){animation-delay:.09s}
+.dia:nth-child(6){animation-delay:.12s}   .dia:nth-child(7){animation-delay:.15s}
+
+/* 2. Los bloques crecen desde su borde superior, sobre el eje de horas.
+      Dice: "esto está anclado al tiempo, no puesto encima". */
+.blk{animation:crecer .2s ease both;animation-delay:.14s;transform-origin:top}
+
+/* 3. Las filas del riel entran en orden cronológico, de arriba abajo.
+      Dice: "el día transcurre en esta dirección". */
+.rw .hr,.rw .rl,.rw .co{animation:entrar .18s ease both}
+.rw:nth-child(1) .hr,.rw:nth-child(1) .rl,.rw:nth-child(1) .co{animation-delay:.02s}
+.rw:nth-child(2) .hr,.rw:nth-child(2) .rl,.rw:nth-child(2) .co{animation-delay:.06s}
+.rw:nth-child(3) .hr,.rw:nth-child(3) .rl,.rw:nth-child(3) .co{animation-delay:.10s}
+.rw:nth-child(4) .hr,.rw:nth-child(4) .rl,.rw:nth-child(4) .co{animation-delay:.14s}
+.rw:nth-child(5) .hr,.rw:nth-child(5) .rl,.rw:nth-child(5) .co{animation-delay:.18s}
+.rw:nth-child(n+6) .hr,.rw:nth-child(n+6) .rl,.rw:nth-child(n+6) .co{animation-delay:.22s}
+
+/* 4. Los recursos aparecen al desplegar su grupo. Dice: "esto salió de ahí". */
+.rec{animation:entrar .16s ease both}
+.rec:nth-of-type(2){animation-delay:.02s}  .rec:nth-of-type(3){animation-delay:.04s}
+.rec:nth-of-type(4){animation-delay:.06s}  .rec:nth-of-type(5){animation-delay:.08s}
+
+/* 5. El punto de "ahora" late despacio. Es lo único que dice que el dato está
+      vivo y no es una captura vieja. 2.4 s y sin desplazar nada. */
+
+.det,.ficha{transition:opacity .18s ease}
+.dm,.rec,.gh,.nav button,.conm button,.btn-r,.sim{transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+
+/* ---------- pantallas intermedias: se estrecha antes de apilar ---------- */
+@media (max-width:1280px){
+  .cols{grid-template-columns:264px minmax(0,1fr) 290px;gap:12px;padding:12px 14px 24px}
+  .sem-head .dn{font-size:24px}
+  .ficha h4{font-size:17px}
+}
+
+/* ---------- celular ---------- */
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr;padding:10px;gap:10px}
+  :root{--hh:30px}
+  .top{padding:10px 12px}
+  #lateral{order:1}
+  #centro{order:2}
+  #ficha{order:3}
+  .sem{padding:9px 10px 11px}
+  .sem-head{grid-template-columns:26px repeat(6,minmax(0,1fr));gap:0 5px}
+  .sem-head .dn{font-size:19px}
+  .sem-head .dl{font-size:8px;letter-spacing:.1em}
+  .ejeh span{font-size:8.5px;padding-right:5px}
+  .sem-body{grid-template-columns:26px repeat(6,minmax(0,1fr));gap:0 5px}
+  .ejeh span{font-size:8px;padding-right:4px}
+  .riel{grid-template-columns:52px 20px minmax(0,1fr)}
+  .rw .hr{font-size:11.5px;padding:10px 8px 10px 0}
+  .rw .t1{font-size:13px}
+  .res-top b{min-width:0;flex:1 1 100%;border-right:0;border-bottom:1px solid var(--borde);padding:10px 13px}
+  .res-top b:last-child{border-bottom:0}
+  .dm{min-height:52px;padding:6px 4px 7px;gap:6px}
+  .dm .num{font-size:13px}
+  .dm .dens{height:11px;gap:2px}
+  .ficha h4{font-size:16px}
+  /* objetivos táctiles cómodos */
+  .gh{padding:14px 13px}
+  .rec{padding:12px 13px 12px 32px}
+  .nav button{width:32px;height:30px}
+}
+
+/* Si el sistema pide menos movimiento, todo se apaga: las cinco animaciones,
+   el latido y las transiciones. No queda ni una excepción. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-delay:0ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .ahora-l::before{animation:none !important;box-shadow:none !important}
+}
+
+
+/* ============================================================================
+   OPCIÓN 2 — elementos de forma tomados del póster
+   ========================================================================== */
+
+/* Etiquetas entre paréntesis: (3 – 8 DE AGOSTO), como (CORPORATION) */
+.cab h3::before{content:"( "}
+.cab h3::after{content:" )"}
+
+/* Cifras y horas en monoespaciada: lenguaje de ficha de datos */
+.ejeh span,.rw .hr,.blk .bt,.dm .num,.sem-head .dn,.res-prox strong,.ts{font-family:var(--fm)}
+.sem-head .dn{font-weight:700;letter-spacing:-.04em}
+
+/* Regla graduada en el eje de horas: marca corta cada hora, larga cada jornada.
+   Es la escala 0–20–40–60–80–100 del póster aplicada a nuestro eje. */
+.ejeh span{position:relative;padding-right:18px}
+.ejeh span::after{content:"";position:absolute;right:2px;top:50%;transform:translateY(-50%);
+  width:6px;height:1px;background:var(--borde)}
+.ejeh span:nth-child(3n+1)::after{width:13px;height:2px;background:var(--tinta)}
+
+/* Índice numerado por tramo: 01, 02, 03 — como los marcadores del póster */
+.riel{counter-reset:tramo}
+.rw .co{position:relative}
+.rw .co::before{counter-increment:tramo;content:counter(tramo,decimal-leading-zero);
+  position:absolute;right:0;top:14px;font-family:var(--fm);font-size:9.5px;font-weight:700;
+  letter-spacing:.08em;color:var(--tinta3)}
+
+/* Marca: barra roja y tipografía extendida */
+.marca .dot{background:var(--acento)}
+.marca .t{letter-spacing:.02em}
+
+/* Franja de código bajo la cabecera, como el código de barras del póster */
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;
+  background:repeating-linear-gradient(90deg,
+    var(--acento) 0 3px,transparent 3px 5px,var(--acento) 5px 7px,transparent 7px 12px,
+    var(--acento) 12px 13px,transparent 13px 19px)}
+.top{position:sticky;top:0}
+
+</style>
+</head>
+<body>
+
+<!-- Sprite SVG en línea: cero peticiones de red. Referenciado con <use href="#ic-…">. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ic-ambientes" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="ic-cnc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></symbol>
+    <symbol id="ic-diseno" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 20l3.5-1 9-9-2.5-2.5-9 9zM14.5 5l2.5-2.5a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2L17 7.5z"/></symbol>
+    <symbol id="ic-drones" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 8.4 10 12h4l4-3.6M10 12l-1.5 5h7L14 12"/></symbol>
+    <symbol id="ic-electronica" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol>
+    <symbol id="ic-impresion" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7.5 9V4h9v5M7.5 16v4h9v-4"/></symbol>
+    <symbol id="ic-moda" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M9 3l3 3 3-3 5 4-2.5 3L18 9v11H6V9L3.5 10 1 7z" transform="translate(1)"/></symbol>
+    <symbol id="ic-robotica" viewBox="0 0 24 24"><rect x="6" y="8" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 8V5M12 5a1.4 1.4 0 1 0 0-2.8A1.4 1.4 0 0 0 12 5"/><circle cx="9.5" cy="12.5" r="1.1" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="ic-scanner" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M4 12h16"/></symbol>
+    <symbol id="ic-default" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#centro">Saltar al calendario</a>
+
+<header class="top">
+  <div class="marca">
+    <span class="dot" aria-hidden="true"></span>
+    <div class="t">Fab Lab UPC<small>Disponibilidad</small></div>
+  </div>
+  <div class="sp"></div>
+  <div class="ts" id="ts" aria-live="off"><span class="pt "></span>Actualizado hace 2 min <button class="btn-r" id="recargar" aria-label="Actualizar ahora" title="Actualizar ahora">⟳</button></div>
+</header>
+
+<div id="banner" role="status" aria-live="polite"></div>
+
+<main class="cols" id="app">
+  <aside class="panel" id="lateral" aria-label="Recursos del laboratorio">
+    <div class="buscador">
+      <input type="search" id="buscar" placeholder="Buscar equipo…" aria-label="Buscar equipo" autocomplete="off">
+    </div>
+    <div class="lista" role="tree" aria-label="Recursos por grupo">
+      <button class="gh" data-grupo="Ambientes" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Ambientes</span>
+      <span class="cnt">4 · <em>2 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="CNC" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">CNC</span>
+      <span class="cnt">3 · <em>1 libre</em></span>
+    </button>
+      <button class="gh" data-grupo="Diseño" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Diseño</span>
+      <span class="cnt">2 · <em>1 libre</em></span>
+    </button>
+      <button class="gh" data-grupo="Drones" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Drones</span>
+      <span class="cnt">2 · <em>2 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="Electronica" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Electronica</span>
+      <span class="cnt">6 · <em>4 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="Impresión 3D" aria-expanded="true">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Impresión 3D</span>
+      <span class="cnt">5 · <em>3 libres</em></span>
+    </button>
+      <button class="rec on" data-id="r1" role="treeitem" aria-selected="true">
+          <span class="est e-ocup" aria-hidden="true"></span>
+          <span>
+            <span class="n">Prusa MK4 #2</span>
+            <span class="s t-ocup">Ocupado hasta 11:20</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r2" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Prusa MK4 #1</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r3" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Bambu Lab X1 Carbon</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r4" role="treeitem" aria-selected="false">
+          <span class="est e-bloq" aria-hidden="true"></span>
+          <span>
+            <span class="n">Formlabs Form 3</span>
+            <span class="s t-bloq">Bloqueado · Mantenimiento</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r5" role="treeitem" aria-selected="false">
+          <span class="est e-cerr" aria-hidden="true"></span>
+          <span>
+            <span class="n">Ender 3 V3</span>
+            <span class="s t-cerr">Cerrado</span>
+          </span>
+        </button>
+      <button class="gh" data-grupo="Diseño de moda" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Diseño de moda</span>
+      <span class="cnt">2 · <em>1 libre</em></span>
+    </button>
+      <button class="gh" data-grupo="Robótica" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Robótica</span>
+      <span class="cnt">4 · <em>2 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="SCANNER 3D" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">SCANNER 3D</span>
+      <span class="cnt">2 · <em>0 libres</em></span>
+    </button>
+    </div>
+  </aside>
+
+  <section id="centro" tabindex="-1">
+    <div class="panel" id="calendario">
+    <div class="cab">
+      <h3>Agosto 2026</h3>
+      <div class="nav">
+        <button data-accion="prev" aria-label="Mes anterior">‹</button>
+        <button class="hoy" data-accion="hoy">Este mes</button>
+        <button data-accion="next" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="conm" role="tablist" aria-label="Vista del calendario">
+        <button role="tab" aria-selected="false" data-accion="v-semana">Semana</button>
+        <button class="on" role="tab" aria-selected="true" data-accion="v-mes">Mes</button>
+      </div>
+    </div>
+    <div class="mes">
+      <div class="dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="dias"><div class="dm off"><div class="num">28</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">29</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">30</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">31</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><button class="dm" data-fecha="2026-08-01" aria-pressed="false" aria-label="1, ver la semana">
+        <div class="num">1</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="p"></i><i class="f"></i><i class=""></i></div>
+      </button><div class="dm dom" aria-hidden="true"><div class="num">2</div></div><button class="dm" data-fecha="2026-08-03" aria-pressed="false" aria-label="3, ver la semana">
+        <div class="num">3</div>
+        <div class="dens" aria-hidden="true"><i class="f"></i><i class="f"></i><i class=""></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-04" aria-pressed="false" aria-label="4, ver la semana">
+        <div class="num">4</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="x"></i><i class="x"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-05" aria-pressed="false" aria-label="5, ver la semana">
+        <div class="num">5</div>
+        <div class="dens" aria-hidden="true"><i class="p"></i><i class=""></i><i class="f"></i><i class="f"></i></div>
+      </button><button class="dm" data-fecha="2026-08-06" aria-pressed="false" aria-label="6, ver la semana">
+        <div class="num">6</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-07" aria-pressed="false" aria-label="7, ver la semana">
+        <div class="num">7</div>
+        <div class="dens" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+      </button><button class="dm" data-fecha="2026-08-08" aria-pressed="false" aria-label="8, ver la semana">
+        <div class="num">8</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="p"></i><i class=""></i><i class=""></i></div>
+      </button><div class="dm dom" aria-hidden="true"><div class="num">9</div></div><button class="dm hoy" data-fecha="2026-08-10" aria-pressed="false" aria-label="10, ver la semana">
+        <div class="num">10</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="p"></i><i class="f"></i><i class="f"></i></div>
+      </button><button class="dm act" data-fecha="2026-08-11" aria-pressed="true" aria-label="11, ver la semana">
+        <div class="num">11</div>
+        <div class="dens" aria-hidden="true"><i class="f"></i><i class=""></i><i class="x"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-12" aria-pressed="false" aria-label="12, ver la semana">
+        <div class="num">12</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class="f"></i><i class="f"></i></div>
+      </button><button class="dm" data-fecha="2026-08-13" aria-pressed="false" aria-label="13, ver la semana">
+        <div class="num">13</div>
+        <div class="dens" aria-hidden="true"><i class="f"></i><i class="p"></i><i class="f"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-14" aria-pressed="false" aria-label="14, ver la semana">
+        <div class="num">14</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="f"></i><i class="f"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-15" aria-pressed="false" aria-label="15, ver la semana">
+        <div class="num">15</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="p"></i><i class=""></i><i class=""></i></div>
+      </button><div class="dm dom" aria-hidden="true"><div class="num">16</div></div><button class="dm" data-fecha="2026-08-17" aria-pressed="false" aria-label="17, ver la semana">
+        <div class="num">17</div>
+        <div class="dens" aria-hidden="true"><i class="f"></i><i class=""></i><i class=""></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-18" aria-pressed="false" aria-label="18, ver la semana">
+        <div class="num">18</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="p"></i><i class="f"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-19" aria-pressed="false" aria-label="19, ver la semana">
+        <div class="num">19</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-20" aria-pressed="false" aria-label="20, ver la semana">
+        <div class="num">20</div>
+        <div class="dens" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="p"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-21" aria-pressed="false" aria-label="21, ver la semana">
+        <div class="num">21</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class="f"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-22" aria-pressed="false" aria-label="22, ver la semana">
+        <div class="num">22</div>
+        <div class="dens" aria-hidden="true"><i class="p"></i><i class=""></i><i class=""></i><i class=""></i></div>
+      </button><div class="dm dom" aria-hidden="true"><div class="num">23</div></div><button class="dm" data-fecha="2026-08-24" aria-pressed="false" aria-label="24, ver la semana">
+        <div class="num">24</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+      </button><button class="dm" data-fecha="2026-08-25" aria-pressed="false" aria-label="25, ver la semana">
+        <div class="num">25</div>
+        <div class="dens" aria-hidden="true"><i class="x"></i><i class="x"></i><i class=""></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-26" aria-pressed="false" aria-label="26, ver la semana">
+        <div class="num">26</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-27" aria-pressed="false" aria-label="27, ver la semana">
+        <div class="num">27</div>
+        <div class="dens" aria-hidden="true"><i class="f"></i><i class="p"></i><i class=""></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-28" aria-pressed="false" aria-label="28, ver la semana">
+        <div class="num">28</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class="f"></i><i class=""></i></div>
+      </button><button class="dm" data-fecha="2026-08-29" aria-pressed="false" aria-label="29, ver la semana">
+        <div class="num">29</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+      </button><div class="dm dom" aria-hidden="true"><div class="num">30</div></div><button class="dm" data-fecha="2026-08-31" aria-pressed="false" aria-label="31, ver la semana">
+        <div class="num">31</div>
+        <div class="dens" aria-hidden="true"><i class=""></i><i class="f"></i><i class=""></i><i class=""></i></div>
+      </button><div class="dm off"><div class="num">1</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">2</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">3</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">4</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">5</div><div class="dens"><i></i><i></i><i></i><i></i></div></div><div class="dm off"><div class="num">6</div><div class="dens"><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="leyenda-est mes-ley">
+        <span><i class="k-libre"></i>Libre</span>
+        <span><i class="k-parcial"></i>Parcial</span>
+        <span><i class="k-reserv"></i>Lleno</span>
+        <span><i class="k-bloq"></i>Bloqueado</span>
+        <span style="margin-left:auto;font-weight:600;letter-spacing:.05em">Cada día: mañana · mediodía · tarde · noche</span>
+      </div>
+    </div>
+  </div>
+    <div class="panel" id="detalle" aria-live="polite">
+    <div class="det">
+      <div class="det-h">Martes 11 de agosto de 2026<em>· toca una tarjeta para cambiar de día</em></div>
+      <div class="resumen">
+        <div class="res-top">
+          <b style="color:var(--verde)"><i class="k-libre"></i>7.3 h libres</b>
+          <b style="color:var(--reserv)"><i class="k-reserv"></i>2.3 h reservadas</b>
+          <b style="color:var(--bloq)"><i class="k-bloq"></i>2.3 h bloqueadas</b>
+        </div>
+        <div class="res-prox">Próxima ventana libre: <strong>13:35 – 14:40</strong> · 1 h 5 min</div>
+      </div>
+      <div class="riel">
+        <div class="rw o">
+          <div class="hr">09:00</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Reservado · hasta 11:20</span>
+            <dl class="campos"><dt>Alumno encargado</dt><dd class="alu">Marco Quispe Ríos</dd><dt>Curso</dt><dd class="">Prototipado I</dd><dt>Carrera</dt><dd class="">Ing. Mecatrónica</dd><dt>Docente</dt><dd class="">J. Anglas</dd></dl>
+          </div>
+        </div>
+        <div class="rw l now">
+          <div class="hr">11:20</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Libre</span>
+            <div class="t1">3 h 20 min disponibles</div>
+            <div class="t2">Hasta las 14:40</div>
+          </div>
+        </div>
+        <div class="rw b">
+          <div class="hr">14:40</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Bloqueado · hasta 17:00</span>
+            <div class="t1">Mantenimiento preventivo</div>
+          </div>
+        </div>
+        <div class="rw l">
+          <div class="hr">17:00</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Libre</span>
+            <div class="t1">4 h disponibles</div>
+            <div class="t2">Hasta las 21:00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <aside class="panel" id="ficha" aria-label="Ficha del recurso" aria-live="polite">
+    <div class="ficha">
+      <div class="ic2"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-impresion"/></svg></div>
+      <h4>Prusa MK4 #2</h4>
+      <span class="g">Impresión 3D</span>
+      <div class="estado-box ocup">
+        <div class="a">Ocupado ahora</div>
+        <div class="b">Se libera a las 11:20</div>
+      </div>
+      <details class="cond-acc" open>
+        <summary class="cond-t"><span class="chev" aria-hidden="true">▶</span>Condiciones de uso</summary>
+        <ul class="cond"><li>Reserva mínima de 1 hora, máxima de 4 horas seguidas.</li><li>El archivo debe venir laminado y validado en PrusaSlicer.</li><li>Filamento PLA y PETG provistos por el laboratorio. Otros materiales, con autorización previa del encargado.</li><li>Retirar la pieza el mismo día; el laboratorio no almacena impresiones.</li></ul>
+      </details>
+      <a class="sim" href="https://ejemplo.upc.edu.pe/simulador" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">↗</span>
+        <span>Simulador de uso<small>Se abre en otra pestaña</small></span>
+        <span class="ar" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </aside>
+</main>
+
+
+</body>
+</html>

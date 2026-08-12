@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Disponibilidad horaria de los ambientes y equipos del Fab Lab UPC Monterrico. Consulta si un equipo está libre antes de pedir tu reserva.">
+<meta name="color-scheme" content="light">
+<title>Vidrio esmerilado · vista semana</title>
+<style>
+/* ============================================================================
+   VIDRIO ESMERILADO · demostración sobre el marcado real
+   El efecto vive en TRES capas: fondo con textura → panel translúcido con
+   desenfoque → contenido opaco. Sin la primera capa no hay vidrio, hay beige.
+   ========================================================================== */
+:root{
+  --tinta:#1E2430; --tinta2:#4A5461; --tinta3:#565F6B;
+  --terra:#A15427; --terra-osc:#7A3A14; --terra-cl:#F0DDD0;
+  --grafito:#2E3440; --grafito2:#3D4552;
+  --verde:#316441; --verde-cl:#DCEAE1;
+  --acento:#4A6BA8;
+  --vidrio:rgba(255,255,255,.55);
+  --vidrio2:rgba(255,255,255,.42);
+  --filo:rgba(255,255,255,.72);
+  --r:24px; --r2:18px; --r3:12px; --pill:999px; --hh:44px;
+  --so:0 2px 6px rgba(30,36,48,.06), 0 18px 48px rgba(30,36,48,.12);
+  --so2:0 1px 3px rgba(30,36,48,.05), 0 8px 22px rgba(30,36,48,.08);
+  --f:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --e:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+
+/* ---------- CAPA 1 · el fondo. Sin esto no hay efecto ---------- */
+body{font-family:var(--f);color:var(--tinta);line-height:1.5;min-height:100vh;
+  -webkit-font-smoothing:antialiased;background:#EDE8E1;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(60% 55% at 12% 18%,#F6F2EB 0%,transparent 60%),
+  radial-gradient(50% 50% at 82% 12%,#DFD6C8 0%,transparent 62%),
+  radial-gradient(55% 60% at 88% 78%,#C9BCA8 0%,transparent 60%),
+  radial-gradient(58% 55% at 22% 88%,#B3BECB 0%,transparent 62%),
+  radial-gradient(45% 45% at 55% 45%,#E4DDD2 0%,transparent 70%),
+  #DDD5C9}
+body.frio::before{background:
+  radial-gradient(60% 55% at 12% 18%,#EFF3F8 0%,transparent 60%),
+  radial-gradient(50% 50% at 82% 12%,#D2DCEA 0%,transparent 62%),
+  radial-gradient(55% 60% at 88% 78%,#A8B5C4 0%,transparent 60%),
+  radial-gradient(58% 55% at 22% 88%,#BFC9D6 0%,transparent 62%),
+  #D6DEE8}
+body.plano::before{background:#EDE8E1}
+
+/* ---------- CAPA 2 · el vidrio. Solo en los 4 paneles grandes ---------- */
+.panel{background:var(--vidrio);border-radius:var(--r);box-shadow:var(--so);
+  border:1px solid var(--filo);overflow:hidden;position:relative;
+  -webkit-backdrop-filter:blur(28px) saturate(155%);
+          backdrop-filter:blur(28px) saturate(155%)}
+body.sinblur .panel{-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:rgba(255,255,255,.82)}
+/* brillo superior: lo que hace que se lea como cristal y no como plástico */
+.panel::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+  pointer-events:none;z-index:6}
+
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;
+  padding:14px 24px;background:rgba(255,255,255,.42);border-bottom:1px solid var(--filo);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
+body.sinblur .top{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.8)}
+.marca{display:flex;align-items:center;gap:12px}
+.marca .dot{width:34px;height:34px;border-radius:var(--pill);background:var(--terra);flex:none}
+.marca .t{font-size:16px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.marca .t small{display:block;font-size:11px;font-weight:400;color:var(--tinta2)}
+.top .sp{flex:1}
+.ts{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--tinta2);
+  background:rgba(255,255,255,.6);border:1px solid var(--filo);
+  padding:8px 8px 8px 15px;border-radius:var(--pill)}
+.ts .pt{width:7px;height:7px;border-radius:var(--pill);background:var(--verde)}
+.ts .pt.viejo{background:var(--terra)}
+.btn-r{width:26px;height:26px;border-radius:var(--pill);background:rgba(30,36,48,.07);
+  display:grid;place-items:center;font-size:13px;transition:background .18s var(--e)}
+.btn-r:hover{background:rgba(30,36,48,.14)}
+.btn-r:active{transform:scale(.92)}
+
+#banner:empty{display:none}
+.banner{display:flex;gap:12px;padding:14px 24px;background:var(--terra-cl);color:var(--tinta)}
+.banner .tx{font-size:12.5px}
+.banner .tx b{display:block;font-weight:600}
+
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:18px;
+  padding:20px 24px 40px;align-items:start}
+#centro{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* ---------- lateral ---------- */
+.buscador{padding:14px 14px 8px}
+.buscador input{width:100%;border:1px solid var(--filo);border-radius:var(--pill);
+  padding:12px 18px;font:inherit;font-size:12.5px;color:var(--tinta);
+  background:rgba(255,255,255,.55)}
+.buscador input::placeholder{color:var(--tinta3)}
+.buscador input:focus{outline:2px solid var(--acento);outline-offset:1px}
+.lista{padding-bottom:10px}
+.gh{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:2px 10px;
+  width:calc(100% - 20px);border-radius:var(--r3);transition:background .18s var(--e)}
+.gh:hover{background:rgba(255,255,255,.5)}
+.gh[aria-expanded="true"]{background:rgba(255,255,255,.62)}
+.gh .chev{font-size:8px;color:var(--tinta3);width:9px;flex:none;transition:transform .22s var(--e)}
+.gh[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.gh .gn{font-size:13px;font-weight:500;flex:1;letter-spacing:-.01em}
+.gh .cnt{font-size:11px;color:var(--tinta2)}
+.gh .cnt em{font-style:normal;font-weight:600;color:var(--verde)}
+.rec{display:flex;align-items:flex-start;gap:11px;padding:10px 14px;margin:2px 10px;
+  width:calc(100% - 20px);border-radius:var(--r3);transition:background .18s var(--e)}
+.rec:hover{background:rgba(255,255,255,.45)}
+.rec .est{width:8px;height:8px;border-radius:var(--pill);flex:none;margin-top:6px}
+.rec .n{display:block;font-size:12.5px;font-weight:400;letter-spacing:-.01em}
+.rec .s{display:block;font-size:10.5px;color:var(--tinta2)}
+.rec.on{background:var(--tinta)}
+.rec.on .n{color:#fff;font-weight:500}
+.rec.on .s{color:rgba(255,255,255,.75)}
+.rec:active{transform:scale(.985)}
+.e-libre{background:var(--verde)} .e-ocup{background:var(--terra)}
+.e-bloq{background:var(--grafito)} .e-cerr{background:#B0B6BE}
+.rec.on .e-bloq{background:rgba(255,255,255,.55)}
+.grupo-vacio{padding:16px 18px;font-size:12px;color:var(--tinta2)}
+
+/* ---------- cabecera de zona ---------- */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 22px 14px;flex-wrap:wrap}
+.cab h3{font-size:19px;font-weight:600;letter-spacing:-.025em}
+.nav{display:flex;gap:6px}
+.nav button{width:36px;height:36px;border-radius:var(--pill);display:grid;place-items:center;
+  background:rgba(255,255,255,.62);border:1px solid var(--filo);font-size:14px;
+  transition:background .18s var(--e),transform .12s var(--e)}
+.nav button:hover{background:rgba(255,255,255,.9)}
+.nav button:active{transform:scale(.93)}
+.nav .hoy{width:auto;padding:0 18px;font-size:12.5px;font-weight:500}
+.conm{display:inline-flex;background:rgba(255,255,255,.5);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:4px;gap:2px}
+.conm button{font-size:12.5px;font-weight:500;padding:8px 18px;border-radius:var(--pill);
+  color:var(--tinta2);transition:background .2s var(--e),color .2s}
+.conm button.on{background:var(--tinta);color:#fff}
+.conm button:active{transform:scale(.97)}
+
+/* ---------- semana ---------- */
+.sem{padding:4px 22px 20px}
+.sem-head{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 12px;margin-bottom:10px}
+.sem-head .dl{font-size:9.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3)}
+.sem-head .dn{font-size:25px;font-weight:600;letter-spacing:-.04em;line-height:1.05;margin-top:2px}
+.sem-head .act .dn,.sem-head .act .dl{color:var(--terra-osc)}
+.sem-head .dens{display:none}
+.sem-body{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 12px}
+.ejeh{display:grid;grid-template-rows:repeat(12,var(--hh))}
+.ejeh span{font-family:var(--fm);font-size:9.5px;color:var(--tinta3);text-align:right;
+  padding-right:12px;align-self:start;line-height:1;transform:translateY(-50%)}
+
+/* CAPA 3 · la tarjeta-día: translúcida SIN desenfoque propio.
+   Anidar backdrop-filter multiplica el coste; con seis columnas se nota. */
+.dia{display:grid;grid-template-rows:repeat(720,1fr);height:calc(var(--hh)*12);
+  position:relative;overflow:hidden;container-type:inline-size;padding:0;
+  background:var(--vidrio2);border:1px solid var(--filo);border-radius:var(--r2);
+  box-shadow:var(--so2);transition:box-shadow .2s var(--e),transform .14s var(--e)}
+.dia:hover:not(.act){box-shadow:var(--so)}
+.dia.act{box-shadow:var(--so),0 0 0 2px var(--terra)}
+.dia:active{transform:scale(.993)}
+
+/* Los bloques de estado son OPACOS a propósito: si el estado dependiera del
+   vidrio, su contraste cambiaría según lo que pase por detrás. */
+.blk{min-height:0;overflow:hidden;padding:7px 10px;margin:3px;border-radius:10px}
+.blk .bt{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;letter-spacing:-.01em}
+.blk .bc{font-size:9.5px;margin-top:1px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.l{background:rgba(255,255,255,.72);color:var(--tinta);border:1px solid rgba(30,36,48,.10)}
+.blk.o{background:var(--terra);color:#fff}
+.blk.b{background:var(--grafito);color:#fff;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 5px,transparent 5px 11px)}
+@container (max-width:112px){.blk .bt,.blk .bc{display:none}.blk{padding:0}}
+
+.ahora-l{position:absolute;left:0;right:0;height:2px;background:var(--acento);z-index:5}
+.ahora-l::before{content:"";position:absolute;left:0;top:-3px;width:8px;height:8px;
+  border-radius:var(--pill);background:var(--acento);animation:latido 2.4s ease-out infinite}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(74,107,168,.5)}
+  70%{box-shadow:0 0 0 10px rgba(74,107,168,0)}100%{box-shadow:0 0 0 0 rgba(74,107,168,0)}}
+.cerrado-n{margin-top:14px;font-size:11px;color:var(--tinta3);text-align:center}
+.leyenda-est{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;padding-top:14px;
+  border-top:1px solid rgba(30,36,48,.09)}
+.leyenda-est span{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--tinta2)}
+.leyenda-est i{width:24px;height:14px;border-radius:5px;display:block;flex:none}
+.k-libre{background:rgba(255,255,255,.75);border:1px solid rgba(30,36,48,.14)}
+.k-reserv{background:var(--terra)}
+.k-parcial{background:var(--terra-cl);border:1px solid var(--terra-osc)}
+.k-bloq{background:var(--grafito);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px)}
+.k-ahora{background:var(--acento);height:4px;border-radius:2px}
+
+/* ---------- detalle ---------- */
+.det{padding:18px 22px 20px}
+.det-h{font-size:17px;font-weight:600;letter-spacing:-.025em;margin-bottom:14px}
+.det-h em{font-style:normal;font-weight:400;color:var(--tinta2);margin-left:9px;font-size:12.5px}
+.resumen{border-radius:var(--r2);margin-bottom:18px;background:rgba(255,255,255,.5);
+  border:1px solid var(--filo);overflow:hidden}
+.res-top{display:flex;flex-wrap:wrap}
+.res-top b{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;
+  padding:14px 18px;flex:1;min-width:150px}
+.res-top b i{width:14px;height:14px;border-radius:4px;display:block;flex:none}
+.res-prox{padding:13px 18px;font-size:12px;color:var(--tinta2);background:rgba(255,255,255,.45)}
+.res-prox strong{color:var(--terra-osc);font-weight:600;font-family:var(--fm);font-size:13px}
+.det-cerrado{border-radius:var(--r2);padding:30px 18px;text-align:center;font-size:12.5px;
+  color:var(--tinta2);background:rgba(255,255,255,.45)}
+.riel{display:grid;grid-template-columns:70px 24px minmax(0,1fr)}
+.rw{display:contents}
+.rw .hr{font-family:var(--fm);font-size:12.5px;font-weight:600;text-align:right;
+  padding:16px 12px 16px 0;color:var(--tinta2)}
+.rw .rl{position:relative;display:flex;justify-content:center}
+.rw .rl::before{content:"";position:absolute;top:0;bottom:0;width:2px;border-radius:2px;
+  background:rgba(30,36,48,.12)}
+.rw .nd{width:11px;height:11px;border-radius:var(--pill);background:#fff;
+  box-shadow:0 0 0 2px rgba(30,36,48,.18);margin-top:19px;z-index:2;position:relative}
+.rw .co{padding:15px 0 15px 8px;border-bottom:1px solid rgba(30,36,48,.08)}
+.rw .t1{font-size:14.5px;font-weight:600;letter-spacing:-.02em}
+.rw .t2{font-size:12px;color:var(--tinta2);margin-top:3px}
+.rw .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:4px 12px;
+  border-radius:var(--pill);margin-bottom:6px}
+.rw.l .tag{color:var(--verde);background:var(--verde-cl)}
+.rw.l .nd{box-shadow:0 0 0 2px var(--verde)}
+.rw.o .tag{background:var(--terra);color:#fff}
+.rw.o .nd{background:var(--terra);box-shadow:0 0 0 2px var(--terra-osc)}
+.rw.b .tag{background:var(--grafito);color:#fff}
+.rw.b .nd{background:var(--grafito);box-shadow:0 0 0 2px var(--grafito)}
+.rw.now .hr{color:var(--acento)}
+.rw.now .nd{background:var(--acento);box-shadow:0 0 0 4px rgba(74,107,168,.25)}
+.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin-top:9px}
+.campos dt{font-size:10.5px;color:var(--tinta3);white-space:nowrap;padding-top:2px}
+.campos dd{font-size:12.5px;color:var(--tinta)}
+.campos dd.alu{font-size:14px;font-weight:600;letter-spacing:-.015em}
+
+/* ---------- ficha ---------- */
+.ficha{padding:20px 22px}
+.ficha .ic2{width:46px;height:46px;border-radius:14px;background:var(--terra-cl);
+  display:grid;place-items:center;margin-bottom:14px;color:var(--terra-osc)}
+.ficha .ic2 svg{width:22px;height:22px}
+.ficha h4{font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px;line-height:1.2}
+.ficha .g{display:inline-block;font-size:11px;color:var(--tinta2);background:rgba(255,255,255,.6);
+  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:16px}
+.estado-box{border-radius:var(--r2);padding:15px 17px;margin-bottom:16px}
+.estado-box .a{font-size:13.5px;font-weight:600;letter-spacing:-.015em}
+.estado-box .b{font-size:11.5px;margin-top:4px;opacity:.9}
+.estado-box.libre{background:var(--verde-cl);color:var(--verde)}
+.estado-box.ocup{background:var(--terra);color:#fff}
+.estado-box.bloq{background:var(--grafito);color:#fff;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.11) 0 6px,transparent 6px 13px)}
+.estado-box.cerr{background:rgba(255,255,255,.55);color:var(--tinta2);border:1px solid var(--filo)}
+.cond-t{font-size:11.5px;font-weight:600;color:var(--tinta2);margin-bottom:12px;padding-top:16px;
+  border-top:1px solid rgba(30,36,48,.09);display:flex;align-items:center;gap:8px;
+  list-style:none;cursor:pointer}
+.cond-t::-webkit-details-marker{display:none}
+.cond-t .chev{font-size:7px;transition:transform .22s var(--e)}
+.cond-acc[open] .cond-t .chev{transform:rotate(90deg)}
+.cond{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.cond li{font-size:12px;line-height:1.55;color:var(--tinta2);padding-left:17px;position:relative}
+.cond li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;
+  border-radius:var(--pill);background:var(--terra)}
+.sim{display:flex;align-items:center;gap:12px;background:var(--tinta);color:#fff;
+  border-radius:var(--r3);padding:15px 17px;font-size:12.5px;font-weight:500;
+  text-decoration:none;transition:transform .12s var(--e)}
+.sim:active{transform:scale(.97)}
+.sim small{display:block;font-weight:400;font-size:10.5px;opacity:.75;margin-top:2px}
+.sim .ar{margin-left:auto}
+
+/* ---------- mes ---------- */
+.mes{padding:4px 22px 20px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:9px}
+.dow span{text-align:center;font-size:10px;font-weight:600;color:var(--tinta3);letter-spacing:.12em}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.dm{border-radius:var(--r3);padding:10px 8px 11px;min-height:70px;display:flex;flex-direction:column;
+  gap:9px;background:rgba(255,255,255,.5);border:1px solid var(--filo);text-align:center;
+  transition:background .18s var(--e),transform .12s var(--e)}
+.dm:hover{background:rgba(255,255,255,.8)}
+.dm:active{transform:scale(.97)}
+.dm .num{font-size:16px;font-weight:600;letter-spacing:-.03em}
+.dm .dens{display:flex;gap:3px;height:14px}
+.dm.off{background:transparent;border-color:transparent}
+.dm.off .num{color:var(--tinta3);opacity:.5}
+.dm.dom{background:rgba(255,255,255,.24);border-color:transparent}
+.dm.dom .num{color:var(--tinta3)}
+.dm.act{border-color:var(--terra);box-shadow:0 0 0 1px var(--terra)}
+.dm.hoy .num::after{content:"";display:block;width:16px;height:3px;border-radius:2px;
+  background:var(--terra);margin:4px auto 0}
+.dens i{flex:1;display:block;border-radius:3px;background:rgba(255,255,255,.8);
+  border:1px solid rgba(30,36,48,.12)}
+.dens i.p{background:var(--terra-cl);border-color:var(--terra-osc)}
+.dens i.f{background:var(--terra);border-color:var(--terra-osc)}
+.dens i.x{background:var(--grafito);border-color:var(--grafito)}
+.mes-ley{margin-top:16px}
+
+/* ---------- estados de interfaz ---------- */
+.sk{background:linear-gradient(90deg,rgba(255,255,255,.3) 25%,rgba(255,255,255,.6) 37%,rgba(255,255,255,.3) 63%);
+  background-size:400% 100%;animation:brillo 1.4s ease infinite;border-radius:var(--r3)}
+@keyframes brillo{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.sk-fila{height:40px;margin:10px 14px} .sk-cal{height:380px;margin:18px} .sk-linea{height:14px;margin:11px 18px}
+.aviso-c{padding:44px 24px;text-align:center;color:var(--tinta2)}
+.aviso-c .em{font-size:26px;margin-bottom:14px}
+.aviso-c h3{font-size:15px;font-weight:600;color:var(--tinta);margin-bottom:9px}
+.aviso-c p{font-size:12.5px;max-width:340px;margin:0 auto 18px}
+.aviso-c .btn{display:inline-block;background:var(--tinta);color:#fff;border-radius:var(--pill);
+  padding:12px 24px;font-size:12.5px;font-weight:500}
+.nota-vacio{padding:14px 18px;font-size:11.5px;color:var(--tinta2)}
+.saltar{position:absolute;left:-999px;top:0;z-index:60;background:var(--tinta);color:#fff;padding:11px 18px}
+.saltar:focus{left:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--acento);outline-offset:3px}
+
+/* ---------- panel de control de la demo ---------- */
+.demo-ctl{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99;
+  display:flex;gap:6px;padding:7px;border-radius:var(--pill);
+  background:rgba(255,255,255,.62);border:1px solid var(--filo);box-shadow:var(--so);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
+.demo-ctl button{font-size:11.5px;font-weight:500;padding:9px 16px;border-radius:var(--pill);
+  color:var(--tinta2);white-space:nowrap;transition:background .18s var(--e),color .18s}
+.demo-ctl button.on{background:var(--tinta);color:#fff}
+.demo-ctl .sep{width:1px;background:rgba(30,36,48,.14);margin:4px 4px}
+
+@media(max-width:1280px){.cols{grid-template-columns:262px minmax(0,1fr) 290px;gap:14px;padding:14px 16px 30px}}
+@media(max-width:900px){.cols{grid-template-columns:1fr}:root{--hh:32px;--r:18px;--r2:14px}
+  .demo-ctl{flex-wrap:wrap;justify-content:center;max-width:94vw;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+
+<!-- Sprite SVG en línea: cero peticiones de red. Referenciado con <use href="#ic-…">. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ic-ambientes" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path fill="none" stroke="currentColor" stroke-width="1.7" d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="ic-cnc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></symbol>
+    <symbol id="ic-diseno" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 20l3.5-1 9-9-2.5-2.5-9 9zM14.5 5l2.5-2.5a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2L17 7.5z"/></symbol>
+    <symbol id="ic-drones" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 8.4 10 12h4l4-3.6M10 12l-1.5 5h7L14 12"/></symbol>
+    <symbol id="ic-electronica" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol>
+    <symbol id="ic-impresion" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7.5 9V4h9v5M7.5 16v4h9v-4"/></symbol>
+    <symbol id="ic-moda" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M9 3l3 3 3-3 5 4-2.5 3L18 9v11H6V9L3.5 10 1 7z" transform="translate(1)"/></symbol>
+    <symbol id="ic-robotica" viewBox="0 0 24 24"><rect x="6" y="8" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 8V5M12 5a1.4 1.4 0 1 0 0-2.8A1.4 1.4 0 0 0 12 5"/><circle cx="9.5" cy="12.5" r="1.1" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="ic-scanner" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M4 12h16"/></symbol>
+    <symbol id="ic-default" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#centro">Saltar al calendario</a>
+
+<header class="top">
+  <div class="marca">
+    <span class="dot" aria-hidden="true"></span>
+    <div class="t">Fab Lab UPC<small>Disponibilidad</small></div>
+  </div>
+  <div class="sp"></div>
+  <div class="ts" id="ts" aria-live="off"><span class="pt "></span>Actualizado hace 2 min <button class="btn-r" id="recargar" aria-label="Actualizar ahora" title="Actualizar ahora">⟳</button></div>
+</header>
+
+<div id="banner" role="status" aria-live="polite"></div>
+
+<main class="cols" id="app">
+  <aside class="panel" id="lateral" aria-label="Recursos del laboratorio">
+    <div class="buscador">
+      <input type="search" id="buscar" placeholder="Buscar equipo…" aria-label="Buscar equipo" autocomplete="off">
+    </div>
+    <div class="lista" role="tree" aria-label="Recursos por grupo">
+      <button class="gh" data-grupo="Ambientes" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Ambientes</span>
+      <span class="cnt">4 · <em>2 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="CNC" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">CNC</span>
+      <span class="cnt">3 · <em>1 libre</em></span>
+    </button>
+      <button class="gh" data-grupo="Diseño" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Diseño</span>
+      <span class="cnt">2 · <em>1 libre</em></span>
+    </button>
+      <button class="gh" data-grupo="Drones" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Drones</span>
+      <span class="cnt">2 · <em>2 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="Electronica" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Electronica</span>
+      <span class="cnt">6 · <em>4 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="Impresión 3D" aria-expanded="true">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Impresión 3D</span>
+      <span class="cnt">5 · <em>3 libres</em></span>
+    </button>
+      <button class="rec on" data-id="r1" role="treeitem" aria-selected="true">
+          <span class="est e-ocup" aria-hidden="true"></span>
+          <span>
+            <span class="n">Prusa MK4 #2</span>
+            <span class="s t-ocup">Ocupado hasta 11:20</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r2" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Prusa MK4 #1</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r3" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Bambu Lab X1 Carbon</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r4" role="treeitem" aria-selected="false">
+          <span class="est e-bloq" aria-hidden="true"></span>
+          <span>
+            <span class="n">Formlabs Form 3</span>
+            <span class="s t-bloq">Bloqueado · Mantenimiento</span>
+          </span>
+        </button>
+      <button class="rec" data-id="r5" role="treeitem" aria-selected="false">
+          <span class="est e-cerr" aria-hidden="true"></span>
+          <span>
+            <span class="n">Ender 3 V3</span>
+            <span class="s t-cerr">Cerrado</span>
+          </span>
+        </button>
+      <button class="gh" data-grupo="Diseño de moda" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Diseño de moda</span>
+      <span class="cnt">2 · <em>1 libre</em></span>
+    </button>
+      <button class="gh" data-grupo="Robótica" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Robótica</span>
+      <span class="cnt">4 · <em>2 libres</em></span>
+    </button>
+      <button class="gh" data-grupo="SCANNER 3D" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">SCANNER 3D</span>
+      <span class="cnt">2 · <em>0 libres</em></span>
+    </button>
+    </div>
+  </aside>
+
+  <section id="centro" tabindex="-1">
+    <div class="panel" id="calendario">
+    <div class="cab">
+      <h3>10 – 15 de agosto</h3>
+      <div class="nav">
+        <button data-accion="prev" aria-label="Semana anterior">‹</button>
+        <button class="hoy" data-accion="hoy">Esta semana</button>
+        <button data-accion="next" aria-label="Semana siguiente">›</button>
+      </div>
+      <div class="conm" role="tablist" aria-label="Vista del calendario">
+        <button class="on" role="tab" aria-selected="true" data-accion="v-semana">Semana</button>
+        <button role="tab" aria-selected="false" data-accion="v-mes">Mes</button>
+      </div>
+    </div>
+    <div class="sem">
+      <div class="sem-head"><div></div>
+    <div class="">
+      <div class="dl">lun</div>
+      <div class="dn">10</div>
+      <div class="dens" aria-hidden="true"><i class=""></i><i class="p"></i><i class="f"></i><i class="f"></i></div>
+    </div>
+    <div class="act">
+      <div class="dl">mar</div>
+      <div class="dn">11</div>
+      <div class="dens" aria-hidden="true"><i class="f"></i><i class=""></i><i class="x"></i><i class=""></i></div>
+    </div>
+    <div class="">
+      <div class="dl">mié</div>
+      <div class="dn">12</div>
+      <div class="dens" aria-hidden="true"><i class=""></i><i class=""></i><i class="f"></i><i class="f"></i></div>
+    </div>
+    <div class="">
+      <div class="dl">jue</div>
+      <div class="dn">13</div>
+      <div class="dens" aria-hidden="true"><i class="f"></i><i class="p"></i><i class="f"></i><i class=""></i></div>
+    </div>
+    <div class="">
+      <div class="dl">vie</div>
+      <div class="dn">14</div>
+      <div class="dens" aria-hidden="true"><i class=""></i><i class="f"></i><i class="f"></i><i class=""></i></div>
+    </div>
+    <div class="">
+      <div class="dl">sáb</div>
+      <div class="dn">15</div>
+      <div class="dens" aria-hidden="true"><i class=""></i><i class="p"></i><i class=""></i><i class=""></i></div>
+    </div>
+      </div>
+      <div class="sem-body"><div class="ejeh"><span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span><span>18:00</span><span>19:00</span><span>20:00</span></div>
+      <button class="dia" data-fecha="2026-08-10" aria-pressed="false" aria-label="Lunes 10: ocupado de 11:45 a 14:45; ocupado de 17:20 a 20:30. Ver detalle.">
+        <div class="blk l" style="grid-row:1/166"><div class="bt">Libre</div><div class="bc">09:00 – 11:45</div></div>
+        <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div>
+        <div class="blk l" style="grid-row:346/501"><div class="bt">Libre</div><div class="bc">14:45 – 17:20</div></div>
+        <div class="blk o" style="grid-row:501/691"><div class="bt">17:20 – 20:30</div><div class="bc">Proyecto Integrador</div></div>
+      </button>
+      <button class="dia act" data-fecha="2026-08-11" aria-pressed="true" aria-label="Martes 11: ocupado de 09:00 a 11:20; bloqueado de 14:40 a 17:00. Ver detalle.">
+        <div class="blk o" style="grid-row:1/141"><div class="bt">09:00 – 11:20</div><div class="bc">Prototipado I</div></div>
+        <div class="blk l" style="grid-row:141/341"><div class="bt">Libre</div><div class="bc">11:20 – 14:40</div></div>
+        <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento preventivo</div></div>
+        <div class="blk l" style="grid-row:481/721"><div class="bt">Libre</div><div class="bc">17:00 – 21:00</div></div>
+        <div class="ahora-l" style="top:38.19%"></div>
+      </button>
+      <button class="dia" data-fecha="2026-08-12" aria-pressed="false" aria-label="Miércoles 12: ocupado de 13:40 a 21:00. Ver detalle.">
+        <div class="blk l" style="grid-row:1/281"><div class="bt">Libre</div><div class="bc">09:00 – 13:40</div></div>
+        <div class="blk o" style="grid-row:281/521"><div class="bt">13:40 – 17:40</div><div class="bc">CAD/CAM</div></div>
+        <div class="blk o" style="grid-row:521/721"><div class="bt">17:40 – 21:00</div><div class="bc">Taller abierto</div></div>
+      </button>
+      <button class="dia" data-fecha="2026-08-13" aria-pressed="false" aria-label="Jueves 13: ocupado de 09:00 a 10:35; ocupado de 12:30 a 16:00. Ver detalle.">
+        <div class="blk o" style="grid-row:1/96"><div class="bt">09:00 – 10:35</div><div class="bc">Materiales</div></div>
+        <div class="blk l" style="grid-row:96/211"><div class="bt">Libre</div><div class="bc">10:35 – 12:30</div></div>
+        <div class="blk o" style="grid-row:211/421"><div class="bt">12:30 – 16:00</div><div class="bc">Diseño Industrial</div></div>
+        <div class="blk l" style="grid-row:421/721"><div class="bt">Libre</div><div class="bc">16:00 – 21:00</div></div>
+      </button>
+      <button class="dia" data-fecha="2026-08-14" aria-pressed="false" aria-label="Viernes 14: ocupado de 11:10 a 16:20. Ver detalle.">
+        <div class="blk l" style="grid-row:1/131"><div class="bt">Libre</div><div class="bc">09:00 – 11:10</div></div>
+        <div class="blk o" style="grid-row:131/441"><div class="bt">11:10 – 16:20</div><div class="bc">Proyecto Final · EPE</div></div>
+        <div class="blk l" style="grid-row:441/721"><div class="bt">Libre</div><div class="bc">16:20 – 21:00</div></div>
+      </button>
+      <button class="dia" data-fecha="2026-08-15" aria-pressed="false" aria-label="Sábado 15: ocupado de 11:10 a 13:00. Ver detalle.">
+        <div class="blk l" style="grid-row:1/131"><div class="bt">Libre</div><div class="bc">09:00 – 11:10</div></div>
+        <div class="blk o" style="grid-row:131/241"><div class="bt">11:10 – 13:00</div><div class="bc">Taller Robótica</div></div>
+      </button>
+      </div>
+      <div class="cerrado-n">Fab Lab cerrado los domingos</div>
+      <div class="leyenda-est">
+        <span><i class="k-libre"></i>Libre</span>
+        <span><i class="k-reserv"></i>Reservado</span>
+        <span><i class="k-bloq"></i>Bloqueado</span>
+        <span><i class="k-ahora"></i>Ahora</span>
+      </div>
+    </div>
+  </div>
+    <div class="panel" id="detalle" aria-live="polite">
+    <div class="det">
+      <div class="det-h">Martes 11 de agosto de 2026<em>· toca una tarjeta para cambiar de día</em></div>
+      <div class="resumen">
+        <div class="res-top">
+          <b style="color:var(--verde)"><i class="k-libre"></i>7.3 h libres</b>
+          <b style="color:var(--reserv)"><i class="k-reserv"></i>2.3 h reservadas</b>
+          <b style="color:var(--bloq)"><i class="k-bloq"></i>2.3 h bloqueadas</b>
+        </div>
+        <div class="res-prox">Próxima ventana libre: <strong>13:35 – 14:40</strong> · 1 h 5 min</div>
+      </div>
+      <div class="riel">
+        <div class="rw o">
+          <div class="hr">09:00</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Reservado · hasta 11:20</span>
+            <dl class="campos"><dt>Alumno encargado</dt><dd class="alu">Marco Quispe Ríos</dd><dt>Curso</dt><dd class="">Prototipado I</dd><dt>Carrera</dt><dd class="">Ing. Mecatrónica</dd><dt>Docente</dt><dd class="">J. Anglas</dd></dl>
+          </div>
+        </div>
+        <div class="rw l now">
+          <div class="hr">11:20</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Libre</span>
+            <div class="t1">3 h 20 min disponibles</div>
+            <div class="t2">Hasta las 14:40</div>
+          </div>
+        </div>
+        <div class="rw b">
+          <div class="hr">14:40</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Bloqueado · hasta 17:00</span>
+            <div class="t1">Mantenimiento preventivo</div>
+          </div>
+        </div>
+        <div class="rw l">
+          <div class="hr">17:00</div>
+          <div class="rl"><span class="nd"></span></div>
+          <div class="co">
+            <span class="tag">Libre</span>
+            <div class="t1">4 h disponibles</div>
+            <div class="t2">Hasta las 21:00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <aside class="panel" id="ficha" aria-label="Ficha del recurso" aria-live="polite">
+    <div class="ficha">
+      <div class="ic2"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-impresion"/></svg></div>
+      <h4>Prusa MK4 #2</h4>
+      <span class="g">Impresión 3D</span>
+      <div class="estado-box ocup">
+        <div class="a">Ocupado ahora</div>
+        <div class="b">Se libera a las 11:20</div>
+      </div>
+      <details class="cond-acc" open>
+        <summary class="cond-t"><span class="chev" aria-hidden="true">▶</span>Condiciones de uso</summary>
+        <ul class="cond"><li>Reserva mínima de 1 hora, máxima de 4 horas seguidas.</li><li>El archivo debe venir laminado y validado en PrusaSlicer.</li><li>Filamento PLA y PETG provistos por el laboratorio. Otros materiales, con autorización previa del encargado.</li><li>Retirar la pieza el mismo día; el laboratorio no almacena impresiones.</li></ul>
+      </details>
+      <a class="sim" href="https://ejemplo.upc.edu.pe/simulador" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">↗</span>
+        <span>Simulador de uso<small>Se abre en otra pestaña</small></span>
+        <span class="ar" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </aside>
+</main>
+
+
+<div class="demo-ctl">
+  <button class="on" data-bg="">Fondo cálido</button>
+  <button data-bg="frio">Fondo frío</button>
+  <button data-bg="plano">Sin fondo</button>
+  <span class="sep"></span>
+  <button data-blur="1" class="on">Con desenfoque</button>
+  <button data-blur="0">Sin desenfoque</button>
+</div>
+<script>
+var b=document.body;
+document.querySelectorAll('.demo-ctl [data-bg]').forEach(function(x){x.onclick=function(){
+  document.querySelectorAll('.demo-ctl [data-bg]').forEach(function(y){y.classList.remove('on')});
+  x.classList.add('on'); b.classList.remove('frio','plano');
+  if(x.dataset.bg) b.classList.add(x.dataset.bg);}});
+document.querySelectorAll('.demo-ctl [data-blur]').forEach(function(x){x.onclick=function(){
+  document.querySelectorAll('.demo-ctl [data-blur]').forEach(function(y){y.classList.remove('on')});
+  x.classList.add('on'); b.classList.toggle('sinblur', x.dataset.blur==='0');}});
+</script>
+</body>
+</html>

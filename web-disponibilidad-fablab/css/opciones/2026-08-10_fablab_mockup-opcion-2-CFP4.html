@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opción 2 · tarjeta C · bloque F · panel P4 · Fab Lab UPC</title>
+<style>
+:root{
+  --bg:#BFBFBD; --card:#D2D2D0; --panel:#C4C4C2;
+  --tinta:#242C30; --tinta2:#40484D;
+  /* CORREGIDO: el #5F686D original daba 3.76 sobre tarjeta y 3.09 sobre campo.
+     Los rótulos, las horas y los chevrones son texto de 9–10 px: necesitan 4.5. */
+  --tinta3:#464E53;
+  --borde:#9A9A98; --borde2:#B4B4B2; --borde-f:#242C30;
+  --linea:rgba(36,44,48,.13);
+  --libre-bg:#E6E6E4; --libre-bd:#9A9A98; --libre-tx:#3C4247;
+  --reserv:#C41C2A; --reserv-bd:#8E1420; --reserv-cl:#E88B92;
+  --bloq:#242C30; --bloq-2:#333C41; --bloq-bd:#151A1D;
+  --cerr:#ADADAB;
+  /* Rojo vivo del póster: SOLO sobre grafito (3.56) o como relleno sin texto.
+     Nunca como texto sobre tarjeta — ahí daba 2.64. */
+  --acento:#F0343D;
+  /* Rojo de TEXTO y de la marca de "ahora": 6.11 sobre tarjeta, 5.02 sobre campo. */
+  --ahora:#8E1420;
+  --hh:44px;
+  --f:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,Arial,sans-serif;
+  --fm:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--tinta);line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--linea) 1px,transparent 1px);
+  background-size:28px 28px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- cabecera ---------- */
+.top{position:sticky;top:0;z-index:40;background:var(--tinta);color:var(--bg);
+  border-bottom:2px solid var(--tinta);padding:12px 20px;display:flex;align-items:center;gap:16px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;
+  background:repeating-linear-gradient(90deg,
+    var(--acento) 0 3px,transparent 3px 5px,var(--acento) 5px 7px,transparent 7px 12px,
+    var(--acento) 12px 13px,transparent 13px 19px)}
+.marca{display:flex;align-items:center;gap:11px}
+.marca .dot{width:10px;height:26px;background:var(--acento)}
+.marca .t{font-size:16px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;color:#fff}
+.marca .t small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;
+  color:var(--bg);opacity:.72;text-transform:uppercase;margin-top:2px}
+.top .sp{flex:1}
+.ts{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:10.5px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--bg)}
+.ts .pt{width:7px;height:7px;background:var(--bg)}
+.btn-r{border:1px solid rgba(191,191,189,.42);background:transparent;min-width:30px;height:30px;
+  font-size:13px;color:var(--bg);line-height:1}
+.btn-r:hover{background:var(--acento);border-color:var(--acento);color:#fff}
+
+/* ---------- retícula ---------- */
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:16px;
+  padding:16px 20px 28px;align-items:start}
+#centro{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ===== PANEL P4 · DOBLE MARCO =====
+   Marco exterior de 1 px en grafito + filete interior a 6 px en --borde2.
+   El filete es pseudo-elemento: no ocupa espacio ni desplaza el contenido. */
+.panel{background:var(--card);border:1px solid var(--borde-f);position:relative}
+.panel::before{content:"";position:absolute;top:6px;left:6px;right:6px;bottom:6px;
+  border:1px solid var(--borde2);pointer-events:none;z-index:3}
+
+/* ---------- lateral ---------- */
+.buscador{padding:10px;border-bottom:1px solid var(--borde)}
+.buscador input{width:100%;border:1px solid var(--borde-f);padding:10px 11px;font:inherit;
+  font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--tinta);background:transparent}
+.buscador input::placeholder{color:var(--tinta3);text-transform:uppercase;font-size:10.5px;letter-spacing:.1em}
+.gh{display:flex;align-items:center;gap:10px;padding:12px 13px;border-top:1px solid var(--borde);
+  background:transparent;width:100%;text-align:left;border-left:0;border-right:0;border-bottom:0}
+.gh .chev{font-size:8px;color:var(--tinta3);width:9px}
+.gh.ab .chev{transform:rotate(90deg);color:#fff}
+.gh .gn{font-size:11.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;flex:1}
+.gh .cnt{display:none}
+.gh.ab{background:var(--tinta);color:#fff}
+.rec{display:flex;align-items:flex-start;gap:10px;padding:11px 13px 11px 26px;
+  border-top:1px solid var(--borde2);background:transparent;width:100%;text-align:left;
+  border-left:0;border-right:0;border-bottom:0}
+.rec:hover{background:var(--panel)}
+.rec .nn{font-size:12px;line-height:1.35;font-weight:600}
+.rec.on{background:var(--panel);box-shadow:inset 4px 0 0 var(--acento)}
+.rec.on .nn{font-weight:800}
+
+/* ---------- cabecera de zona ---------- */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--borde-f);flex-wrap:wrap}
+.cab h3{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.cab h3::before{content:"( "} .cab h3::after{content:" )"}
+.nav{display:flex;align-items:center}
+.nav button{width:30px;height:28px;border:1px solid var(--borde-f);display:grid;place-items:center;
+  font-size:11px;background:transparent;margin-left:-1px}
+.nav button:hover{background:var(--tinta);color:#fff}
+.nav .hoy{width:auto;padding:0 12px;font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.conm{display:flex;border:1px solid var(--borde-f)}
+.conm button{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  padding:6px 15px;border:0;background:transparent}
+.conm button.on{background:var(--tinta);color:#fff}
+
+/* ---------- SEMANA ---------- */
+.sem{padding:14px 16px 16px}
+
+/* ===== TARJETA C · CABECERA INVERTIDA =====
+   El día vive dentro de una barra grafito que se apoya directamente sobre la
+   columna. Con el DOM real la cabecera es .sem-head, así que la barra se pinta
+   ahí y la tarjeta queda a ras debajo: mismo resultado, sin tocar el HTML. */
+.sem-head{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 10px;margin-bottom:0}
+.sem-head>div:not(:first-child){background:var(--tinta);color:#fff;padding:5px 9px;
+  display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.sem-head .dl{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;opacity:.75}
+.sem-head .dn{font-family:var(--fm);font-size:16px;font-weight:700;letter-spacing:-.04em;line-height:1.1;color:#fff}
+/* El día activo se marca con un subrayado rojo vivo, no con texto rojo:
+   #F0343D sobre grafito da 3.56 — suficiente como marca gráfica (min 3),
+   insuficiente como texto de 9 px (min 4.5). El rótulo queda en blanco. */
+.sem-head .act{box-shadow:inset 0 -3px 0 var(--acento)}
+.sem-head .act .dl{opacity:1;color:#fff}
+
+.sem-body{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));gap:0 10px}
+.ejeh{display:grid;grid-template-rows:repeat(12,var(--hh));padding-top:0}
+.ejeh span{font-family:var(--fm);font-size:9.5px;font-weight:700;color:var(--tinta3);
+  text-align:right;padding-right:18px;align-self:start;line-height:1;transform:translateY(-50%);
+  font-variant-numeric:tabular-nums;position:relative}
+.ejeh span::after{content:"";position:absolute;right:2px;top:50%;transform:translateY(-50%);
+  width:6px;height:1px;background:var(--borde)}
+.ejeh span:nth-child(3n+1)::after{width:13px;height:2px;background:var(--tinta)}
+
+.dia{position:relative;height:calc(var(--hh)*12);background-color:var(--card);
+  background-image:repeating-linear-gradient(to bottom,var(--linea) 0,var(--linea) 1px,transparent 1px,transparent var(--hh));
+  background-repeat:repeat-y;background-size:100% calc(var(--hh)*12);
+  border:1px solid var(--borde);border-top:0;overflow:hidden;text-align:left;padding:0}
+.dia.act{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.dia:hover:not(.act){background-color:#DCDCDA}
+
+/* ===== BLOQUE F · CORCHETES =====
+   Relleno pleno con marcas blancas en dos esquinas opuestas. El padding sube a
+   9 px para que el texto no se monte sobre las marcas. */
+.blk{position:absolute;left:2px;right:2px;padding:5px 9px;overflow:hidden;z-index:2}
+.blk .bt{font-family:var(--fm);font-size:10px;font-weight:800;line-height:1.2;white-space:nowrap;
+  overflow:hidden;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.blk .bc{font-size:9px;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;letter-spacing:.05em;text-transform:uppercase;font-weight:600;opacity:.82}
+.blk.l{background:var(--libre-bg);border:1px solid var(--libre-bd);color:var(--libre-tx)}
+.blk.o{background:var(--reserv);color:#fff;border:1px solid var(--reserv-bd)}
+.blk.b{color:#fff;border:1px solid var(--bloq-bd);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 7px,var(--bloq-2) 7px 14px)}
+/* las marcas de esquina, solo en los estados con relleno */
+.blk.o::before,.blk.o::after,.blk.b::before,.blk.b::after{
+  content:"";position:absolute;width:9px;height:9px;border-color:#fff;pointer-events:none}
+.blk.o::before,.blk.b::before{top:3px;left:3px;border-top:2px solid;border-left:2px solid}
+.blk.o::after,.blk.b::after{bottom:3px;right:3px;border-bottom:2px solid;border-right:2px solid}
+/* bajo 44 px de alto las marcas se comen el bloque: se apagan */
+.blk.corto::before,.blk.corto::after{display:none}
+
+.ahora-l{position:absolute;left:-4px;right:-4px;height:2px;background:var(--ahora);z-index:5}
+.ahora-l::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;background:var(--ahora)}
+.cerrado-n{margin-top:11px;font-family:var(--fm);font-size:9.5px;font-weight:700;color:var(--tinta3);
+  text-align:center;letter-spacing:.14em;text-transform:uppercase}
+
+.leyenda-est{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:12px;
+  padding-top:11px;border-top:1px solid var(--borde)}
+.leyenda-est span{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--tinta2)}
+.leyenda-est i{width:20px;height:13px;display:block;flex:none;border:1px solid transparent}
+.k-libre{background:var(--libre-bg);border:1px solid var(--libre-bd)}
+.k-reserv{background:var(--reserv);border:1px solid var(--reserv-bd)}
+.k-bloq{border:1px solid var(--bloq-bd);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 4px,var(--bloq-2) 4px 8px)}
+.k-ahora{background:var(--ahora);border:1px solid var(--ahora);height:4px}
+
+/* ---------- DETALLE ---------- */
+.det{padding:14px 16px 16px}
+.det-h{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:12px}
+.det-h em{font-style:normal;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--tinta3);margin-left:8px;font-size:9.5px}
+.resumen{border:1px solid var(--borde-f);margin-bottom:16px}
+.res-top{display:flex;align-items:stretch;flex-wrap:wrap}
+.res-top b{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;padding:12px 16px;flex:1;min-width:150px;border-right:1px solid var(--borde)}
+.res-top b:last-child{border-right:0}
+.res-top b i{width:14px;height:14px;display:block;flex:none}
+.res-prox{padding:11px 16px;border-top:1px solid var(--borde);font-size:11px;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--tinta2);background:var(--panel)}
+.res-prox strong{color:var(--tinta);font-weight:800;font-family:var(--fm);font-size:13px}
+
+.riel{display:grid;grid-template-columns:64px 22px minmax(0,1fr);counter-reset:tramo}
+.rw{display:contents}
+.rw .hr{font-family:var(--fm);font-size:13px;font-weight:800;text-align:right;
+  padding:14px 12px 14px 0;color:var(--tinta2);white-space:nowrap}
+.rw .rl{position:relative;display:flex;justify-content:center}
+.rw .rl::before{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--borde)}
+.rw.f1 .rl::before{top:18px}
+.rw.ul .rl::before{bottom:calc(100% - 18px)}
+.rw .nd{width:11px;height:11px;background:var(--card);border:2px solid var(--borde);
+  margin-top:17px;z-index:2;position:relative}
+.rw .co{padding:13px 0 13px 6px;border-bottom:1px solid var(--borde2);position:relative}
+.rw.ul .co{border-bottom:none}
+.rw .co::before{counter-increment:tramo;content:counter(tramo,decimal-leading-zero);
+  position:absolute;right:0;top:14px;font-family:var(--fm);font-size:9.5px;font-weight:700;
+  letter-spacing:.08em;color:var(--tinta3)}
+.rw .t1{font-size:14px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+.rw .t2{font-size:11.5px;color:var(--tinta2);margin-top:3px}
+.rw .tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  padding:3px 8px;margin-bottom:5px;border:1px solid currentColor;position:relative}
+.rw.l .nd{border-color:var(--libre-bd);background:var(--libre-bg)}
+.rw.l .tag{color:var(--libre-tx);background:var(--libre-bg);border-color:var(--libre-bd)}
+.rw.o .nd{border-color:var(--reserv-bd);background:var(--reserv)}
+.rw.o .tag{background:var(--reserv);color:#fff;border-color:var(--reserv-bd)}
+.rw.b .nd{border-color:var(--bloq-bd);
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 3px,var(--bloq-2) 3px 6px)}
+.rw.b .tag{border-color:var(--bloq-bd);color:#fff;
+  background:repeating-linear-gradient(45deg,var(--bloq) 0 6px,var(--bloq-2) 6px 12px)}
+.rw.now .hr{color:var(--ahora)}
+.rw.now .hr::before{content:"▸ ";font-size:9px}
+.rw.now .nd{background:var(--ahora);border-color:var(--ahora)}
+.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:7px}
+.campos dt{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--tinta3);white-space:nowrap;padding-top:2px}
+.campos dd{font-size:12.5px;font-weight:600;color:var(--tinta);line-height:1.35}
+.campos dd.alu{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+
+/* ---------- ficha ---------- */
+.ficha{padding:16px}
+.ficha .ic2{width:38px;height:38px;background:var(--tinta);display:grid;place-items:center;
+  margin-bottom:12px;color:var(--bg)}
+.ficha .ic2 svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.ficha h4{font-size:19px;font-weight:800;line-height:1.15;letter-spacing:-.03em;margin-bottom:9px}
+.ficha .g{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--tinta);padding:4px 9px;margin-bottom:14px}
+.estado-box{padding:12px 14px;margin-bottom:14px;border:1px solid var(--tinta);position:relative}
+.estado-box .a{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.estado-box .b{font-size:11px;margin-top:4px;font-weight:600}
+.estado-box.ocup{background:var(--reserv);color:#fff;border-color:var(--reserv-bd)}
+.estado-box.ocup::before,.estado-box.ocup::after{content:"";position:absolute;width:10px;height:10px;
+  border-color:#fff}
+.estado-box.ocup::before{top:4px;left:4px;border-top:2px solid;border-left:2px solid}
+.estado-box.ocup::after{bottom:4px;right:4px;border-bottom:2px solid;border-right:2px solid}
+.cond-t{font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--tinta2);
+  margin-bottom:11px;padding-top:14px;border-top:1px solid var(--borde-f);display:flex;align-items:center;gap:8px}
+.cond{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.cond li{font-size:11.5px;line-height:1.5;color:var(--tinta2);padding-left:16px;position:relative}
+.cond li::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;background:var(--reserv)}
+/* CORREGIDO: el fondo original era #F0343D — blanco encima daba 3.99. */
+.sim{display:flex;align-items:center;gap:10px;background:var(--reserv);color:#fff;
+  border:1px solid var(--tinta);padding:12px 14px;font-size:11px;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;text-decoration:none;margin-top:4px}
+.sim:hover{background:var(--tinta)}
+.sim small{display:block;font-weight:600;font-size:9px;letter-spacing:.06em;opacity:.85;
+  margin-top:2px;text-transform:none}
+.sim .ar{margin-left:auto}
+
+/* ---------- notas ---------- */
+.notas{padding:0 20px 46px;max-width:1040px}
+.nt{background:var(--card);border:1px solid var(--borde-f);padding:20px 22px;
+  font-size:12.5px;line-height:1.7;color:var(--tinta2)}
+.nt + .nt{margin-top:12px}
+.nt b{font-weight:800;color:var(--tinta)}
+.nt code{font-family:var(--fm);font-size:.9em;background:var(--panel);padding:1px 6px;border:1px solid var(--borde2)}
+.nt h5{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--tinta);margin-bottom:11px;padding-bottom:7px;border-bottom:2px solid var(--tinta)}
+.tabla{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:11.5px}
+.tabla th{text-align:left;font-size:9px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--tinta3);padding:6px 10px 6px 0;border-bottom:1px solid var(--borde)}
+.tabla td{padding:7px 10px 7px 0;border-bottom:1px solid var(--borde2);vertical-align:top}
+.tabla td.n{font-family:var(--fm);font-weight:700;color:var(--tinta);white-space:nowrap}
+.gr{display:flex;gap:8px;margin:14px 0 4px;filter:grayscale(1)}
+.gr div{flex:1;height:44px;display:flex;align-items:center;padding:0 11px;
+  font-family:var(--fm);font-size:10px;font-weight:800;position:relative}
+
+@media(max-width:1280px){.cols{grid-template-columns:264px minmax(0,1fr) 290px;gap:12px;padding:12px 14px 24px}}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="marca"><span class="dot"></span>
+    <div class="t">Fab Lab UPC<small>Disponibilidad</small></div></div>
+  <div class="sp"></div>
+  <div class="ts"><span class="pt"></span>Actualizado 14:32<button class="btn-r">↻</button></div>
+</header>
+
+<main class="cols">
+
+  <!-- ============ LATERAL · panel P4 ============ -->
+  <aside class="panel">
+    <div class="buscador"><input placeholder="Buscar equipo"></div>
+    <button class="gh ab"><span class="chev">▸</span><span class="gn">Impresión 3D</span></button>
+    <button class="rec on"><span class="nn">Prusa MK4 #2</span></button>
+    <button class="rec"><span class="nn">Prusa MK4 #1</span></button>
+    <button class="rec"><span class="nn">Bambu Lab X1C</span></button>
+    <button class="rec"><span class="nn">Formlabs Form 3</span></button>
+    <button class="rec"><span class="nn">Ender 3 V3</span></button>
+    <button class="gh"><span class="chev">▸</span><span class="gn">CNC</span></button>
+    <button class="gh"><span class="chev">▸</span><span class="gn">Corte láser</span></button>
+    <button class="gh"><span class="chev">▸</span><span class="gn">Electrónica</span></button>
+    <button class="gh"><span class="chev">▸</span><span class="gn">Robótica</span></button>
+    <button class="gh" style="border-bottom:1px solid var(--borde)"><span class="chev">▸</span><span class="gn">Escáner 3D</span></button>
+  </aside>
+
+  <section id="centro">
+
+    <!-- ============ CALENDARIO · panel P4 ============ -->
+    <div class="panel">
+      <div class="cab">
+        <h3>10 – 15 de agosto</h3>
+        <div class="nav"><button>‹</button><button class="hoy">Esta semana</button><button>›</button></div>
+        <div class="conm"><button class="on">Semana</button><button>Mes</button></div>
+      </div>
+
+      <div class="sem">
+        <!-- TARJETA C: la barra grafito del día -->
+        <div class="sem-head">
+          <div></div>
+          <div><span class="dl">Lun</span><span class="dn">10</span></div>
+          <div class="act"><span class="dl">Mar</span><span class="dn">11</span></div>
+          <div><span class="dl">Mié</span><span class="dn">12</span></div>
+          <div><span class="dl">Jue</span><span class="dn">13</span></div>
+          <div><span class="dl">Vie</span><span class="dn">14</span></div>
+          <div><span class="dl">Sáb</span><span class="dn">15</span></div>
+        </div>
+
+        <div class="sem-body">
+          <div class="ejeh">
+            <span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span>
+            <span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span>
+            <span>17:00</span><span>18:00</span><span>19:00</span><span>20:00</span>
+          </div>
+
+          <div class="dia">
+            <div class="blk l" style="top:2px;height:22%"><div class="bt">09:00 – 11:45</div><div class="bc">Libre</div></div>
+            <div class="blk o" style="top:23%;height:25%"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div>
+            <div class="blk l" style="top:48%;height:21%"><div class="bt">14:45 – 17:20</div><div class="bc">Libre</div></div>
+            <div class="blk o" style="top:69%;height:30%"><div class="bt">17:20 – 20:30</div><div class="bc">Proy. Integrador</div></div>
+          </div>
+
+          <div class="dia act">
+            <div class="blk o" style="top:2px;height:19%"><div class="bt">09:00 – 11:20</div><div class="bc">Prototipado I</div></div>
+            <div class="blk l" style="top:21%;height:27%"><div class="bt">11:20 – 14:40</div><div class="bc">Libre</div></div>
+            <div class="ahora-l" style="top:38%"></div>
+            <div class="blk b" style="top:48%;height:19%"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div>
+            <div class="blk l" style="top:67%;height:32%"><div class="bt">17:00 – 21:00</div><div class="bc">Libre</div></div>
+          </div>
+
+          <div class="dia">
+            <div class="blk l" style="top:2px;height:38%"><div class="bt">09:00 – 13:40</div><div class="bc">Libre</div></div>
+            <div class="blk o" style="top:39%;height:33%"><div class="bt">13:40 – 17:40</div><div class="bc">CAD/CAM · J. Anglas</div></div>
+            <div class="blk o" style="top:72%;height:27%"><div class="bt">17:40 – 21:00</div><div class="bc">Taller abierto</div></div>
+          </div>
+
+          <div class="dia">
+            <div class="blk o corto" style="top:2px;height:12%"><div class="bt">09:00 – 10:35</div><div class="bc">Materiales</div></div>
+            <div class="blk l" style="top:14%;height:15%"><div class="bt">10:35 – 12:30</div><div class="bc">Libre</div></div>
+            <div class="blk o" style="top:29%;height:29%"><div class="bt">12:30 – 16:00</div><div class="bc">Diseño Industrial</div></div>
+            <div class="blk l" style="top:58%;height:41%"><div class="bt">16:00 – 21:00</div><div class="bc">Libre</div></div>
+          </div>
+
+          <div class="dia">
+            <div class="blk l" style="top:2px;height:17%"><div class="bt">09:00 – 11:10</div><div class="bc">Libre</div></div>
+            <div class="blk o" style="top:18%;height:43%"><div class="bt">11:10 – 16:20</div><div class="bc">Proy. Final · EPE</div></div>
+            <div class="blk l" style="top:61%;height:38%"><div class="bt">16:20 – 21:00</div><div class="bc">Libre</div></div>
+          </div>
+
+          <div class="dia">
+            <div class="blk l" style="top:2px;height:17%"><div class="bt">09:00 – 11:10</div><div class="bc">Libre</div></div>
+            <div class="blk o corto" style="top:18%;height:14%"><div class="bt">11:10 – 13:00</div><div class="bc">Taller Robótica</div></div>
+            <div style="position:absolute;top:32%;left:2px;right:2px;bottom:0;
+              background:repeating-linear-gradient(45deg,rgba(36,44,48,.05) 0 6px,transparent 6px 12px);
+              border-top:1px dashed var(--borde);display:flex;align-items:flex-start;justify-content:center;
+              padding-top:10px;font-family:var(--fm);font-size:8.5px;font-weight:700;letter-spacing:.12em;
+              text-transform:uppercase;color:var(--tinta3)">Cerrado</div>
+          </div>
+        </div>
+
+        <div class="leyenda-est">
+          <span><i class="k-libre"></i>Libre</span>
+          <span><i class="k-reserv"></i>Reservado</span>
+          <span><i class="k-bloq"></i>Bloqueado</span>
+          <span><i class="k-ahora"></i>Ahora</span>
+        </div>
+        <div class="cerrado-n">Fab Lab cerrado los domingos · sábados hasta las 13:00</div>
+      </div>
+    </div>
+
+    <!-- ============ DETALLE · panel P4 ============ -->
+    <div class="panel">
+      <div class="det">
+        <div class="det-h">Martes 11 de agosto<em>Prusa MK4 #2</em></div>
+
+        <div class="resumen">
+          <div class="res-top">
+            <b><i class="k-libre"></i>7 h 40 m libre</b>
+            <b><i class="k-reserv"></i>3 h 20 m reservado</b>
+            <b><i class="k-bloq"></i>2 h 20 m bloqueado</b>
+          </div>
+          <div class="res-prox">Próxima ventana libre <strong>17:00</strong> — 4 h corridas hasta el cierre</div>
+        </div>
+
+        <div class="riel">
+          <div class="rw o f1">
+            <div class="hr">09:00</div><div class="rl"><span class="nd"></span></div>
+            <div class="co"><span class="tag">Reservado</span>
+              <div class="t1">Prototipado I</div>
+              <div class="t2">09:00 – 11:20 · 2 h 20 m</div>
+              <dl class="campos">
+                <dt>Alumno</dt><dd class="alu">M. Quispe R.</dd>
+                <dt>Carrera</dt><dd>Ing. Mecatrónica</dd>
+                <dt>Docente</dt><dd>J. Anglas</dd>
+              </dl></div>
+          </div>
+          <div class="rw l now">
+            <div class="hr">11:20</div><div class="rl"><span class="nd"></span></div>
+            <div class="co"><span class="tag">Libre</span>
+              <div class="t1">Disponible ahora</div>
+              <div class="t2">11:20 – 14:40 · quedan 2 h 15 m</div></div>
+          </div>
+          <div class="rw b">
+            <div class="hr">14:40</div><div class="rl"><span class="nd"></span></div>
+            <div class="co"><span class="tag">Bloqueado</span>
+              <div class="t1">Mantenimiento preventivo</div>
+              <div class="t2">14:40 – 17:00 · cambio de boquilla y calibración</div></div>
+          </div>
+          <div class="rw l ul">
+            <div class="hr">17:00</div><div class="rl"><span class="nd"></span></div>
+            <div class="co"><span class="tag">Libre</span>
+              <div class="t1">Disponible</div>
+              <div class="t2">17:00 – 21:00 · 4 h corridas</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FICHA · panel P4 ============ -->
+  <aside class="panel">
+    <div class="ficha">
+      <div class="ic2"><svg viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="7" rx="1"/><path d="M7.5 9V4h9v5M7.5 16v4h9v-4"/></svg></div>
+      <h4>Prusa MK4 #2</h4>
+      <span class="g">Impresión 3D</span>
+
+      <div class="estado-box ocup">
+        <div class="a">Ocupada</div>
+        <div class="b">Se libera a las 11:20 — en 48 minutos</div>
+      </div>
+
+      <div class="cond-t"><span>▸</span>Condiciones de uso</div>
+      <ul class="cond">
+        <li>Reserva mínima de 1 hora, máxima de 4 horas seguidas.</li>
+        <li>El archivo debe venir laminado y validado en PrusaSlicer.</li>
+        <li>Filamento PLA y PETG provistos por el laboratorio.</li>
+        <li>Retirar la pieza el mismo día; no se almacenan impresiones.</li>
+      </ul>
+
+      <a class="sim" href="#"><span>Abrir simulador<small>Estima tiempo y material</small></span><span class="ar">↗</span></a>
+    </div>
+  </aside>
+</main>
+
+<!-- ============ NOTAS ============ -->
+<div class="notas">
+
+  <div class="nt">
+    <h5>Qué estás viendo</h5>
+    <b>Opción 2 “Ficha técnica”</b> con <b>tarjeta C · bloque F · panel P4</b>. Las tres decisiones
+    se combinan bien: el grafito de la cabecera del día, las marcas blancas de los bloques y el
+    filete interior de los paneles hablan el mismo idioma de lámina de taller.<br><br>
+    <b>Un detalle de implementación.</b> En el catálogo, la tarjeta C metía el día <em>dentro</em>
+    de la tarjeta. En el sitio real el día vive en <code>.sem-head</code> y los bloques en
+    <code>.sem-body</code>, que son dos contenedores hermanos — moverlo exigiría tocar el JavaScript.
+    Aquí la barra grafito se pinta sobre la celda de <code>.sem-head</code> y la tarjeta queda a ras
+    debajo, sin borde superior. El resultado visual es el mismo y sigue siendo <b>CSS puro</b>.
+  </div>
+
+  <div class="nt">
+    <h5>Cuatro fallas de contraste que ya existían en la Opción 2</h5>
+    Al auditar la paleta para este mockup aparecieron cuatro pares por debajo del umbral. No los
+    introdujo esta combinación de formas: <b>están hoy en <code>css/estilos.css</code></b>. Aquí van corregidos.
+    <table class="tabla">
+      <tr><th>Dónde</th><th>Antes</th><th>Ahora</th></tr>
+      <tr><td>Rótulos, horas y chevrones<br><span style="font-size:10.5px">(<code>--tinta3</code>, texto de 9–10 px)</span></td>
+          <td class="n">#5F686D<br>3.76 · 3.09</td><td class="n">#464E53<br>5.60 · 4.61</td></tr>
+      <tr><td>Hora del tramo “ahora” y rótulo del día activo<br><span style="font-size:10.5px">(el rojo vivo como <em>texto</em>)</span></td>
+          <td class="n">#F0343D<br>2.64</td><td class="n">#8E1420<br>6.11</td></tr>
+      <tr><td>Botón “Abrir simulador”<br><span style="font-size:10.5px">(texto blanco sobre relleno)</span></td>
+          <td class="n">#F0343D<br>3.99</td><td class="n">#C41C2A<br>5.92</td></tr>
+      <tr><td>Línea y nodo de “ahora”<br><span style="font-size:10.5px">(marca gráfica sobre la tarjeta)</span></td>
+          <td class="n">#F0343D<br>2.64</td><td class="n">#8E1420<br>6.11</td></tr>
+    </table>
+    El rojo vivo <code>#F0343D</code> <b>no desaparece</b>: sigue siendo la marca — el bloque de la
+    cabecera, la franja de código bajo la barra, el filo del recurso seleccionado. Todo eso vive
+    sobre grafito, donde sí llega (3.56:1). Lo que se corrigió es usarlo como texto o como fondo
+    de texto sobre superficies claras, que es donde no daba.
+  </div>
+
+  <div class="nt">
+    <h5>Dos cosas que conviene que sepas de esta combinación</h5>
+    <b>La tarjeta C te cuesta altura.</b> La barra del día ocupa unos 26 px que antes eran rejilla.
+    A cambio separa mucho mejor las seis columnas — que era justo su motivo.<br><br>
+    <b>El bloque F necesita un mínimo de alto.</b> Las marcas de esquina miden 9 px arriba y abajo;
+    en un tramo corto (menos de ~44 px, o sea menos de una hora) se comen el bloque y el texto se
+    monta encima. En el mockup verás dos bloques cortos —jueves 09:00 y sábado 11:10— con las
+    marcas apagadas por la clase <code>.corto</code>. Si adoptas esta combinación, esa regla tiene
+    que ir con un umbral por altura, o las marcas rompen los tramos de media hora.
+  </div>
+
+  <div class="nt">
+    <h5>La prueba en gris</h5>
+    Los tres estados con la corrección aplicada. Separación libre/reservado <b>4.74:1</b> —
+    la mejor de las tres opciones. La baja es reservado/bloqueado (2.40:1), y por eso el
+    bloqueado conserva la trama diagonal.
+    <div class="gr">
+      <div style="background:#E6E6E4;border:1px solid #9A9A98;color:#3C4247">LIBRE</div>
+      <div style="background:#C41C2A;border:1px solid #8E1420;color:#fff">RESERVADO</div>
+      <div style="border:1px solid #151A1D;color:#fff;background:repeating-linear-gradient(45deg,#242C30 0 6px,#333C41 6px 12px)">BLOQUEADO</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

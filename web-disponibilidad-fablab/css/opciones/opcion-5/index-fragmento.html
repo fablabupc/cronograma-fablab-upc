@@ -1,0 +1,48 @@
+<!-- ============================================================================
+     OPCIÓN 5 · el único cambio que pide en index.html
+     ============================================================================
+
+     PEGAR justo después de <body>, antes de <a class="saltar">.
+
+     Por qué hace falta: un vídeo es un elemento del DOM. El CSS puede poner
+     una imagen de fondo, pero no puede crear un <video>. Es la razón por la
+     que esta opción no es intercambiable con las demás con un solo copiar.
+
+     Si NO se aplica este fragmento, la Opción 5 sigue funcionando: el CSS
+     mantiene la foto fija de la Opción 4 como fondo. No se rompe nada.
+     ========================================================================= -->
+
+<video id="fondo" autoplay muted loop playsinline
+       preload="none" poster="assets/bg-completa.webp" aria-hidden="true" tabindex="-1">
+  <source src="assets/fondo-video.webm" type="video/webm">
+  <source src="assets/fondo-video.mp4"  type="video/mp4">
+</video>
+
+
+<!-- ============================================================================
+     Y ESTO al final, antes de </body>, junto al <script type="module">.
+     Son ocho líneas y evitan gastar batería y datos donde no toca.
+     ========================================================================= -->
+
+<script>
+(function(){
+  var v = document.getElementById('fondo');
+  if (!v) return;
+  // El CSS ya lo oculta en móvil, con poco movimiento y en ahorro de datos.
+  // Ocultarlo no basta: un <video> con display:none puede seguir descargando.
+  // Esto lo pausa y le corta la fuente de verdad.
+  var noVa = window.matchMedia('(max-width:900px)').matches
+          || window.matchMedia('(prefers-reduced-motion:reduce)').matches
+          || (navigator.connection && navigator.connection.saveData);
+  if (noVa) { v.pause(); v.removeAttribute('autoplay'); v.innerHTML = ''; v.load(); }
+})();
+</script>
+
+
+<!-- ============================================================================
+     RECOMENDADO, aunque no es de esta opción: en <head>, cambiar
+         <meta name="color-scheme" content="light">
+     por
+         <meta name="color-scheme" content="light dark">
+     para que los controles nativos del navegador acompañen al tema noche.
+     ========================================================================= -->

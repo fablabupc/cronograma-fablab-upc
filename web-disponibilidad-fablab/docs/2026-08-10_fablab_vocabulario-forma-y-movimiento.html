@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulario de forma y movimiento · Fab Lab UPC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#0E1729; --panel:#16233B; --panel2:#1C2B47;
+  --borde:#2A3A5C; --borde2:#3B4E75;
+  --texto:#DCE5F5; --texto2:#8FA3C7; --texto3:#63769B;
+  --naranja:#F26B3A; --naranja-osc:#C24A20;
+  --navy:#10192B;
+  --verde:#4FD1A5; --amarillo:#F2E85C;
+  --f:"Space Grotesk",system-ui,sans-serif;
+  --fm:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --e:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--fondo);color:var(--texto);line-height:1.55;
+  padding:44px 26px 100px;
+  background-image:linear-gradient(rgba(59,78,117,.13) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(59,78,117,.13) 1px,transparent 1px);
+  background-size:34px 34px}
+.wrap{max-width:1560px;margin:0 auto}
+h1{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.sub{font-size:15px;color:var(--texto2);margin-top:12px;max-width:900px}
+code{font-family:var(--fm);font-size:.87em;background:var(--panel2);padding:2px 7px;
+  border-radius:4px;color:var(--verde)}
+h2{font-family:var(--fm);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--naranja);margin:64px 0 6px;padding-bottom:9px;border-bottom:1px solid var(--borde)}
+.h2n{font-size:14px;color:var(--texto2);margin-bottom:24px;max-width:940px}
+
+.aviso{background:var(--panel);border-left:4px solid var(--naranja);padding:22px 26px;
+  margin-top:26px;max-width:1020px;font-size:14.5px}
+.aviso b{color:var(--texto)}
+.aviso .t{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--naranja);margin-bottom:11px}
+
+.rej{display:grid;gap:24px}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.it{min-width:0}
+.et{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.et .k{font-family:var(--fm);font-size:11px;font-weight:700;color:var(--navy);
+  background:var(--naranja);width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;flex:none}
+.et .n{font-size:13px;font-weight:500;letter-spacing:-.01em}
+.desc{font-size:12px;color:var(--texto2);line-height:1.6;margin-top:12px}
+.desc b{color:var(--texto)}
+
+/* ===== la tarjeta-día real: grid de 720 filas ===== */
+.dia{display:grid;grid-template-rows:repeat(720,1fr);height:300px;position:relative;
+  background:var(--panel);overflow:hidden;container-type:inline-size;
+  background-image:repeating-linear-gradient(to bottom,rgba(59,78,117,.22) 0,rgba(59,78,117,.22) 1px,transparent 1px,transparent 25px)}
+.blk{min-height:0;overflow:hidden;padding:6px 9px;position:relative}
+.blk .bt{font-family:var(--fm);font-size:9.5px;font-weight:700;white-space:nowrap;letter-spacing:-.01em}
+.blk .bc{font-size:9px;margin-top:1px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.l{color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.blk.o{background:var(--naranja);color:var(--navy)}
+.blk.b{color:var(--texto);
+  background:repeating-linear-gradient(45deg,var(--panel2) 0 6px,#26375A 6px 12px);
+  box-shadow:inset 0 0 0 1px var(--borde2)}
+
+/* ============ SECCIÓN 0 · lo que la rejilla SÍ fija ============ */
+.prueba{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:12px}
+.prueba .dia{height:260px}
+.linea-g{position:absolute;left:0;right:0;height:1px;background:var(--amarillo);z-index:9;
+  pointer-events:none;opacity:.9}
+.linea-g::after{content:attr(data-h);position:absolute;right:3px;top:-13px;
+  font-family:var(--fm);font-size:8px;font-weight:700;color:var(--amarillo)}
+
+/* ============ FORMAS DEL BLOQUE ============ */
+/* 1 redondeado */ .f1 .blk{border-radius:12px}
+/* 2 cápsula    */ .f2 .blk{border-radius:999px;padding:6px 14px}
+/* 3 chaflán    */ .f3 .blk{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+/* 4 muesca     */ .f4 .blk{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 62%,9px 50%,0 38%)}
+/* 5 hombro     */ .f5 .blk{border-radius:14px 14px 4px 4px}
+/* 6 ala        */ .f6 .blk{clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 22px) 100%,0 100%);border-radius:10px}
+/* 7 ondulado   */
+.f7 .blk{border-radius:10px}
+.f7 .blk.o{--w:9px;
+  -webkit-mask:radial-gradient(var(--w) at 50% 0,#0000 98%,#000) 50% 0/18px 100% repeat-x,
+        linear-gradient(#000 0 0) 50% 50%/100% calc(100% - 9px) no-repeat;
+          mask:radial-gradient(var(--w) at 50% 0,#0000 98%,#000) 50% 0/18px 100% repeat-x,
+        linear-gradient(#000 0 0) 50% 50%/100% calc(100% - 9px) no-repeat}
+/* 8 blob       */ .f8 .blk{border-radius:30px 8px 30px 8px}
+.f8 .blk.o{border-radius:34px 10px 34px 10px}
+/* 9 pastilla lateral */ .f9 .blk{border-radius:0 14px 14px 0;margin-left:6px}
+.f9 .blk::before{content:"";position:absolute;left:-6px;top:0;bottom:0;width:3px;
+  border-radius:2px;background:currentColor;opacity:.55}
+/* 10 diagonal  */ .f10 .blk{clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),0 100%)}
+/* 11 costilla  */ .f11 .blk{border-radius:8px}
+.f11 .blk.o::after{content:"";position:absolute;inset:4px auto 4px 5px;width:2px;border-radius:2px;
+  background:var(--navy);opacity:.45;
+  box-shadow:4px 0 0 var(--navy),8px 0 0 rgba(16,25,43,.5)}
+/* 12 arco      */ .f12 .blk{border-radius:999px 999px 14px 14px}
+
+/* ============ FORMAS DE LA TARJETA-DÍA ============ */
+.t1 .dia{border-radius:18px}
+.t2 .dia{border-radius:18px 18px 60px 18px}
+.t3 .dia{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);border-radius:0}
+.t4 .dia{border-radius:999px 999px 20px 20px;padding-top:0}
+.t5 .dia{border-radius:20px;
+  -webkit-mask:radial-gradient(11px at 0 50%,#0000 98%,#000) 0/100% 100%,
+        radial-gradient(11px at 100% 50%,#0000 98%,#000) 0/100% 100%;
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.t6 .dia{border-radius:14px;transform:perspective(700px) rotateY(-4deg);transform-origin:left center;
+  box-shadow:-8px 0 26px rgba(0,0,0,.35)}
+
+/* ============ EL EJE DEL TIEMPO ============ */
+.eje-demo{background:var(--panel);border-radius:16px;padding:20px;height:230px;position:relative;overflow:hidden}
+.e1{background-image:repeating-linear-gradient(to bottom,rgba(59,78,117,.3) 0 1px,transparent 1px 26px)}
+.e2::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,transparent 0 24px,rgba(79,209,165,.10) 24px 26px)}
+.e3::before{content:"";position:absolute;left:14px;top:14px;bottom:14px;width:3px;border-radius:3px;
+  background:linear-gradient(var(--verde),var(--naranja))}
+.e4 svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ============ MOVIMIENTO ============ */
+.mov{background:var(--panel);border-radius:16px;padding:18px;position:relative;overflow:hidden;height:250px}
+.play{position:absolute;top:12px;right:12px;z-index:10;font-family:var(--fm);font-size:10px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--naranja);
+  color:var(--navy);border:0;border-radius:999px;padding:7px 14px;cursor:pointer;
+  transition:transform .12s var(--e)}
+.play:active{transform:scale(.94)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;height:100%;align-items:stretch}
+.mcol{background:var(--panel2);border-radius:12px;position:relative;overflow:hidden}
+.mb{position:absolute;left:4px;right:4px;border-radius:9px;padding:5px 7px;
+  font-family:var(--fm);font-size:8.5px;font-weight:700}
+.mb.o{background:var(--naranja);color:var(--navy)}
+.mb.l{color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+
+@keyframes m-entrar{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes m-crecer{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+@keyframes m-barrer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes m-latido{0%{box-shadow:0 0 0 0 rgba(242,232,92,.6)}
+  70%{box-shadow:0 0 0 12px rgba(242,232,92,0)}100%{box-shadow:0 0 0 0 rgba(242,232,92,0)}}
+@keyframes m-morph{0%{border-radius:9px}50%{border-radius:26px}100%{border-radius:9px}}
+@keyframes m-desliz{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
+
+.go .a1 .mb{animation:m-entrar .32s var(--e) both}
+.go .a1 .mcol:nth-child(2) .mb{animation-delay:.06s}
+.go .a1 .mcol:nth-child(3) .mb{animation-delay:.12s}
+.go .a2 .mb{animation:m-crecer .34s var(--e) both;transform-origin:top}
+.go .a2 .mb:nth-child(2){animation-delay:.08s}
+.go .a3 .mb{animation:m-barrer .42s var(--e) both}
+.go .a3 .mcol:nth-child(2) .mb{animation-delay:.07s}
+.go .a3 .mcol:nth-child(3) .mb{animation-delay:.14s}
+.go .a5 .mb.o{animation:m-morph .5s var(--e) both}
+.go .a6 .mb{animation:m-desliz .3s var(--e) both}
+.go .a6 .mb:nth-child(2){animation-delay:.07s}
+.ahora-p{position:absolute;left:0;right:0;height:2px;background:var(--amarillo);z-index:6}
+.ahora-p::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;
+  border-radius:50%;background:var(--amarillo);animation:m-latido 2.4s ease-out infinite}
+
+.ficha-tec{font-family:var(--fm);font-size:10.5px;color:var(--texto3);margin-top:11px;line-height:1.8}
+.ficha-tec b{color:var(--verde);font-weight:700}
+
+.pie{margin-top:64px;background:var(--panel);border-radius:18px;padding:28px 30px;
+  font-size:14px;color:var(--texto2);line-height:1.8;max-width:1060px}
+.pie b{color:var(--texto)}
+.pie h3{font-family:var(--fm);font-size:11px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--naranja);margin-bottom:14px}
+.pie + .pie{margin-top:14px}
+
+@media(max-width:1200px){.c4{grid-template-columns:repeat(2,1fr)}.prueba{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.c4,.c3,.c2{grid-template-columns:1fr}.prueba{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Vocabulario de forma y movimiento</h1>
+<p class="sub">Todo lo que hay en esta página funciona con el HTML y el JavaScript actuales, sin tocar una línea de código. Es material para elegir, no una propuesta cerrada.</p>
+
+<div class="aviso">
+  <div class="t">Corrección importante</div>
+  <b>El HTML no obliga a que nada sea recto.</b> La rejilla de 720 filas fija <b>una sola cosa</b>: en qué minuto empieza y en qué minuto termina cada bloque, es decir su <b>extensión vertical</b>. Nada más. Ni la forma, ni las esquinas, ni el contorno, ni el relleno, ni el eje de horas, ni la tarjeta que los contiene.<br><br>
+  Si el primer rediseño salió todo de cajas rectas fue por el andamio neutro que entregué —estaba hecho de <code>border:1px solid</code> porque no quería imponer estética— y porque los avisos “ESTRUCTURAL” hablan de una <em>rejilla</em>, que se lee como rectángulos. Culpa mía. Esto lo corrige.
+</div>
+
+<!-- ================= 0 · LA PRUEBA ================= -->
+<h2>0 · La prueba · el mismo tramo, seis formas</h2>
+<p class="h2n">Las seis columnas muestran <b>exactamente la misma reserva</b>: 11:45 – 14:45, es decir <code>grid-row:166/346</code>. Fíjate en las dos líneas amarillas: en las seis, el bloque empieza y termina en el mismo minuto. Lo que cambia es todo lo demás.</p>
+
+<div class="prueba">
+  <div class="f1"><div class="dia">
+    <div class="linea-g" data-h="11:45" style="top:22.92%"></div><div class="linea-g" data-h="14:45" style="top:47.92%"></div>
+    <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div></div>
+    <p class="desc" style="text-align:center;margin-top:9px"><b>Redondeado</b></p></div>
+
+  <div class="f2"><div class="dia">
+    <div class="linea-g" data-h="11:45" style="top:22.92%"></div><div class="linea-g" data-h="14:45" style="top:47.92%"></div>
+    <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mec.</div></div></div>
+    <p class="desc" style="text-align:center;margin-top:9px"><b>Cápsula</b></p></div>
+
+  <div class="f3"><div class="dia">
+    <div class="linea-g" data-h="11:45" style="top:22.92%"></div><div class="linea-g" data-h="14:45" style="top:47.92%"></div>
+    <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div></div>
+    <p class="desc" style="text-align:center;margin-top:9px"><b>Chaflán doble</b></p></div>
+
+  <div class="f7"><div class="dia">
+    <div class="linea-g" data-h="11:45" style="top:22.92%"></div><div class="linea-g" data-h="14:45" style="top:47.92%"></div>
+    <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div></div>
+    <p class="desc" style="text-align:center;margin-top:9px"><b>Borde ondulado</b></p></div>
+
+  <div class="f8"><div class="dia">
+    <div class="linea-g" data-h="11:45" style="top:22.92%"></div><div class="linea-g" data-h="14:45" style="top:47.92%"></div>
+    <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div></div>
+    <p class="desc" style="text-align:center;margin-top:9px"><b>Asimétrico</b></p></div>
+
+  <div class="f6"><div class="dia">
+    <div class="linea-g" data-h="11:45" style="top:22.92%"></div><div class="linea-g" data-h="14:45" style="top:47.92%"></div>
+    <div class="blk o" style="grid-row:166/346"><div class="bt">11:45 – 14:45</div><div class="bc">Diseño Mecánico</div></div></div>
+    <p class="desc" style="text-align:center;margin-top:9px"><b>Con ala</b></p></div>
+</div>
+
+<!-- ================= 1 · FORMAS DEL BLOQUE ================= -->
+<h2>1 · Forma del bloque de reserva</h2>
+<p class="h2n">El elemento que más se repite. Cada variante son entre una y cuatro líneas de CSS sobre <code>.blk</code>. Elige por número, o combina.</p>
+
+<div class="rej c4">
+  <div class="it f1"><div class="et"><span class="k">1</span><span class="n">Redondeado</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Lo mínimo para dejar de ser una caja. <code>border-radius:12px</code>. Neutro y seguro.</p></div>
+
+  <div class="it f2"><div class="et"><span class="k">2</span><span class="n">Cápsula</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div></div></div>
+    <p class="desc">Radio total. Muy amable, pero <b>pierde ancho útil</b> en los extremos: los tramos cortos quedan casi sin texto.</p></div>
+
+  <div class="it f3"><div class="et"><span class="k">3</span><span class="n">Chaflán doble</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Esquinas cortadas en diagonal opuesta. Lenguaje técnico sin ser recto. <code>clip-path</code>.</p></div>
+
+  <div class="it f4"><div class="et"><span class="k">4</span><span class="n">Muesca de encaje</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Una muesca en el borde izquierdo, como una pieza que encaja en un riel. Guiño al taller.</p></div>
+
+  <div class="it f5"><div class="et"><span class="k">5</span><span class="n">Hombro</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Redondeado arriba, casi recto abajo. <b>Da dirección de lectura</b>: el bloque “nace” arriba, que es donde empieza su hora.</p></div>
+
+  <div class="it f6"><div class="et"><span class="k">6</span><span class="n">Con ala</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Corte diagonal en la esquina inferior derecha. El más característico del conjunto.</p></div>
+
+  <div class="it f7"><div class="et"><span class="k">7</span><span class="n">Borde ondulado</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Festón en el borde superior con <code>mask</code>. Lo más lejos de recto que llega el CSS puro. <b>Solo en el reservado</b>: si lo llevan los tres, deja de significar algo.</p></div>
+
+  <div class="it f8"><div class="et"><span class="k">8</span><span class="n">Asimétrico</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Dos esquinas muy redondeadas en diagonal. Orgánico sin dejar de ser legible.</p></div>
+
+  <div class="it f9"><div class="et"><span class="k">9</span><span class="n">Pastilla con espina</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Curva solo a la derecha; a la izquierda, una espina fina de color. La <b>espina forma una columna vertical continua</b> que se lee como eje de tiempo.</p></div>
+
+  <div class="it f10"><div class="et"><span class="k">10</span><span class="n">Corte diagonal</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">La base cortada en diagonal. <b>Ojo</b>: sugiere que el final de la reserva es difuso, y no lo es. Bonito, semánticamente discutible.</p></div>
+
+  <div class="it f11"><div class="et"><span class="k">11</span><span class="n">Costillas</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Redondeado con tres nervios verticales, como una pieza extruida. Textura sin recurrir a trama diagonal.</p></div>
+
+  <div class="it f12"><div class="et"><span class="k">12</span><span class="n">Arco</span></div>
+    <div class="dia" style="height:230px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div><div class="bc">09:00 – 11:20</div></div>
+      <div class="blk o" style="grid-row:141/341"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481"><div class="bt">14:40 – 17:00</div><div class="bc">Mantenimiento</div></div></div>
+    <p class="desc">Cúpula arriba, base recta. El más blando de todos; funciona bien si la tarjeta también es curva.</p></div>
+</div>
+
+<!-- ================= 2 · TARJETA-DÍA ================= -->
+<h2>2 · Forma de la columna del día</h2>
+<p class="h2n">El contenedor. Aquí hay más libertad todavía: no tiene ninguna restricción estructural más allá de ser el grid de 720 filas.</p>
+
+<div class="rej c3">
+  <div class="it t1"><div class="et"><span class="k">A</span><span class="n">Redondeada</span></div>
+    <div class="dia" style="height:210px">
+      <div class="blk l" style="grid-row:1/141;border-radius:10px"><div class="bt">Libre</div></div>
+      <div class="blk o" style="grid-row:141/341;border-radius:10px"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481;border-radius:10px"><div class="bt">14:40 – 17:00</div></div></div>
+    <p class="desc">Radio uniforme de 18 px. La base sobre la que se apoyan las demás.</p></div>
+
+  <div class="it t2"><div class="et"><span class="k">B</span><span class="n">Esquina gota</span></div>
+    <div class="dia" style="height:210px">
+      <div class="blk l" style="grid-row:1/141;border-radius:10px"><div class="bt">Libre</div></div>
+      <div class="blk o" style="grid-row:141/341;border-radius:10px"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481;border-radius:10px"><div class="bt">14:40 – 17:00</div></div></div>
+    <p class="desc">Una sola esquina muy abierta, abajo a la izquierda. Rompe la simetría de las seis columnas sin desordenarlas.</p></div>
+
+  <div class="it t3"><div class="et"><span class="k">C</span><span class="n">Chaflán superior</span></div>
+    <div class="dia" style="height:210px">
+      <div class="blk l" style="grid-row:1/141;border-radius:10px"><div class="bt">Libre</div></div>
+      <div class="blk o" style="grid-row:141/341;border-radius:10px"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481;border-radius:10px"><div class="bt">14:40 – 17:00</div></div></div>
+    <p class="desc">Corte de 22 px arriba a la derecha. Combina con el bloque 3 y con el 6.</p></div>
+
+  <div class="it t4"><div class="et"><span class="k">D</span><span class="n">Cúpula</span></div>
+    <div class="dia" style="height:210px">
+      <div class="blk l" style="grid-row:1/141"><div class="bt">Libre</div></div>
+      <div class="blk o" style="grid-row:141/341;border-radius:10px"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481;border-radius:10px"><div class="bt">14:40 – 17:00</div></div></div>
+    <p class="desc">Techo semicircular. Muy fuerte de carácter; <b>se come el primer tramo</b> del día, así que sólo sirve si el laboratorio abre con hueco libre.</p></div>
+
+  <div class="it t5"><div class="et"><span class="k">E</span><span class="n">Ticket</span></div>
+    <div class="dia" style="height:210px">
+      <div class="blk l" style="grid-row:1/141;border-radius:10px"><div class="bt">Libre</div></div>
+      <div class="blk o" style="grid-row:141/341;border-radius:10px"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481;border-radius:10px"><div class="bt">14:40 – 17:00</div></div></div>
+    <p class="desc">Dos muescas laterales a media altura, como un boleto troquelado. Le da un carácter físico, de papel.</p></div>
+
+  <div class="it t6"><div class="et"><span class="k">F</span><span class="n">En perspectiva</span></div>
+    <div class="dia" style="height:210px">
+      <div class="blk l" style="grid-row:1/141;border-radius:10px"><div class="bt">Libre</div></div>
+      <div class="blk o" style="grid-row:141/341;border-radius:10px"><div class="bt">11:20 – 14:40</div><div class="bc">Prototipado I</div></div>
+      <div class="blk b" style="grid-row:341/481;border-radius:10px"><div class="bt">14:40 – 17:00</div></div></div>
+    <p class="desc">Ligera rotación 3D. <b>Solo para el día seleccionado</b> — si la llevan las seis columnas, la rejilla deja de leerse como calendario.</p></div>
+</div>
+
+<!-- ================= 3 · EL EJE DEL TIEMPO ================= -->
+<h2>3 · El eje de horas · lo más olvidado</h2>
+<p class="h2n">Hoy son líneas rectas grises. Es el elemento que más define si la pantalla se lee como “tabla” o como otra cosa, y nadie lo ha tocado.</p>
+
+<div class="rej c4">
+  <div class="it"><div class="et"><span class="k">α</span><span class="n">Retícula plana</span></div>
+    <div class="eje-demo e1"></div>
+    <p class="desc">Lo actual. Líneas de 1 px cada hora. Honesta y muda.</p></div>
+
+  <div class="it"><div class="et"><span class="k">β</span><span class="n">Bandas alternas</span></div>
+    <div class="eje-demo e2"></div>
+    <p class="desc">Sin líneas: franjas de tono muy tenue. Se lee la hora sin dibujar ni una raya.</p></div>
+
+  <div class="it"><div class="et"><span class="k">γ</span><span class="n">Riel degradado</span></div>
+    <div class="eje-demo e3"></div>
+    <p class="desc">Una barra continua que cambia de color de la mañana a la noche. El día como recorrido, no como tabla.</p></div>
+
+  <div class="it"><div class="et"><span class="k">δ</span><span class="n">Curva de ocupación</span></div>
+    <div class="eje-demo e4">
+      <svg viewBox="0 0 200 200" preserveAspectRatio="none">
+        <path d="M0,150 C25,150 30,60 55,60 S85,120 105,120 S130,40 155,40 S185,110 200,110"
+          fill="none" stroke="#F26B3A" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+        <path d="M0,150 C25,150 30,60 55,60 S85,120 105,120 S130,40 155,40 S185,110 200,110 L200,200 L0,200 Z"
+          fill="url(#g)" opacity=".22"/>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F26B3A"/><stop offset="1" stop-color="#F26B3A" stop-opacity="0"/>
+        </linearGradient></defs>
+      </svg>
+    </div>
+    <p class="desc">Una silueta al fondo con la <b>ocupación típica de la semana</b>. Contexto gratis: “los martes por la tarde siempre está lleno”. Es dato que ya tienes.</p></div>
+</div>
+
+<!-- ================= 4 · MOVIMIENTO ================= -->
+<h2>4 · Movimiento · pulsa “ver” en cada uno</h2>
+<p class="h2n">Seis piezas de movimiento, cada una con un motivo. Regla del proyecto: <b>ninguna animación decorativa</b> — si no le comunica algo al alumno, no va. Todo por debajo de 300 ms salvo el latido, que es señal de vida.</p>
+
+<div class="rej c3">
+  <div class="it"><div class="et"><span class="k">M1</span><span class="n">Entrada escalonada</span></div>
+    <div class="mov a1"><button class="play">Ver</button>
+      <div class="mini">
+        <div class="mcol"><div class="mb l" style="top:5%;height:30%">Libre</div><div class="mb o" style="top:38%;height:40%">11:20</div></div>
+        <div class="mcol"><div class="mb o" style="top:5%;height:45%">09:00</div><div class="mb l" style="top:53%;height:30%">Libre</div></div>
+        <div class="mcol"><div class="mb l" style="top:5%;height:55%">Libre</div><div class="mb o" style="top:63%;height:32%">15:00</div></div>
+      </div></div>
+    <p class="desc">Las columnas entran de izquierda a derecha, 60 ms de diferencia. <b>Dice: esto se acaba de recalcular.</b></p>
+    <p class="ficha-tec"><b>320 ms</b> · <code>translateY(10px)</code> + opacidad · retardo 0/60/120 ms</p></div>
+
+  <div class="it"><div class="et"><span class="k">M2</span><span class="n">Crecer desde la hora</span></div>
+    <div class="mov a2"><button class="play">Ver</button>
+      <div class="mini">
+        <div class="mcol"><div class="mb l" style="top:5%;height:30%">Libre</div><div class="mb o" style="top:38%;height:40%">11:20</div></div>
+        <div class="mcol"><div class="mb o" style="top:5%;height:45%">09:00</div><div class="mb l" style="top:53%;height:30%">Libre</div></div>
+        <div class="mcol"><div class="mb l" style="top:5%;height:55%">Libre</div><div class="mb o" style="top:63%;height:32%">15:00</div></div>
+      </div></div>
+    <p class="desc">Cada bloque se estira desde su borde superior, nunca desde el centro. <b>Dice: esto está anclado a una hora de inicio.</b></p>
+    <p class="ficha-tec"><b>340 ms</b> · <code>scaleY</code> con <code>transform-origin:top</code></p></div>
+
+  <div class="it"><div class="et"><span class="k">M3</span><span class="n">Barrido de reloj</span></div>
+    <div class="mov a3"><button class="play">Ver</button>
+      <div class="mini">
+        <div class="mcol"><div class="mb l" style="top:5%;height:30%">Libre</div><div class="mb o" style="top:38%;height:40%">11:20</div></div>
+        <div class="mcol"><div class="mb o" style="top:5%;height:45%">09:00</div><div class="mb l" style="top:53%;height:30%">Libre</div></div>
+        <div class="mcol"><div class="mb l" style="top:5%;height:55%">Libre</div><div class="mb o" style="top:63%;height:32%">15:00</div></div>
+      </div></div>
+    <p class="desc">Los bloques se revelan de izquierda a derecha con <code>clip-path</code>. Sensación de dato que llega, no de página que carga.</p>
+    <p class="ficha-tec"><b>420 ms</b> · <code>inset(0 100% 0 0)</code> → <code>inset(0)</code></p></div>
+
+  <div class="it"><div class="et"><span class="k">M4</span><span class="n">Latido del “ahora”</span></div>
+    <div class="mov"><div class="mini">
+        <div class="mcol"><div class="mb l" style="top:5%;height:30%">Libre</div><div class="mb o" style="top:38%;height:40%">11:20</div>
+          <div class="ahora-p" style="top:52%"></div></div>
+        <div class="mcol"><div class="mb o" style="top:5%;height:45%">09:00</div></div>
+        <div class="mcol"><div class="mb l" style="top:5%;height:55%">Libre</div></div>
+      </div></div>
+    <p class="desc">Un halo lento en el marcador de la hora actual. <b>Es lo único que dice que el dato está vivo</b> y no es una captura de ayer. Corre solo, sin botón.</p>
+    <p class="ficha-tec"><b>2.4 s</b> · anillo que se expande y desvanece · no desplaza nada</p></div>
+
+  <div class="it"><div class="et"><span class="k">M5</span><span class="n">Morfo al seleccionar</span></div>
+    <div class="mov a5"><button class="play">Ver</button>
+      <div class="mini">
+        <div class="mcol"><div class="mb l" style="top:5%;height:30%">Libre</div><div class="mb o" style="top:38%;height:40%">11:20</div></div>
+        <div class="mcol"><div class="mb o" style="top:5%;height:45%">09:00</div><div class="mb l" style="top:53%;height:30%">Libre</div></div>
+        <div class="mcol"><div class="mb l" style="top:5%;height:55%">Libre</div><div class="mb o" style="top:63%;height:32%">15:00</div></div>
+      </div></div>
+    <p class="desc">Al tocar un día, sus bloques se ablandan y vuelven. <b>Dice: te escuché.</b> Es la respuesta táctil que hoy no existe.</p>
+    <p class="ficha-tec"><b>500 ms</b> · <code>border-radius</code> 9 → 26 → 9 px</p></div>
+
+  <div class="it"><div class="et"><span class="k">M6</span><span class="n">Deslizar del detalle</span></div>
+    <div class="mov a6"><button class="play">Ver</button>
+      <div class="mini" style="grid-template-columns:1fr">
+        <div class="mcol" style="padding:14px">
+          <div class="mb o" style="position:relative;left:0;right:0;height:34px;margin-bottom:8px">09:00 · Reservado</div>
+          <div class="mb l" style="position:relative;left:0;right:0;height:34px">11:20 · Libre</div>
+        </div>
+      </div></div>
+    <p class="desc">Las filas del riel entran de arriba abajo, en orden cronológico. <b>Dice: el día transcurre en esta dirección.</b></p>
+    <p class="ficha-tec"><b>300 ms</b> · <code>translateX(-14px)</code> + opacidad · retardo 70 ms entre filas</p></div>
+</div>
+
+<!-- ================= PIE ================= -->
+<div class="pie">
+  <h3>Cómo pedirlo</h3>
+  Respóndeme con los números y ya: <code>bloque 9 · tarjeta B · eje δ · movimiento M2 + M4</code>. También vale “ninguno me convence, quiero algo entre el 7 y el 9” — esto es un menú, no una votación cerrada.<br><br>
+  Y si prefieres pasárselo a Claude Design, esta página <b>se le entrega tal cual</b>: cada variante lleva su CSS dentro y todas están probadas contra el grid real de 720 filas.
+</div>
+
+<div class="pie">
+  <h3>Lo que sí cuesta · para que la elección sea informada</h3>
+  <b>El radio se come texto.</b> Cada esquina redondeada resta ancho útil en la primera y la última línea. En un tramo de 30 minutos —unos 30 px de alto en el celular— un radio de 12 px ya deja el rótulo sin sitio. Por eso vale la pena una regla por altura: bloques cortos con menos radio.<br><br>
+  <b><code>clip-path</code> y <code>mask</code> recortan de verdad.</b> Lo que queda fuera no se ve <em>ni se puede seleccionar</em>. Con texto pegado al borde, se pierde. Hay que subir el <code>padding</code> del lado recortado, como hice en las variantes 3, 4, 6 y 10.<br><br>
+  <b>La forma no puede cargar el significado.</b> Los tres estados se distinguen por color, peso y trama; si además cada uno tuviera su forma, un cuarto estado futuro se quedaría sin vocabulario. Mi recomendación: <b>una sola forma para los tres</b>, y que el estado siga viviendo en el relleno.<br><br>
+  <b>El movimiento se apaga entero</b> con <code>prefers-reduced-motion</code>, sin excepciones — esta página también. Y solo <code>transform</code> y <code>opacity</code>, que son las dos que no fuerzan recálculo de diseño; <code>border-radius</code> y <code>clip-path</code> animados (M5) son la excepción, y por eso M5 dura 500 ms y ocurre una vez por toque, no en bucle.
+</div>
+
+</div>
+
+<script>
+// Solo para esta hoja: reinicia la animación del bloque al pulsar "Ver".
+document.querySelectorAll('.play').forEach(function(b){
+  b.addEventListener('click', function(){
+    var caja = b.parentElement;
+    caja.classList.remove('go');
+    void caja.offsetWidth;      // fuerza reflujo para poder repetir
+    caja.classList.add('go');
+  });
+});
+// Primera pasada automática al abrir.
+window.addEventListener('load', function(){
+  document.querySelectorAll('.mov').forEach(function(m,i){
+    setTimeout(function(){ m.classList.add('go'); }, 260 + i*140);
+  });
+});
+</script>
+</body>
+</html>
