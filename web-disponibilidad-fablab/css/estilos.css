@@ -210,7 +210,11 @@ body.sinvideo #fondo{display:none}
    mismas esquinas que los paneles. Tres columnas — Inicio a la izquierda, la
    marca centrada, los controles a la derecha. Las columnas de los lados son
    1fr para que la marca quede centrada de verdad. */
-.top{position:sticky;top:12px;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;
+/* NO es sticky a proposito (2026-08-13): se va con el scroll como el resto de
+   la pagina. Era position:sticky con top:12px; si algun dia se quiere de vuelta
+   hay que reponer las dos, porque un top suelto sobre position:relative
+   desplaza la barra 12px hacia abajo en vez de no hacer nada. */
+.top{position:relative;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;
   align-items:center;gap:16px;padding:12px 20px;margin:12px 24px 0;
   background:var(--vidrio);border:1px solid var(--filo);border-radius:var(--r);
   box-shadow:var(--so2);

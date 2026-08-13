@@ -6,7 +6,7 @@
  * Los bloques se colocan relativos a la semana actual para que la vista tenga
  * contenido cualquiera sea el día en que se abra.
  */
-import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso } from './util.js?v=14';
+import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso } from './util.js?v=15';
 
 const CATALOGO = [
   ['Inducción Fab Lab', 'Ambientes', ['Aforo máximo 20 personas.', 'Reservar con 24 h de anticipación.']],

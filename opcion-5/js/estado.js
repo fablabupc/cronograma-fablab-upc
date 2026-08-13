@@ -4,7 +4,7 @@
  * Patrón de observador mínimo: los módulos de vista se suscriben y se re-pintan
  * cuando algo cambia.
  */
-import { APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, lunesDe, desdeIso, sumarDias } from './util.js?v=14';
+import { APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, lunesDe, desdeIso, sumarDias } from './util.js?v=15';
 
 /** @typedef {'semana'|'mes'} Vista */
 
