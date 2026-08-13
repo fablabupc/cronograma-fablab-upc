@@ -3,8 +3,8 @@
  * simulador. El estado en vivo (libre/ocupado/bloqueado/cerrado) se calcula
  * contra la hora de Lima.
  */
-import { estado, recursos, recursoActivo, estadoRecurso, seleccionarRecurso } from './estado.js?v=12';
-import { normalizar, fmtHora, esc } from './util.js?v=12';
+import { estado, recursos, recursoActivo, estadoRecurso, seleccionarRecurso } from './estado.js?v=13';
+import { normalizar, fmtHora, esc } from './util.js?v=13';
 
 /** Grupo (normalizado) → símbolo del sprite SVG. */
 const ICONOS = {
@@ -34,7 +34,7 @@ function iconoDe(grupo) {
  * existe son 23 peticiones fallidas en cada carga. Ver assets/equipos/LEEME.md.
  */
 const CON_FOTO = new Set([
-  // 'cortadora-y-grabadora-laser-boss-hp-3655',
+  'cortadora-y-grabadora-laser-boss-hp-3655',
 ]);
 
 function svg(id, cls = '') {
