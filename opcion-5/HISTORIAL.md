@@ -365,7 +365,7 @@ mismas esquinas que los paneles (`--r`, 24 px) y margen a los lados.
 
 Reparto en tres columnas: **Inicio a la izquierda**, marca centrada (medido: 0
 px de desvío), tema y estado a la derecha. El botón de Inicio apunta a
-`https://pagina-fablab-upc.vercel.app/` y abre en la misma pestaña, que es lo
+`https://pagina-fablab-upc-indol.vercel.app/` y abre en la misma pestaña, que es lo
 que espera alguien que pulsa "Inicio".
 
 Por debajo de 900 px la marca se pone arriba a lo ancho y los dos controles
