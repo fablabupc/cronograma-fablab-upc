@@ -3,8 +3,9 @@
  * simulador. El estado en vivo (libre/ocupado/bloqueado/cerrado) se calcula
  * contra la hora de Lima.
  */
-import { estado, recursos, recursoActivo, estadoRecurso, seleccionarRecurso, ID_TODOS, esTodos } from './estado.js?v=20';
-import { normalizar, fmtHora, esc } from './util.js?v=20';
+import { estado, recursos, recursoActivo, estadoRecurso, bloquesDia, seleccionarRecurso, ID_TODOS, esTodos } from './estado.js?v=21';
+import { normalizar, fmtHora, esc, aIso, sumarDias, lunesDe, desdeIso, diaCorto,
+  fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo } from './util.js?v=21';
 
 /** Grupo (normalizado) → símbolo del sprite SVG. */
 const ICONOS = {
@@ -242,45 +243,125 @@ export function renderEquipo(cont) {
   if (det) det.addEventListener('toggle', () => { condPref = det.open; });
 }
 
-// ─── Resumen del laboratorio (modo "Todos los equipos") ─────────────────────
+// ─── Resumen del laboratorio (columna derecha, modo "Todos los equipos") ────
 //
 // Ocupa la columna derecha cuando no hay un equipo seleccionado: ahí el detalle
-// de un día suelto no aplica, pero el pulso del laboratorio sí.
+// de un día suelto no aplica, pero el estado del laboratorio sí.
+//
+// LA TARJETA MIDE EL PERIODO QUE SE ESTÁ VIENDO, no el reloj. Si el cronograma
+// muestra la semana, cuenta la semana; si muestra un día, ese día. Antes
+// contaba "ahora mismo", y de noche o en fin de semana decía "23 libres, 0
+// ocupados", que es cierto y no sirve de nada. Cambiado a petición de Jose
+// (2026-08-24).
+
+/**
+ * Fechas ISO del periodo visible en el modo Todos.
+ * Vista día → ese día. Vista semana → lunes a sábado (el domingo no existe).
+ */
+function periodoVisible() {
+  if (estado.vistaTodos === 'dia') {
+    return esDomingo(estado.fecha) ? [] : [estado.fecha];
+  }
+  const lunes = estado.semanaLunes ?? lunesDe(desdeIso(estado.fecha));
+  return Array.from({ length: 6 }, (_, i) => aIso(sumarDias(lunes, i)));
+}
+
+/**
+ * Reparte los equipos en tres cubos EXCLUYENTES sobre el periodo.
+ *
+ * ⚠ REGLA DE PRIORIDAD: un equipo que en el mismo periodo tiene reserva Y
+ * bloqueo cuenta como RESERVADO. Sin esta regla caería en dos cubos y los tres
+ * números dejarían de sumar el total de equipos, que es justo lo que hace
+ * ilegible una tarjeta de recuento. Se elige la reserva porque es el dato que
+ * la tarjeta viene a analizar.
+ */
+function repartirEquipos(fechas) {
+  const cubos = { libres: 0, reservados: 0, bloqueados: 0 };
+  for (const r of recursos()) {
+    let reserva = false, bloqueo = false;
+    for (const iso of fechas) {
+      for (const b of bloquesDia(r.id, iso)) {
+        if (b.tipo === 'BLOQUEO') bloqueo = true; else reserva = true;
+      }
+      if (reserva) break;                       // ya no puede cambiar de cubo
+    }
+    if (reserva) cubos.reservados++;
+    else if (bloqueo) cubos.bloqueados++;
+    else cubos.libres++;
+  }
+  return cubos;
+}
+
+/** Todas las reservas del periodo, en orden cronológico. Los bloqueos no van: la lista es de reservas. */
+function reservasDelPeriodo(fechas) {
+  const out = [];
+  for (const iso of fechas) {
+    for (const r of recursos()) {
+      for (const b of bloquesDia(r.id, iso)) {
+        if (b.tipo === 'BLOQUEO') continue;
+        out.push({ nombre: r.nombre, iso, ini: b.iniMin, fin: b.finMin, curso: b.curso });
+      }
+    }
+  }
+  return out.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : a.ini - b.ini));
+}
 
 export function renderResumenLab(cont) {
   const rs = recursos();
-  const conEstado = rs.map((r) => ({ r, e: estadoRecurso(r.id) }));
-  const n = (est) => conEstado.filter((x) => x.e.estado === est).length;
-  const cerrado = conEstado.length > 0 && conEstado[0].e.estado === 'cerrado';
+  const esDia = estado.vistaTodos === 'dia';
+  const lunes = estado.semanaLunes ?? lunesDe(desdeIso(estado.fecha));
 
-  const cuentas = cerrado
-    ? `<div class="estado-box cerr">
-         <div class="a">Fab Lab cerrado</div>
-         <div class="b">Fuera del horario de operación (09:00 – 21:00)</div>
-       </div>`
-    : `<div class="cuentas">
-         <div class="q libre"><b>${n('libre')}</b><span>libres</span></div>
-         <div class="q ocup"><b>${n('ocupado')}</b><span>ocupados</span></div>
-         <div class="q bloq"><b>${n('bloqueado')}</b><span>bloqueados</span></div>
-       </div>`;
+  // Rótulo del periodo. Va arriba y no en la lista: es el alcance de TODA la
+  // tarjeta, contadores incluidos.
+  const rotulo = esDia
+    ? fmtFechaLarga(estado.fecha)
+    : `${rotuloSemana(lunes)} · ${fmtRangoSemana(lunes)}`;
 
-  const ocupados = conEstado
-    .filter((x) => x.e.estado === 'ocupado')
-    .sort((a, b) => (a.e.hasta ?? 0) - (b.e.hasta ?? 0));
+  const fechas = periodoVisible();
 
-  const lista = cerrado ? '' : (ocupados.length
-    ? `<div class="sub">Ocupados ahora</div>
-       <ul class="ahora-lista">${ocupados.map(({ r, e }) => `
-         <li><span class="n">${esc(r.nombre)}</span>
-             <span class="h">hasta ${fmtHora(e.hasta)}</span></li>`).join('')}</ul>`
-    : `<div class="sub">Ocupados ahora</div>
-       <p class="vacio-tx">Ningún equipo está ocupado en este momento.</p>`);
+  if (!fechas.length) {                          // vista día sobre un domingo
+    cont.innerHTML = `
+      <div class="ficha ficha-todos">
+        <h4>Todos los equipos</h4>
+        <span class="g">${esc(rotulo)}</span>
+        <div class="estado-box cerr">
+          <div class="a">Fab Lab cerrado</div>
+          <div class="b">No se atiende los domingos</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const c = repartirEquipos(fechas);
+  const plural = (n, uno, varios) => `${n === 1 ? uno : varios}`;
+
+  const reservas = reservasDelPeriodo(fechas);
+  const cuando = esDia ? 'este día' : 'esta semana';
+
+  const items = reservas.map((v) => {
+    const dia = esDia ? '' : `${diaCorto(desdeIso(v.iso).getDay())} `;
+    return `<li>
+      <span class="n">${esc(v.nombre)}${v.curso ? `<em>${esc(v.curso)}</em>` : ''}</span>
+      <span class="h">${dia}${fmtHora(v.ini)}–${fmtHora(v.fin)}</span>
+    </li>`;
+  }).join('');
+
+  const lista = reservas.length
+    ? `<div class="sub">Reservados ${cuando}<span class="cn">${reservas.length}</span></div>
+       <ul class="ahora-lista">${items}</ul>`
+    : `<div class="sub">Reservados ${cuando}</div>
+       <p class="vacio-tx">Ningún equipo tiene reservas ${cuando}.</p>`;
 
   cont.innerHTML = `
     <div class="ficha ficha-todos">
       <h4>Todos los equipos</h4>
-      <span class="g">${rs.length} recursos · ${new Set(rs.map((r) => r.grupo)).size} categorías</span>
-      ${cuentas}
+      <span class="g">${esc(rotulo)}</span>
+      <div class="cuentas">
+        <div class="q libre"><b>${c.libres}</b><span>${plural(c.libres, 'libre', 'libres')}</span></div>
+        <div class="q ocup"><b>${c.reservados}</b><span>${plural(c.reservados, 'reservado', 'reservados')}</span></div>
+        <div class="q bloq"><b>${c.bloqueados}</b><span>${plural(c.bloqueados, 'bloqueado', 'bloqueados')}</span></div>
+      </div>
+      <p class="cuentas-nota">De los ${rs.length} equipos, según lo que tengan agendado ${cuando}.</p>
       ${lista}
     </div>`;
 }

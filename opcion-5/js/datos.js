@@ -4,7 +4,7 @@
  *
  * Una fila mala NUNCA rompe el render: se descarta y se reporta en consola.
  */
-import { APERTURA_MIN, CIERRE_MIN } from './util.js?v=20';
+import { APERTURA_MIN, CIERRE_MIN } from './util.js?v=21';
 
 /**
  * URL del Web App de Apps Script (termina en /exec). Se obtiene al desplegar el
@@ -32,7 +32,7 @@ export class ErrorDatos extends Error {
 export async function cargar() {
   try {
     // Modo demo (?demo=1): datos de ejemplo, sin tocar el endpoint real.
-    const { demoActivo, construirDemo } = await import('./demo.js?v=20');
+    const { demoActivo, construirDemo } = await import('./demo.js?v=21');
     if (demoActivo()) {
       const datos = normalizar(construirDemo());
       validarForma(datos);

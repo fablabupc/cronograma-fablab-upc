@@ -657,12 +657,22 @@ body.noche .tcel.bl::after,html.t-noche .tcel.bl::after{
 .cuentas .ocup{background:var(--verde);color:var(--navy)}
 .cuentas .bloq{background:var(--navy);color:var(--white);
   background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
-.ficha-todos .sub{font-size:11.5px;font-weight:600;color:var(--tinta2);
+/* Nota bajo los contadores: sin ella, "18 libres" se lee como "libres ahora".
+   El alcance de la tarjeta es el periodo que muestra el cronograma. */
+.cuentas-nota{font-size:11px;color:var(--tinta3);line-height:1.5;margin:-6px 0 4px}
+.ficha-todos .sub{display:flex;align-items:center;gap:9px;
+  font-size:11.5px;font-weight:600;color:var(--tinta2);
   padding-top:14px;border-top:1px solid var(--linea);margin-bottom:10px}
-.ahora-lista{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ficha-todos .sub .cn{margin-left:auto;font-size:10.5px;color:var(--acento-tx);
+  background:var(--vidrio2);border:1px solid var(--filo);border-radius:var(--pill);padding:2px 9px}
+.ahora-lista{list-style:none;display:flex;flex-direction:column;gap:11px}
 .ahora-lista li{display:flex;align-items:baseline;gap:10px;font-size:12px}
-.ahora-lista .n{flex:1;color:var(--tinta);letter-spacing:-.01em}
-.ahora-lista .h{font-family:var(--fm);font-size:11px;color:var(--acento-tx);font-weight:600;flex:none}
+.ahora-lista .n{flex:1;min-width:0;color:var(--tinta);letter-spacing:-.01em}
+/* El curso va bajo el equipo, no al lado: en 372px compiten y ganan los dos
+   puntos suspensivos. */
+.ahora-lista .n em{display:block;font-style:normal;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.ahora-lista .h{font-family:var(--fm);font-size:11px;color:var(--acento-tx);font-weight:600;
+  flex:none;white-space:nowrap}
 .vacio-tx{font-size:12px;color:var(--tinta3)}
 
 @media(max-width:900px){
