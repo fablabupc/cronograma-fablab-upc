@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Fab Lab UPC · Disponibilidad</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/estilos.css?v=15">
+<link rel="stylesheet" href="css/estilos.css?v=19">
 <script>
 /* Tema: automático (sigue al sistema), claro forzado u oscuro forzado.
    Se aplica ANTES de pintar para que no haya un fogonazo del tema contrario. */
@@ -84,10 +84,14 @@
 
   <section id="centro" tabindex="-1">
     <div class="panel" id="calendario"></div>
-    <div class="panel" id="detalle" aria-live="polite"></div>
+    <!-- El equipo entero en un panel: foto, nombre, condiciones de uso y
+         simulador. Bajo el calendario y a todo el ancho del centro. -->
+    <div class="panel" id="equipo" aria-label="Equipo seleccionado" aria-live="polite"></div>
   </section>
 
-  <aside class="panel" id="ficha" aria-label="Ficha del recurso" aria-live="polite"></aside>
+  <!-- Columna derecha: solo el dia. En el modo "Todos los equipos" muestra el
+       pulso del laboratorio en lugar del detalle de un equipo suelto. -->
+  <aside class="panel" id="detalle" aria-label="Detalle del d&#237;a" aria-live="polite"></aside>
 </main>
 
 <footer class="pie">
@@ -132,6 +136,6 @@
   });
 })();
 </script>
-<script type="module" src="js/app.js?v=15"></script>
+<script type="module" src="js/app.js?v=19"></script>
 </body>
 </html>

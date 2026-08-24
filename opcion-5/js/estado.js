@@ -4,9 +4,20 @@
  * Patrón de observador mínimo: los módulos de vista se suscriben y se re-pintan
  * cuando algo cambia.
  */
-import { APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, lunesDe, desdeIso, sumarDias } from './util.js?v=15';
+import { APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, lunesDe, desdeIso, sumarDias } from './util.js?v=19';
 
 /** @typedef {'semana'|'mes'} Vista */
+
+/**
+ * Id reservado del modo "Todos los equipos". No es un recurso de la hoja: es un
+ * valor centinela que ocupa el mismo hueco (estado.recursoId) para que el resto
+ * del flujo — selección, URL, render — siga siendo uno solo. Lleva guiones bajos
+ * porque idDesde() nunca puede generar algo así desde un nombre de la hoja.
+ */
+export const ID_TODOS = '__todos__';
+
+/** ¿Está activo el modo "Todos los equipos"? */
+export function esTodos() { return estado.recursoId === ID_TODOS; }
 
 export const estado = {
   /** Datos normalizados del endpoint: {generado, ventana, recursos, bloques} */
@@ -26,6 +37,11 @@ export const estado = {
   recursoId: null,
   fecha: null,          // 'AAAA-MM-DD'
   vista: 'semana',      // Vista
+  /** Vista dentro del modo Todos: 'dia' | 'semana'. Vive aparte de `vista`
+      para que al volver a un equipo suelto se recupere la que se tenía. */
+  vistaTodos: 'dia',
+  /** Filtro del modo Todos: oculta los equipos sin nada ese día/semana. */
+  soloOcupados: false,
   semanaLunes: null,    // Date: lunes de la semana visible
   mesAncla: null,       // Date: cualquier día del mes visible
 
@@ -153,10 +169,35 @@ export function cambiarVista(vista) {
   emitir();
 }
 
+/** Cambia la vista dentro del modo Todos ('dia' | 'semana'). */
+export function cambiarVistaTodos(vista) {
+  estado.vistaTodos = vista;
+  emitir();
+}
+
+/**
+ * Recursos agrupados en el mismo orden en que aparecen en el lateral.
+ * @returns {Array<{grupo:string, items:Array<object>}>}
+ */
+export function recursosPorGrupo() {
+  const orden = [];
+  const mapa = new Map();
+  for (const r of recursos()) {
+    if (!mapa.has(r.grupo)) { mapa.set(r.grupo, []); orden.push(r.grupo); }
+    mapa.get(r.grupo).push(r);
+  }
+  return orden.map((g) => ({ grupo: g, items: mapa.get(g) }));
+}
+
+/** ¿Tiene este recurso algún bloque (reserva o bloqueo) en esa fecha? */
+export function tieneAlgo(recursoId, iso) {
+  return bloquesDia(recursoId, iso).length > 0;
+}
+
 /** Fija selección inicial coherente si falta algo tras cargar los datos. */
 export function normalizarSeleccion() {
   const rs = recursos();
-  if (rs.length && !rs.some((r) => r.id === estado.recursoId)) {
+  if (rs.length && estado.recursoId !== ID_TODOS && !rs.some((r) => r.id === estado.recursoId)) {
     estado.recursoId = rs[0].id;
   }
   if (!estado.fecha) {

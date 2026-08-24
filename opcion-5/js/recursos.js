@@ -3,8 +3,8 @@
  * simulador. El estado en vivo (libre/ocupado/bloqueado/cerrado) se calcula
  * contra la hora de Lima.
  */
-import { estado, recursos, recursoActivo, estadoRecurso, seleccionarRecurso } from './estado.js?v=15';
-import { normalizar, fmtHora, esc } from './util.js?v=15';
+import { estado, recursos, recursoActivo, estadoRecurso, seleccionarRecurso, ID_TODOS, esTodos } from './estado.js?v=19';
+import { normalizar, fmtHora, esc } from './util.js?v=19';
 
 /** Grupo (normalizado) → símbolo del sprite SVG. */
 const ICONOS = {
@@ -71,6 +71,7 @@ function construirShell(cont) {
       <input type="search" id="buscar" placeholder="Buscar equipo…"
         aria-label="Buscar equipo" autocomplete="off">
     </div>
+    <div class="todos-wrap"></div>
     <div class="lista" role="tree" aria-label="Recursos por grupo"></div>`;
 
   const input = cont.querySelector('#buscar');
@@ -78,6 +79,14 @@ function construirShell(cont) {
   input.addEventListener('input', () => {
     estado.busqueda = input.value;
     refrescarLista(cont);
+  });
+
+  cont.querySelector('.todos-wrap').addEventListener('click', (ev) => {
+    if (!ev.target.closest('.rec-todos')) return;
+    seleccionarRecurso(ID_TODOS);
+    if (window.matchMedia('(max-width:900px)').matches) {
+      document.getElementById('centro')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
 
   // Delegación de clics sobre grupos y recursos.
@@ -103,6 +112,18 @@ function construirShell(cont) {
 function refrescarLista(cont) {
   const lista = cont.querySelector('.lista');
   const q = normalizar(estado.busqueda);
+
+  // Fila fija "Todos los equipos". Se esconde mientras hay búsqueda: buscar es
+  // justo lo contrario de mirarlo todo, y dejarla ahí solo estorba.
+  const wrap = cont.querySelector('.todos-wrap');
+  wrap.innerHTML = q ? '' : `
+    <button class="rec-todos${esTodos() ? ' on' : ''}" aria-pressed="${esTodos()}">
+      <span class="mk" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="tx">
+        <span class="n">Todos los equipos</span>
+        <span class="s">Vista general del laboratorio</span>
+      </span>
+    </button>`;
 
   // Agrupa preservando el orden de aparición en los datos.
   const grupos = [];
@@ -147,37 +168,37 @@ function refrescarLista(cont) {
   lista.innerHTML = html;
 }
 
-// ─── Ficha del recurso ──────────────────────────────────────────────────────
+// ─── Panel del equipo (centro, bajo el calendario) ──────────────────────────
+//
+// Un solo panel para "qué equipo es": foto, nombre, categoría, condiciones de
+// uso y simulador. Antes esto vivía partido en dos —la ficha en la columna
+// derecha y las condiciones aparte—, y la foto quedaba lejos de las reglas que
+// describen la máquina que se ve en ella. La columna derecha se queda solo con
+// el día, que es la otra pregunta.
+//
+// El recuadro de estado en vivo ("Libre ahora" en verde) se quitó a petición de
+// Jose (2026-08-24). estadoRecurso() sigue existiendo y se sigue usando: en el
+// resumen del laboratorio del modo "Todos los equipos".
 
-// Preferencia de apertura del acordeón de condiciones. null = usar el valor por
-// defecto según el tamaño de pantalla (abierto en escritorio, cerrado en celular);
-// una vez que el usuario lo abre o cierra a mano, se respeta hasta cambiar de recurso.
+// Preferencia de apertura del acordeón de condiciones. null = valor por defecto
+// según el tamaño de pantalla (abierto en escritorio, cerrado en celular); una
+// vez que el usuario lo abre o cierra a mano, se respeta hasta cambiar de equipo.
 let condPref = null;
 let condRecurso = null;
 const esMovil = () => window.matchMedia('(max-width:900px)').matches;
 
-export function renderFicha(cont) {
+export function renderEquipo(cont) {
   const r = recursoActivo();
+  // Sin equipo (modo "Todos los equipos") el panel no existe: #equipo:empty lo
+  // esconde y no queda una caja de cristal vacía bajo el calendario.
   if (!r) { cont.innerHTML = ''; return; }
-  const est = estadoRecurso(r.id);
-  const e = textoEstado(est);
 
-  const detalleEstado = {
-    libre: 'Disponible ahora',
-    ocupado: est.hasta != null ? `Se libera a las ${fmtHora(est.hasta)}` : 'Ocupado',
-    bloqueado: est.motivo || 'No disponible',
-    cerrado: 'Fuera del horario de operación',
-  }[est.estado];
-
-  if (r.id !== condRecurso) { condPref = null; condRecurso = r.id; }
-  const condAbierta = condPref !== null ? condPref : !esMovil();
-
-  const condiciones = r.condiciones.length
-    ? `<details class="cond-acc"${condAbierta ? ' open' : ''}>
-         <summary class="cond-t"><span class="chev" aria-hidden="true">▶</span>Condiciones de uso</summary>
-         <ul class="cond">${r.condiciones.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-       </details>`
-    : '';
+  // Marco de la foto. Si el equipo no está en CON_FOTO, la misma caja muestra
+  // el icono del grupo — el panel no cambia de forma.
+  const foto = CON_FOTO.has(r.id)
+    ? `<div class="foto"><img src="assets/equipos/${esc(r.id)}.webp" alt="${esc(r.nombre)}"
+         loading="lazy" decoding="async"><span class="ph" aria-hidden="true">${svg(iconoDe(r.grupo))}</span></div>`
+    : `<div class="foto sin"><span class="ph" aria-hidden="true">${svg(iconoDe(r.grupo))}</span></div>`;
 
   const simulador = r.simuladorUrl
     ? `<a class="sim" href="${esc(r.simuladorUrl)}" target="_blank" rel="noopener noreferrer"
@@ -188,24 +209,28 @@ export function renderFicha(cont) {
        </a>`
     : '';
 
-  // Marco de la foto. Si el equipo no está en CON_FOTO, la misma caja muestra
-  // el icono del grupo — la ficha no cambia de forma.
-  const foto = CON_FOTO.has(r.id)
-    ? `<div class="foto"><img src="assets/equipos/${esc(r.id)}.webp" alt="${esc(r.nombre)}"
-         loading="lazy" decoding="async"><span class="ph" aria-hidden="true">${svg(iconoDe(r.grupo))}</span></div>`
-    : `<div class="foto sin"><span class="ph" aria-hidden="true">${svg(iconoDe(r.grupo))}</span></div>`;
+  if (r.id !== condRecurso) { condPref = null; condRecurso = r.id; }
+  const abierta = condPref !== null ? condPref : !esMovil();
+
+  const condiciones = r.condiciones.length
+    ? `<details class="cond-acc"${abierta ? ' open' : ''}>
+         <summary class="cond-t">
+           <span class="chev" aria-hidden="true">▶</span>
+           <span class="tt">Condiciones de uso</span>
+           <span class="cn">${r.condiciones.length}</span>
+         </summary>
+         <ul class="cond">${r.condiciones.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+       </details>`
+    : `<p class="cond-no">Este recurso no tiene condiciones de uso registradas.</p>`;
 
   cont.innerHTML = `
-    <div class="ficha">
-      ${foto}
-      <h4>${esc(r.nombre)}</h4>
-      <span class="g">${esc(r.grupo)}</span>
-      <div class="estado-box ${e.cls}">
-        <div class="a">${esc(estadoTitulo(est.estado))}</div>
-        <div class="b">${esc(detalleEstado)}</div>
+    <div class="eq">
+      <div class="eq-a">${foto}${simulador}</div>
+      <div class="eq-b">
+        <h4>${esc(r.nombre)}</h4>
+        <span class="g">${esc(r.grupo)}</span>
+        ${condiciones}
       </div>
-      ${condiciones}
-      ${simulador}
     </div>`;
 
   // Si la foto no carga (archivo movido, red caída), la caja cae al icono en
@@ -217,6 +242,45 @@ export function renderFicha(cont) {
   if (det) det.addEventListener('toggle', () => { condPref = det.open; });
 }
 
-function estadoTitulo(estado) {
-  return { libre: 'Libre ahora', ocupado: 'Ocupado ahora', bloqueado: 'Bloqueado', cerrado: 'Cerrado' }[estado];
+// ─── Resumen del laboratorio (modo "Todos los equipos") ─────────────────────
+//
+// Ocupa la columna derecha cuando no hay un equipo seleccionado: ahí el detalle
+// de un día suelto no aplica, pero el pulso del laboratorio sí.
+
+export function renderResumenLab(cont) {
+  const rs = recursos();
+  const conEstado = rs.map((r) => ({ r, e: estadoRecurso(r.id) }));
+  const n = (est) => conEstado.filter((x) => x.e.estado === est).length;
+  const cerrado = conEstado.length > 0 && conEstado[0].e.estado === 'cerrado';
+
+  const cuentas = cerrado
+    ? `<div class="estado-box cerr">
+         <div class="a">Fab Lab cerrado</div>
+         <div class="b">Fuera del horario de operación (09:00 – 21:00)</div>
+       </div>`
+    : `<div class="cuentas">
+         <div class="q libre"><b>${n('libre')}</b><span>libres</span></div>
+         <div class="q ocup"><b>${n('ocupado')}</b><span>ocupados</span></div>
+         <div class="q bloq"><b>${n('bloqueado')}</b><span>bloqueados</span></div>
+       </div>`;
+
+  const ocupados = conEstado
+    .filter((x) => x.e.estado === 'ocupado')
+    .sort((a, b) => (a.e.hasta ?? 0) - (b.e.hasta ?? 0));
+
+  const lista = cerrado ? '' : (ocupados.length
+    ? `<div class="sub">Ocupados ahora</div>
+       <ul class="ahora-lista">${ocupados.map(({ r, e }) => `
+         <li><span class="n">${esc(r.nombre)}</span>
+             <span class="h">hasta ${fmtHora(e.hasta)}</span></li>`).join('')}</ul>`
+    : `<div class="sub">Ocupados ahora</div>
+       <p class="vacio-tx">Ningún equipo está ocupado en este momento.</p>`);
+
+  cont.innerHTML = `
+    <div class="ficha ficha-todos">
+      <h4>Todos los equipos</h4>
+      <span class="g">${rs.length} recursos · ${new Set(rs.map((r) => r.grupo)).size} categorías</span>
+      ${cuentas}
+      ${lista}
+    </div>`;
 }

@@ -2,13 +2,14 @@
  * app.js — Punto de entrada. Orquesta carga → estado → render, gestiona los
  * estados de interfaz, el polling cada 60 s y el estado en la URL.
  */
-import { estado, suscribir, emitir, normalizarSeleccion } from './estado.js?v=15';
-import { cargar } from './datos.js?v=15';
-import { renderPanel, renderFicha } from './recursos.js?v=15';
-import { renderSemana } from './semana.js?v=15';
-import { renderMes } from './mes.js?v=15';
-import { renderDetalle } from './detalle-dia.js?v=15';
-import { haceCuanto } from './util.js?v=15';
+import { estado, suscribir, emitir, normalizarSeleccion, esTodos } from './estado.js?v=19';
+import { cargar } from './datos.js?v=19';
+import { renderPanel, renderEquipo, renderResumenLab } from './recursos.js?v=19';
+import { renderSemana } from './semana.js?v=19';
+import { renderMes } from './mes.js?v=19';
+import { renderDetalle } from './detalle-dia.js?v=19';
+import { renderTodos } from './todos.js?v=19';
+import { haceCuanto } from './util.js?v=19';
 
 const $ = (id) => document.getElementById(id);
 let primeraCargaHecha = false;
@@ -26,9 +27,16 @@ function render() {
   }
 
   renderPanel($('lateral'));
-  (estado.vista === 'mes' ? renderMes : renderSemana)($('calendario'));
-  renderDetalle($('detalle'));
-  renderFicha($('ficha'));
+  if (esTodos()) {
+    // Sin equipo seleccionado: el panel del equipo no aplica, y la columna
+    // derecha pasa del detalle de un día al pulso del laboratorio.
+    renderTodos($('calendario'));
+    renderResumenLab($('detalle'));
+  } else {
+    (estado.vista === 'mes' ? renderMes : renderSemana)($('calendario'));
+    renderDetalle($('detalle'));
+  }
+  renderEquipo($('equipo'));
   notaHojaVacia();
   escribirURL();
 }
@@ -73,16 +81,15 @@ function pintarEsqueleto() {
   $('lateral').innerHTML = '<div class="buscador"><div class="sk" style="height:36px"></div></div>'
     + Array.from({ length: 6 }, () => '<div class="sk sk-fila"></div>').join('');
   $('calendario').innerHTML = '<div class="sk sk-cal"></div>';
+  $('equipo').innerHTML = '<div class="sk sk-linea" style="height:120px"></div>';
   $('detalle').innerHTML = '<div class="sk sk-linea" style="height:52px"></div>'
     + Array.from({ length: 4 }, () => '<div class="sk sk-linea"></div>').join('');
-  $('ficha').innerHTML = '<div class="sk sk-linea" style="height:120px"></div>'
-    + Array.from({ length: 3 }, () => '<div class="sk sk-linea"></div>').join('');
 }
 
 function pintarError() {
   $('lateral').innerHTML = '';
-  $('ficha').innerHTML = '';
   $('detalle').innerHTML = '';
+  $('equipo').innerHTML = '';
   $('calendario').innerHTML = `
     <div class="aviso-c">
       <div class="em" aria-hidden="true">📡</div>
@@ -162,11 +169,16 @@ function leerURL() {
   if (rec) estado.recursoId = rec;
   if (fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha)) estado.fecha = fecha;
   if (vista === 'semana' || vista === 'mes') estado.vista = vista;
+  const vt = h.get('vistaTodos');
+  if (vt === 'dia' || vt === 'semana') estado.vistaTodos = vt;
+  if (h.get('soloOcupados') === '1') estado.soloOcupados = true;
 }
 
 function escribirURL() {
   if (!estado.recursoId || !estado.fecha) return;
-  const h = `#recurso=${encodeURIComponent(estado.recursoId)}&fecha=${estado.fecha}&vista=${estado.vista}`;
+  const h = esTodos()
+    ? `#recurso=${encodeURIComponent(estado.recursoId)}&fecha=${estado.fecha}&vistaTodos=${estado.vistaTodos}${estado.soloOcupados ? '&soloOcupados=1' : ''}`
+    : `#recurso=${encodeURIComponent(estado.recursoId)}&fecha=${estado.fecha}&vista=${estado.vista}`;
   if (h !== location.hash) history.replaceState(null, '', h);
 }
 

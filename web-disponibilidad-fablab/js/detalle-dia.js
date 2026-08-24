@@ -3,14 +3,16 @@
  * Filas de altura uniforme: la proporción ya la dio la rejilla semanal.
  * Se muestran los minutos exactos de la hoja, sin redondeo.
  */
-import { estado, tramosDia } from './estado.js?v=15';
-import { ahoraLima, fmtHora, fmtDuracion, fmtFechaLarga, esDomingo, esc } from './util.js?v=15';
+import { estado, tramosDia } from './estado.js?v=19';
+import { ahoraLima, fmtHora, fmtDuracion, fmtFechaLarga, esDomingo, esc } from './util.js?v=19';
 
 export function renderDetalle(cont) {
   if (!estado.recursoId || !estado.fecha) { cont.innerHTML = ''; return; }
   const iso = estado.fecha;
+  // La pista va sin el punto de separación: ya no cuelga del titular en la
+  // misma línea, ahora tiene renglón propio en la columna derecha.
   const cab = `<div class="det-h">${esc(fmtFechaLarga(iso))}
-    <em>· toca una tarjeta para cambiar de día</em></div>`;
+    <em>Toca una tarjeta del cronograma para cambiar de día</em></div>`;
 
   // Domingo: cerrado.
   if (esDomingo(iso)) {
@@ -82,9 +84,13 @@ function filaRiel(t, esAhora) {
   let tag, t1, t2 = '';
 
   if (t.estado === 'libre') {
-    tag = 'Libre';
+    // La etiqueta lleva la hora de fin, igual que el reservado y el bloqueado:
+    // las tres filas del riel se leen con la misma frase. Antes esa hora iba
+    // en el subtítulo, así que el ojo tenía que buscarla en otro sitio según
+    // el estado de la fila. Y por eso el subtítulo ya no existe aquí: repetir
+    // "Hasta las 11:00" debajo de "Libre · hasta 11:00" no aporta nada.
+    tag = `Libre · hasta ${fmtHora(t.finMin)}`;
     t1 = `${fmtDuracion(t.finMin - t.iniMin)} disponibles`;
-    t2 = `Hasta las ${fmtHora(t.finMin)}`;
   } else if (t.estado === 'bloqueado') {
     tag = `Bloqueado · hasta ${fmtHora(t.finMin)}`;
     t1 = t.bloque?.motivo || 'Bloqueado';

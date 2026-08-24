@@ -272,9 +272,18 @@ html.t-noche .btn-tema[data-modo="auto"] .ico{color:var(--soft)}
 .banner{display:flex;gap:12px;padding:14px 24px;background:var(--ambar);color:var(--navy)}
 .banner .tx{font-size:12.5px}.banner .tx b{display:block;font-weight:600}
 
-.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:18px;
+/* Tres columnas, y cada una responde UNA pregunta:
+     izquierda  → qué equipos hay
+     centro     → cuándo está ocupado (cronograma) y qué equipo es (panel #equipo)
+     derecha    → cómo está ese día
+   El panel del equipo cuelga del centro, bajo el calendario, para que en
+   celular caiga justo detrás de él. */
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 372px;gap:18px;
   padding:20px 24px 22px;align-items:start}
 #centro{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* Sin esto queda una caja de cristal vacía: #equipo no tiene contenido en el
+   modo "Todos los equipos", donde no hay un equipo seleccionado. */
+#equipo:empty,#detalle:empty{display:none}
 
 /* ---------- lateral ---------- */
 .buscador{padding:14px 14px 8px}
@@ -477,13 +486,197 @@ body.noche .ahora-l::before{background:var(--soft)}
 body.noche .k-ahora::before,body.noche .k-ahora::after,
 html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft)}
 
+/* ---------- modo "Todos los equipos" -------------------------------------
+   Simetrico de la vista semanal: alli se fija el EQUIPO y se despliega
+   dia x hora; aqui se fija el DIA y se despliega equipo x hora. Por eso no
+   hay vista de mes en este modo: seria el tercer eje y no cabe en un plano.
+
+   NO hay color por grupo ni por equipo (contrato del proyecto): los mismos
+   tres estados de siempre. Un color por maquina convierte esto en confeti.
+
+   --tn es el ancho de la columna de nombres. Lo usan la regla de horas
+   (padding-left), cada carril (grid-template-columns) y la linea de "ahora"
+   (que se coloca con una FRACCION, no con un %, porque su caja incluye esa
+   columna). Si cambia --tn, las tres se mueven juntas. */
+.tod{padding:4px 22px 20px;--tn:186px}
+
+/* fila fija del lateral */
+.rec-todos{display:flex;align-items:center;gap:11px;width:calc(100% - 20px);
+  margin:2px 10px 10px;padding:11px 14px;border-radius:var(--r3);text-align:left;
+  transition:background .18s var(--e)}
+.rec-todos:hover{background:var(--vidrio2)}
+.rec-todos:active{transform:scale(.985)}
+.rec-todos .mk{display:grid;gap:2.5px;width:15px;flex:none}
+.rec-todos .mk i{display:block;height:2.5px;border-radius:2px;background:var(--tinta3)}
+.rec-todos .mk i:nth-child(1){width:100%}
+.rec-todos .mk i:nth-child(2){width:64%}
+.rec-todos .mk i:nth-child(3){width:84%}
+.rec-todos .n{display:block;font-size:12.5px;font-weight:600;letter-spacing:-.01em}
+.rec-todos .s{display:block;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.rec-todos.on{background:var(--purp)}
+.rec-todos.on .n,.rec-todos.on .s{color:#fff}
+.rec-todos.on .s{opacity:.82}
+.rec-todos.on .mk i{background:rgba(255,255,255,.85)}
+/* separador: la fila no pertenece a ningun grupo, y tiene que verse */
+.todos-wrap:not(:empty){border-bottom:1px solid var(--linea);margin-bottom:8px;padding-bottom:2px}
+
+/* barra de filtro */
+.tod-barra{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 14px}
+.filtro{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:500;
+  color:var(--tinta2);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:8px 16px;transition:background .18s var(--e)}
+.filtro .mk{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--tinta3);flex:none;
+  display:grid;place-items:center;transition:background .18s var(--e)}
+.filtro.on{background:var(--purp);border-color:var(--purp);color:#fff}
+.filtro.on .mk{background:#fff;border-color:#fff}
+.filtro.on .mk::after{content:"";width:7px;height:4px;border-left:2px solid var(--purp);
+  border-bottom:2px solid var(--purp);transform:rotate(-45deg) translate(1px,-1px)}
+.filtro:active{transform:scale(.97)}
+.tod-barra .cuenta{font-size:11.5px;color:var(--tinta3)}
+
+/* El deslizamiento horizontal es una valvula de escape para ventanas muy
+   estrechas de escritorio, no el modo normal: en celular la rejilla se
+   comprime y ya esta. Razon: el panel es de cristal, asi que una columna de
+   nombres fija (position:sticky) dejaria ver las reservas POR DEBAJO del
+   nombre. Sin deslizamiento no hace falta fijar nada. */
+.tod-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.tod-rej,.tmat{min-width:460px}
+
+/* regla de horas: 6 franjas de 2 h, misma cuenta que .ejeh pero en horizontal.
+   El 21:00 es el CIERRE y sale de la rejilla, anclado al borde derecho. */
+.tod-eje{position:relative;display:grid;grid-template-columns:repeat(6,1fr);
+  padding-left:var(--tn);margin-bottom:7px}
+.tod-eje span{font-family:var(--fm);font-size:10px;color:var(--tinta3);line-height:1;
+  font-variant-numeric:tabular-nums;transform:translateX(-50%)}
+.tod-eje span:last-child{position:absolute;right:0;bottom:0;transform:none}
+
+.tod-filas{position:relative;display:flex;flex-direction:column;gap:3px}
+
+/* encabezado de categoria: rotulo, no boton. Ordena sin pedir atencion.
+   Va alineado con los nombres, no con los carriles: el ojo baja por una sola
+   columna izquierda (categoria -> equipos) en vez de saltar de lado. */
+.tg{padding:12px 0 5px 4px}
+.tg span{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--tinta3)}
+.tg:first-child{padding-top:2px}
+
+/* un equipo = un carril */
+.tf{display:grid;grid-template-columns:var(--tn) minmax(0,1fr);align-items:center;
+  width:100%;text-align:left;border-radius:10px;transition:background .18s var(--e)}
+.tf:hover{background:var(--vidrio2)}
+.tf:active{transform:scale(.996)}
+.tf .tn{font-size:12px;letter-spacing:-.01em;color:var(--tinta);padding:0 14px 0 4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Los libres no se esconden: se apagan. La vista se lee por contraste. */
+.tf.vacio .tn{color:var(--tinta3)}
+.tv{position:relative;height:30px;border-radius:9px;
+  background-color:var(--vidrio2);border:1px solid var(--filo);
+  background-image:linear-gradient(to right,var(--reja) 0 1px,transparent 1px);
+  background-size:calc((100% - 2px)/6) 100%;background-repeat:repeat-x;
+  container-type:inline-size}
+.tf.vacio .tv{background-color:transparent}
+.tp{position:absolute;top:2px;bottom:2px;border-radius:7px;overflow:hidden;
+  padding:0 8px;display:flex;align-items:center;gap:7px;min-width:0}
+.tp b{font-size:10px;font-weight:600;font-family:var(--fm);white-space:nowrap;letter-spacing:-.02em}
+.tp i{font-style:normal;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;min-width:0}
+.tp.o{background:var(--blk-o);color:var(--navy)}
+/* El bloqueado lleva SIEMPRE trama, nunca solo color (contrato del proyecto). */
+.tp.b{background:var(--blk-b);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+body.noche .tp.b,html.t-noche .tp.b{box-shadow:inset 0 0 0 1px var(--filo)}
+/* Carril estrecho: primero cae el subtitulo, luego la hora. Mismo criterio
+   que los bloques de la vista semanal, girado 90 grados. */
+@container (max-width:420px){.tp i{display:none}}
+@container (max-width:260px){.tp b{display:none}.tp{padding:0}}
+
+/* "ahora": UNA linea que cruza todos los carriles, no una marca por fila. */
+.tod-ahora{position:absolute;top:0;bottom:0;width:2px;background:var(--purp);z-index:5;
+  left:calc(var(--tn) + (100% - var(--tn)) * var(--f,0));pointer-events:none}
+body.noche .tod-ahora,html.t-noche .tod-ahora{background:var(--soft)}
+.tod-ahora::before{content:"";position:absolute;left:-3px;top:-4px;width:8px;height:8px;
+  border-radius:var(--pill);background:var(--purp);animation:latido 2.4s ease-out infinite}
+body.noche .tod-ahora::before,html.t-noche .tod-ahora::before{background:var(--soft)}
+
+/* matriz semanal: equipos x 6 dias */
+.tmat{display:flex;flex-direction:column;gap:3px}
+.tfm{display:grid;grid-template-columns:var(--tn) repeat(6,minmax(0,1fr));gap:0 6px;align-items:center}
+.tfm .tn{font-size:12px;color:var(--tinta);padding:0 14px 0 4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tfm-h{margin-bottom:5px}
+.tfm-h .tc{display:flex;flex-direction:column;align-items:center;gap:1px}
+.tfm-h .dl{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta3)}
+.tfm-h .dn{font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.tfm-h .act .dl,.tfm-h .act .dn{color:var(--acento-tx)}
+/* La celda no se rellena por dentro: el numero vive sobre el panel y la barra
+   inferior lleva el nivel. Asi el % es legible en los dos temas sin depender
+   de cuanto se haya llenado la celda. */
+.tcel{position:relative;height:40px;border-radius:10px;background:var(--vidrio2);
+  border:1px solid var(--filo);display:grid;place-items:center;
+  transition:box-shadow .18s var(--e)}
+.tcel:hover{box-shadow:var(--so2)}
+.tcel:active{transform:scale(.96)}
+.tcel .p{font-size:11px;font-weight:600;color:var(--tinta2);font-variant-numeric:tabular-nums;
+  margin-bottom:5px}
+.tcel::after{content:"";position:absolute;left:6px;right:6px;bottom:5px;height:5px;border-radius:3px;
+  background:linear-gradient(to right,var(--relleno) var(--llen,0%),var(--reja) var(--llen,0%))}
+/* El bloqueado lleva trama tambien aqui. La capa rayada se recorta al ancho
+   llenado con background-size, para no rayar tambien la parte vacia. */
+.tcel.bl::after{
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 1.5px,transparent 1.5px 4px),
+    linear-gradient(to right,var(--navy) var(--llen,0%),var(--reja) var(--llen,0%));
+  background-size:var(--llen,0%) 100%,100% 100%;background-repeat:no-repeat,no-repeat}
+body.noche .tcel.bl::after,html.t-noche .tcel.bl::after{
+  background-image:repeating-linear-gradient(45deg,rgba(27,27,57,.5) 0 1.5px,transparent 1.5px 4px),
+    linear-gradient(to right,var(--tinta3) var(--llen,0%),var(--reja) var(--llen,0%))}
+/* "Hoy" NO se marca celda a celda: 23 recuadros azules en una columna se leen
+   como "todo seleccionado". Se marca una sola vez, en la cabecera del dia. */
+.tfm-h .hoy .dn{color:var(--acento-tx)}
+.tfm-h .hoy .dn::after{content:"";display:block;width:15px;height:3px;border-radius:2px;
+  background:var(--purp);margin:3px auto 0}
+
+.tod-vacio{padding:26px 4px;font-size:12.5px;color:var(--tinta2)}
+.leyenda-est .nota{font-size:11.5px;color:var(--tinta3)}
+
+/* ficha del modo todos */
+.cuentas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.cuentas .q{border-radius:var(--r3);padding:13px 10px;text-align:center}
+.cuentas .q b{display:block;font-size:24px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.cuentas .q span{display:block;font-size:10.5px;margin-top:4px;opacity:.85}
+.cuentas .libre{background:var(--verde-cl);color:var(--navy)}
+.cuentas .ocup{background:var(--verde);color:var(--navy)}
+.cuentas .bloq{background:var(--navy);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+.ficha-todos .sub{font-size:11.5px;font-weight:600;color:var(--tinta2);
+  padding-top:14px;border-top:1px solid var(--linea);margin-bottom:10px}
+.ahora-lista{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ahora-lista li{display:flex;align-items:baseline;gap:10px;font-size:12px}
+.ahora-lista .n{flex:1;color:var(--tinta);letter-spacing:-.01em}
+.ahora-lista .h{font-family:var(--fm);font-size:11px;color:var(--acento-tx);font-weight:600;flex:none}
+.vacio-tx{font-size:12px;color:var(--tinta3)}
+
+@media(max-width:900px){
+  .tod{padding:4px 14px 18px;--tn:116px}
+  .tod-rej,.tmat{min-width:0}
+  .tf .tn,.tfm .tn{font-size:11.5px;padding-right:10px}
+  .tfm{gap:0 4px}
+  .tcel{height:36px}
+  .tcel .p{font-size:10px}
+  .tfm-h .dn{font-size:15px}
+}
+
 /* ---------- detalle ---------- */
-.det{padding:18px 22px 20px}
+.det{padding:18px 20px 20px}
 .det-h{font-size:17px;font-weight:600;letter-spacing:-.025em;margin-bottom:14px}
-.det-h em{font-style:normal;font-weight:400;color:var(--tinta2);margin-left:9px;font-size:12.5px}
+/* En la columna derecha (372px) el titular y la pista no caben en la misma
+   línea: la pista baja a su propio renglón en vez de partirse a la mitad. */
+.det-h em{display:block;font-style:normal;font-weight:400;color:var(--tinta3);
+  margin-top:3px;font-size:11.5px}
+.det-h em::before{content:none}
 .resumen{border-radius:var(--r2);margin-bottom:18px;background:var(--vidrio2);
   border:1px solid var(--filo);overflow:hidden}
 .res-top{display:flex;flex-wrap:wrap}
+.res-top b{flex:1 1 auto;white-space:nowrap}
 .res-top b{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;
   padding:14px 18px;flex:1;min-width:150px;color:var(--tinta)!important}
 .res-top b i{width:14px;height:14px;border-radius:4px;display:block;flex:none}
@@ -491,7 +684,10 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
 .res-prox strong{color:var(--acento-tx);font-weight:600;font-family:var(--fm);font-size:13px}
 .det-cerrado{border-radius:var(--r2);padding:30px 18px;text-align:center;font-size:12.5px;
   color:var(--tinta2);background:var(--vidrio2)}
-.riel{display:grid;grid-template-columns:70px 24px minmax(0,1fr)}
+/* El riel vive ahora en la columna derecha (372px), no a lo ancho del centro.
+   La columna de la hora y el carril se estrechan para que al contenido le
+   queden ~250px: por debajo de eso "Alumno encargado" y el nombre chocan. */
+.riel{display:grid;grid-template-columns:58px 20px minmax(0,1fr)}
 .rw{display:contents}
 .rw .hr{font-family:var(--fm);font-size:12.5px;font-weight:600;text-align:right;
   padding:16px 12px 16px 0;color:var(--tinta2)}
@@ -499,7 +695,7 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
 .rw .rl::before{content:"";position:absolute;top:0;bottom:0;width:2px;border-radius:2px;background:var(--linea)}
 .rw .nd{width:11px;height:11px;border-radius:var(--pill);background:var(--vidrio);
   box-shadow:0 0 0 2px var(--linea);margin-top:19px;z-index:2;position:relative}
-.rw .co{padding:15px 0 15px 8px;border-bottom:1px solid var(--linea)}
+.rw .co{padding:14px 0 14px 8px;border-bottom:1px solid var(--linea)}
 .rw .t1{font-size:14.5px;font-weight:600;letter-spacing:-.02em}
 .rw .t2{font-size:12px;color:var(--tinta2);margin-top:3px}
 .rw .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:4px 12px;
@@ -512,20 +708,36 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
 .rw.b .nd{background:var(--navy);box-shadow:0 0 0 2px var(--filo)}
 .rw.now .hr{color:var(--acento-tx)}
 .rw.now .nd{background:var(--purp);box-shadow:0 0 0 4px rgba(57,101,250,.28)}
-.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin-top:9px}
+.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin-top:9px}
 .campos dt{font-size:10.5px;color:var(--tinta3);white-space:nowrap;padding-top:2px}
 .campos dd{font-size:12.5px;color:var(--tinta)}
 .campos dd.alu{font-size:14px;font-weight:600;letter-spacing:-.015em}
 
-/* ---------- ficha ---------- */
-.ficha{padding:20px 22px}
+/* ---------- panel del equipo (centro, bajo el calendario) ----------
+   Un solo panel para "qué equipo es": foto, nombre, categoría, condiciones y
+   simulador. Antes iba partido —ficha a la derecha, condiciones aparte— y la
+   foto quedaba lejos de las reglas que describen la máquina que se ve en ella.
+
+   YA NO HAY RECUADRO DE ESTADO EN VIVO. El bloque verde "Libre ahora" se quitó
+   a petición de Jose (2026-08-24): esa respuesta ya la da el cronograma con la
+   línea de "Ahora" y el riel del detalle del día. Las clases .estado-box
+   SIGUEN AQUI porque el resumen del modo "Todos los equipos" usa .cerr. */
+/* 230px de foto y no 260: con 20 de hueco, a la columna de texto le quedan
+   ~492px a 1500 de ventana, que es justo lo que necesitan DOS columnas de
+   reglas de 210. Con 260 se quedaba en 414 y las viñetas caían en una sola
+   fila larguísima. */
+.eq{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;
+  padding:20px 22px;align-items:start}
+.eq-a{display:flex;flex-direction:column;gap:12px}
+.eq-b{min-width:0}
+
 /* Foto real del equipo. Si no hay foto, la misma caja muestra el icono del
-   grupo: la ficha no cambia de forma segun haya imagen o no, que es lo que
+   grupo: el panel no cambia de forma segun haya imagen o no, que es lo que
    hace que un catalogo a medio llenar se vea roto.
    La foto SOLO se pide si el id esta en CON_FOTO (ver recursos.js). Un <img>
    apuntando a un archivo que no existe da un 404 por cada equipo. */
-.foto{position:relative;aspect-ratio:4/3;border-radius:var(--r2);overflow:hidden;
-  margin-bottom:16px;background:var(--vidrio2);border:1px solid var(--filo);
+.foto{position:relative;aspect-ratio:3/2;border-radius:var(--r2);overflow:hidden;
+  background:var(--vidrio2);border:1px solid var(--filo);
   display:grid;place-items:center}
 .foto img{width:100%;height:100%;object-fit:cover;display:block;grid-area:1/1}
 .foto .ph{grid-area:1/1;display:grid;place-items:center;width:100%;height:100%;
@@ -534,32 +746,48 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
 .foto:has(img) .ph{display:none}
 .foto.sin img{display:none}
 .foto.sin .ph{display:grid}
-.ficha h4{font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px;line-height:1.2}
-.ficha .g{display:inline-block;font-size:11px;color:var(--tinta2);background:var(--vidrio2);
-  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:16px}
-.estado-box{border-radius:var(--r2);padding:15px 17px;margin-bottom:16px}
-.estado-box .a{font-size:13.5px;font-weight:600;letter-spacing:-.015em}
-.estado-box .b{font-size:11.5px;margin-top:4px;opacity:.9}
-.estado-box.libre{background:var(--verde-cl);color:var(--navy)}
-.estado-box.ocup{background:var(--verde);color:var(--navy)}
-.estado-box.ocup .a::after{content:" · Reservado";font-weight:400;opacity:.8}
-.estado-box.bloq{background:var(--navy);color:var(--white);
-  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 6px,transparent 6px 13px)}
-.estado-box.cerr{background:var(--vidrio2);color:var(--tinta2);border:1px solid var(--filo)}
-.cond-t{font-size:11.5px;font-weight:600;color:var(--tinta2);margin-bottom:12px;padding-top:16px;
-  border-top:1px solid var(--linea);display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer}
+
+.eq-b h4{font-size:21px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin-bottom:10px}
+.eq-b .g{display:inline-block;font-size:11px;color:var(--tinta2);background:var(--vidrio2);
+  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:14px}
+
+/* Condiciones. El acordeón se queda: cerrado es una sola línea, y en celular
+   evita una pared de texto entre el cronograma y el detalle del día. */
+.cond-acc{border-top:1px solid var(--linea)}
+.cond-t{font-size:12.5px;font-weight:600;color:var(--tinta);padding:14px 0 0;
+  display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer}
 .cond-t::-webkit-details-marker{display:none}
-.cond-t .chev{font-size:7px;transition:transform .22s var(--e)}
+.cond-t .chev{font-size:7px;color:var(--tinta3);flex:none;transition:transform .22s var(--e)}
 .cond-acc[open] .cond-t .chev{transform:rotate(90deg)}
-.cond{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.cond-t .tt{flex:none}
+.cond-t .cn{margin-left:auto;flex:none;font-size:10.5px;font-weight:600;
+  color:var(--acento-tx);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:3px 10px}
+/* A todo el ancho las reglas se reparten en columnas: cinco viñetas en una
+   sola fila de 480px son cinco renglones cortísimos y mucho blanco muerto. */
+.cond{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px 26px;padding:14px 0 4px}
 .cond li{font-size:12px;line-height:1.55;color:var(--tinta2);padding-left:17px;position:relative}
 .cond li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;
   border-radius:var(--pill);background:var(--purp)}
 body.noche .cond li::before{background:var(--soft)}
+.cond-no{font-size:12px;color:var(--tinta3);padding:14px 0 2px;border-top:1px solid var(--linea)}
+
 .sim{display:flex;align-items:center;gap:12px;background:var(--purp);color:#fff;border-radius:var(--r3);
-  padding:15px 17px;font-size:12.5px;font-weight:600;text-decoration:none;transition:transform .12s var(--e)}
+  padding:14px 16px;font-size:12.5px;font-weight:600;text-decoration:none;transition:transform .12s var(--e)}
 .sim:active{transform:scale(.97)}
 .sim .ar{margin-left:auto}
+
+/* ---------- resumen del laboratorio (columna derecha, modo Todos) ---------- */
+.ficha{padding:20px 22px}
+.ficha h4{font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px;line-height:1.2}
+.ficha .g{display:inline-block;font-size:11px;color:var(--tinta2);background:var(--vidrio2);
+  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:16px}
+/* Solo sobrevive .cerr: es la que usa el resumen cuando el Fab Lab está cerrado. */
+.estado-box{border-radius:var(--r2);padding:15px 17px;margin-bottom:16px}
+.estado-box .a{font-size:13.5px;font-weight:600;letter-spacing:-.015em}
+.estado-box .b{font-size:11.5px;margin-top:4px;opacity:.9}
+.estado-box.cerr{background:var(--vidrio2);color:var(--tinta2);border:1px solid var(--filo)}
 
 /* ---------- mes ---------- */
 .mes{padding:4px 22px 20px}
@@ -645,11 +873,21 @@ body.noche .dm.hoy .num::after{background:var(--soft)}
 .saltar:focus{left:0}
 :focus-visible{outline:2px solid var(--purp);outline-offset:3px}
 
-@media(max-width:1280px){.cols{grid-template-columns:262px minmax(0,1fr) 290px;gap:14px;padding:14px 16px 18px}}
+/* A 1280 la derecha crece (ahora lleva el detalle del día) y la izquierda
+   cede lo mismo: la columna central conserva el ancho que tenía antes del
+   cambio, para que las horas de los bloques no se corten más que antes. */
+@media(max-width:1280px){.cols{grid-template-columns:240px minmax(0,1fr) 320px;gap:14px;padding:14px 16px 18px}}
 @media(max-width:900px){
+  /* Una sola columna: lateral → cronograma → equipo → detalle del día. El
+     panel del equipo apila la foto sobre el texto, y su acordeón de
+     condiciones arranca cerrado para no meter una pared de texto entre el
+     cronograma y el detalle del día. */
   .cols{grid-template-columns:1fr}
+  .eq{grid-template-columns:1fr;gap:16px;padding:16px}
+  .eq-a{max-width:340px}
+  .riel{grid-template-columns:70px 24px minmax(0,1fr)}
   :root{--hh:32px;--r:18px;--r2:14px}
-  #lateral{order:1} #centro{order:2} #ficha{order:3}
+  #lateral{order:1} #centro{order:2} #detalle{order:3}
   .gh{padding:14px} .rec{padding:12px 14px} .nav button{width:38px;height:38px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
