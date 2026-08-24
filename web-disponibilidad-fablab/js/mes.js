@@ -3,8 +3,8 @@
  * "llévame rápido a un día futuro". Al tocar un día salta a su semana con el
  * día seleccionado y el detalle abierto.
  */
-import { estado, ocupacionDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=19';
-import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso, nombreMesAnio, rotuloSemana, esc } from './util.js?v=19';
+import { estado, ocupacionDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=20';
+import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso, nombreMesAnio, rotuloSemana, esc } from './util.js?v=20';
 
 export function renderMes(cont) {
   const ancla = estado.mesAncla ?? desdeIso(estado.fecha);

@@ -546,8 +546,18 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
    El 21:00 es el CIERRE y sale de la rejilla, anclado al borde derecho. */
 .tod-eje{position:relative;display:grid;grid-template-columns:repeat(6,1fr);
   padding-left:var(--tn);margin-bottom:7px}
-.tod-eje span{font-family:var(--fm);font-size:10px;color:var(--tinta3);line-height:1;
-  font-variant-numeric:tabular-nums;transform:translateX(-50%)}
+/* ⚠ justify-self:start NO ES COSMETICO. Sin el, el <span> es una celda de
+   rejilla que se ESTIRA hasta llenar su columna, y translateX(-50%) lo corre
+   media COLUMNA (78px a 1920 de ventana) en vez de medio texto: el 09:00 se
+   salia sobre la columna de nombres y ninguna hora caia sobre su bloque.
+   Con justify-self:start la celda se encoge al texto y el -50% ya centra lo
+   que se ve. Medido: desfase 0 en 1280, 1366, 1500 y 1920.
+   El 09:00 ademas no se centra: se alinea a la izquierda con el inicio de la
+   pista, y el 21:00 a la derecha con el final — igual que hace el eje vertical
+   de la vista semanal. Son los dos extremos; centrarlos los deja colgando. */
+.tod-eje span{justify-self:start;font-family:var(--fm);font-size:10px;color:var(--tinta3);
+  line-height:1;font-variant-numeric:tabular-nums;transform:translateX(-50%)}
+.tod-eje span:first-child{transform:none}
 .tod-eje span:last-child{position:absolute;right:0;bottom:0;transform:none}
 
 .tod-filas{position:relative;display:flex;flex-direction:column;gap:3px}

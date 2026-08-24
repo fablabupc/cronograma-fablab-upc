@@ -18,11 +18,11 @@
 import {
   estado, recursosPorGrupo, tramosDia, ocupacionDia, tieneAlgo,
   cambiarVistaTodos, seleccionarFecha, seleccionarRecurso, cambiarVista, emitir,
-} from './estado.js?v=19';
+} from './estado.js?v=20';
 import {
   APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso,
   diaCorto, fmtHora, fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo, esc,
-} from './util.js?v=19';
+} from './util.js?v=20';
 
 const JORNADA = CIERRE_MIN - APERTURA_MIN;          // 720 min
 const HORAS = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00'];
