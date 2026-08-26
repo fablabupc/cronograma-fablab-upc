@@ -3,8 +3,9 @@
  * "llévame rápido a un día futuro". Al tocar un día salta a su semana con el
  * día seleccionado y el detalle abierto.
  */
-import { estado, ocupacionDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=21';
-import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso, nombreMesAnio, rotuloSemana, esc } from './util.js?v=21';
+import { estado, ocupacionDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=22';
+import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso, nombreMesAnio, rotuloSemana, esc } from './util.js?v=22';
+import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=22';
 
 export function renderMes(cont) {
   const ancla = estado.mesAncla ?? desdeIso(estado.fecha);
@@ -21,6 +22,12 @@ export function renderMes(cont) {
     celdas += celda(f, m, hoyIso);
   }
 
+  // Solo los días DE ESTE MES cuentan para la cobertura: los de relleno de los
+  // meses vecinos ya se pintan apagados y no afirman nada.
+  const delMes = [];
+  for (let f = primero; f <= ultimo; f = sumarDias(f, 1)) delMes.push(aIso(f));
+  const cob = cobertura(delMes);
+
   cont.innerHTML = `
     <div class="cab">
       <button class="hoy" data-accion="hoy">Este mes</button>
@@ -34,14 +41,16 @@ export function renderMes(cont) {
         <button class="on" role="tab" aria-selected="true" data-accion="v-mes">Mes</button>
       </div>
     </div>
+    ${cob.estado === 'fuera' ? htmlSinDatos(cob) : `
     <div class="mes">
+      ${cob.estado === 'parcial' ? htmlFranjaParcial(cob) : ''}
       <div class="dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
       <div class="dias">${celdas}</div>
       <div class="leyenda-est mes-ley">
         <span class="nota">El porcentaje es el nivel de uso de ese día, sobre las 12 h
         de operación (09:00 – 21:00).</span>
       </div>
-    </div>`;
+    </div>`}`;
 
   cont.querySelectorAll('[data-accion]').forEach((el) => {
     el.addEventListener('click', () => manejar(el.dataset.accion, ancla));

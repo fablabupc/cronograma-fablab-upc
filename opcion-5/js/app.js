@@ -2,14 +2,14 @@
  * app.js — Punto de entrada. Orquesta carga → estado → render, gestiona los
  * estados de interfaz, el polling cada 60 s y el estado en la URL.
  */
-import { estado, suscribir, emitir, normalizarSeleccion, esTodos } from './estado.js?v=21';
-import { cargar } from './datos.js?v=21';
-import { renderPanel, renderEquipo, renderResumenLab } from './recursos.js?v=21';
-import { renderSemana } from './semana.js?v=21';
-import { renderMes } from './mes.js?v=21';
-import { renderDetalle } from './detalle-dia.js?v=21';
-import { renderTodos } from './todos.js?v=21';
-import { haceCuanto } from './util.js?v=21';
+import { estado, suscribir, emitir, normalizarSeleccion, esTodos } from './estado.js?v=22';
+import { cargar } from './datos.js?v=22';
+import { renderPanel, renderEquipo, renderResumenLab } from './recursos.js?v=22';
+import { renderSemana } from './semana.js?v=22';
+import { renderMes } from './mes.js?v=22';
+import { renderDetalle } from './detalle-dia.js?v=22';
+import { renderTodos } from './todos.js?v=22';
+import { haceCuanto } from './util.js?v=22';
 
 const $ = (id) => document.getElementById(id);
 let primeraCargaHecha = false;

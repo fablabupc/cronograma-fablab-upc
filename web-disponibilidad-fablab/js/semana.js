@@ -4,8 +4,9 @@
  * Un solo componente: en celular solo cambia el alto por custom property y el
  * rótulo de los bloques se oculta por container query.
  */
-import { estado, tramosDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=21';
-import { APERTURA_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso, diaCorto, fmtHora, fmtRangoSemana, rotuloSemana, esc } from './util.js?v=21';
+import { estado, tramosDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=22';
+import { APERTURA_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso, diaCorto, fmtHora, fmtRangoSemana, rotuloSemana, esc } from './util.js?v=22';
+import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=22';
 
 // Trece rótulos para doce franjas: los doce primeros marcan el inicio de cada
 // hora y el último marca el CIERRE, en el borde inferior de la tarjeta. Sin él
@@ -30,6 +31,10 @@ export function renderSemana(cont) {
   const eje = `<div class="ejeh">${HORAS.map((h) => `<span>${h}</span>`).join('')}</div>`;
   const tarjetas = dias.map((f) => tarjetaDia(f, ahora)).join('');
 
+  // ¿Tenemos datos de esta semana? Si no, la rejilla miente: seis columnas
+  // vacías se leen como "libre toda la semana". Ver cobertura.js.
+  const cob = cobertura(dias.map(aIso));
+
   cont.innerHTML = `
     <div class="cab">
       <button class="hoy" data-accion="hoy">Esta semana</button>
@@ -43,7 +48,9 @@ export function renderSemana(cont) {
         <button role="tab" aria-selected="false" data-accion="v-mes">Mes</button>
       </div>
     </div>
+    ${cob.estado === 'fuera' ? htmlSinDatos(cob) : `
     <div class="sem">
+      ${cob.estado === 'parcial' ? htmlFranjaParcial(cob) : ''}
       <div class="sem-head"><div></div>${cabHead}</div>
       <div class="sem-body">${eje}${tarjetas}</div>
       <div class="leyenda-est">
@@ -52,7 +59,7 @@ export function renderSemana(cont) {
         <span><i class="k-bloq"></i>Bloqueado</span>
         <span><i class="k-ahora"></i>Ahora</span>
       </div>
-    </div>`;
+    </div>`}`;
 
   cont.querySelectorAll('[data-accion]').forEach((el) => {
     el.addEventListener('click', () => manejar(el.dataset.accion, lunes));

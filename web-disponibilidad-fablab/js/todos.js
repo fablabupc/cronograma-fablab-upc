@@ -18,11 +18,12 @@
 import {
   estado, recursosPorGrupo, tramosDia, ocupacionDia, tieneAlgo,
   cambiarVistaTodos, seleccionarFecha, seleccionarRecurso, cambiarVista, emitir,
-} from './estado.js?v=21';
+} from './estado.js?v=22';
 import {
   APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso,
   diaCorto, fmtHora, fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo, esc,
-} from './util.js?v=21';
+} from './util.js?v=22';
+import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=22';
 
 const JORNADA = CIERRE_MIN - APERTURA_MIN;          // 720 min
 /* Eje horario. Antes eran 7 rótulos cada 2 h; ahora uno por hora (13), porque
@@ -236,6 +237,15 @@ function vistaDia(cont) {
     ? `<span class="nota">Toca un carril para abrir ese equipo. Hasta ${conc.pico} equipos coinciden en algún momento de este día; las franjas azules los señalan.</span>`
     : '<span class="nota">Toca un carril para abrir ese equipo.</span>';
 
+  // Un solo día: o hay datos o no. No existe el caso parcial.
+  const cob = cobertura([iso]);
+  if (cob.estado !== 'ok') {
+    cont.innerHTML = cabecera(fmtFechaLarga(iso), null, 'hoy-dia', 'Día anterior', 'Día siguiente')
+      + htmlSinDatos(cob);
+    conectar(cont);
+    return;
+  }
+
   cont.innerHTML = cabecera(fmtFechaLarga(iso), null, 'hoy-dia', 'Día anterior', 'Día siguiente')
     + `<div class="tod">
         ${barraFiltro(total, visibles)}
@@ -324,8 +334,17 @@ function vistaSemana(cont) {
   }
   if (!filas) filas = `<div class="tod-vacio">Ningún equipo tiene reservas esta semana.</div>`;
 
+  const cob = cobertura(isos);
+  if (cob.estado === 'fuera') {
+    cont.innerHTML = cabecera(rotuloSemana(lunes), fmtRangoSemana(lunes), 'hoy-sem', 'Semana anterior', 'Semana siguiente')
+      + htmlSinDatos(cob);
+    conectar(cont);
+    return;
+  }
+
   cont.innerHTML = cabecera(rotuloSemana(lunes), fmtRangoSemana(lunes), 'hoy-sem', 'Semana anterior', 'Semana siguiente')
     + `<div class="tod">
+        ${cob.estado === 'parcial' ? htmlFranjaParcial(cob) : ''}
         ${barraFiltro(total, visibles)}
         <div class="tod-scroll">
           <div class="tmat">

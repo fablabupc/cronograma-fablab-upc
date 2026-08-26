@@ -18,14 +18,124 @@
 import {
   estado, recursosPorGrupo, tramosDia, ocupacionDia, tieneAlgo,
   cambiarVistaTodos, seleccionarFecha, seleccionarRecurso, cambiarVista, emitir,
-} from './estado.js?v=21';
+} from './estado.js?v=22';
 import {
   APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso,
   diaCorto, fmtHora, fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo, esc,
-} from './util.js?v=21';
+} from './util.js?v=22';
+import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=22';
 
 const JORNADA = CIERRE_MIN - APERTURA_MIN;          // 720 min
-const HORAS = ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00'];
+/* Eje horario. Antes eran 7 rótulos cada 2 h; ahora uno por hora (13), porque
+   la rejilla de fondo pasó a 12 divisiones y cada límite de banda de
+   concurrencia tiene que caer sobre una línea para poder leerse sin contar.
+   El ":00" va en un <em> aparte: en pista estrecha el CSS lo esconde y el
+   rótulo se queda en "09", que ocupa 13 px en vez de 32. Ver la nota del
+   .tod-eje en estilos.css. */
+const HORAS = Array.from(
+  { length: (CIERRE_MIN - APERTURA_MIN) / 60 + 1 },
+  (_, k) => String(APERTURA_MIN / 60 + k).padStart(2, '0'),
+);
+
+/* Grupos que NO consumen a un técnico de sala. La concurrencia existe para
+   dimensionar personal, así que una sala de reuniones ocupada no suma: no hay
+   nadie que atenderla. Una máquina sí, y un bloqueo de mantenimiento también
+   —ocupa a una persona—, por eso los bloqueos SÍ cuentan.
+   Para contar absolutamente todo, vaciar este Set. */
+const GRUPOS_SIN_TECNICO = new Set(['Ambientes']);
+
+/**
+ * Segmentos de concurrencia del día: cuántos equipos están ocupados A LA VEZ.
+ *
+ * POR QUÉ NO SE PUEDEN SUMAR HORAS. Cuatro equipos en paralelo acumulan 8 h
+ * dentro de una jornada de 12: la suma de horas-máquina no dice nada sobre lo
+ * lleno que está el laboratorio. Lo que sí lo dice es cuántas cosas coinciden
+ * en cada instante, y eso es un barrido, no una suma.
+ *
+ * Se apoya en tramosDia(), que ya resuelve los solapes DENTRO de un equipo:
+ * por eso una máquina con dos reservas encimadas nunca cuenta doble consigo
+ * misma. Los equipos sin nada no generan eventos, así que el filtro de filas
+ * (soloOcupados) no altera el resultado.
+ *
+ * @returns {{segmentos:Array<{iniMin:number,finMin:number,n:number}>, pico:number}}
+ *   segmentos con n >= 1, contiguos y fusionados, en orden cronológico.
+ */
+function concurrenciaDia(iso) {
+  // Barrido de eventos: +1 al abrir un tramo ocupado, -1 al cerrarlo.
+  const ev = [];
+  for (const { grupo, items } of recursosPorGrupo()) {
+    if (GRUPOS_SIN_TECNICO.has(grupo)) continue;
+    for (const r of items) {
+      for (const t of tramosDia(r.id, iso)) {
+        if (t.estado === 'libre') continue;
+        ev.push([t.iniMin, 1], [t.finMin, -1]);
+      }
+    }
+  }
+  if (!ev.length) return { segmentos: [], pico: 0 };
+
+  // ⚠ El -1 va ANTES que el +1 en el mismo minuto: un equipo que termina a las
+  // 13:00 y otro que empieza a las 13:00 NO son simultáneos. Sin este criterio
+  // aparecen picos fantasma de un minuto en cada relevo.
+  ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+  const segmentos = [];
+  let n = 0, desde = ev[0][0];
+  for (const [min, d] of ev) {
+    if (min > desde && n > 0) {
+      const ult = segmentos[segmentos.length - 1];
+      if (ult && ult.n === n && ult.finMin === desde) ult.finMin = min;   // fusiona
+      else segmentos.push({ iniMin: desde, finMin: min, n });
+    }
+    n += d;
+    desde = min;
+  }
+  return { segmentos, pico: segmentos.reduce((m, s) => Math.max(m, s.n), 0) };
+}
+
+/** Fracción 0–1 de la jornada. El CSS la convierte en left/width descontando --tn. */
+const frac = (min) => (min - APERTURA_MIN) / JORNADA;
+
+/**
+ * Capa visual de la concurrencia (variante "E3-C"). Tres piezas que comparten
+ * el mismo eje horizontal que los carriles:
+ *   · .cinta    — una barra por hora con el máximo de esa hora. La forma del día.
+ *   · .rotulos  — la cifra, UNA por franja. No se repite en la banda: si el
+ *                 número apareciera dos veces, la segunda capa no añadiría nada.
+ *   · .simul    — la franja vertical sobre los carriles, con minutos exactos.
+ * Todo va aria-hidden: es un resumen de lo que los carriles ya dicen, y para
+ * un lector de pantalla sería ruido duplicado. El dato en texto va en la leyenda.
+ */
+function capaConcurrencia({ segmentos, pico }) {
+  if (pico < 2) return { cinta: '', rotulos: '', bandas: '' };
+
+  // Perfil horario: el MÁXIMO dentro de cada hora, no el promedio. La cinta
+  // sirve para localizar los momentos de carga, y un promedio los aplana.
+  const horas = [];
+  for (let h = APERTURA_MIN; h < CIERRE_MIN; h += 60) {
+    let mx = 0;
+    for (const s of segmentos) if (s.iniMin < h + 60 && s.finMin > h) mx = Math.max(mx, s.n);
+    horas.push(mx);
+  }
+  const barras = horas.map((v) => (v === 0
+    ? '<i class="cero"></i>'
+    : `<i class="${v === pico ? 'pico' : ''}" style="--h:${Math.round((v / pico) * 100)}"></i>`)).join('');
+
+  const cruces = segmentos.filter((s) => s.n >= 2);
+  const est = (s) => `--i:${frac(s.iniMin).toFixed(4)};--w:${((s.finMin - s.iniMin) / JORNADA).toFixed(4)}`;
+
+  return {
+    cinta: `<div class="cinta" aria-hidden="true">
+        <div class="rot"><span class="t">Equipos a la vez</span><span class="m">máx ${pico}</span></div>
+        <div class="g">${barras}</div>
+      </div>`,
+    rotulos: `<div class="rotulos" aria-hidden="true">${
+      cruces.map((s) => `<b style="${est(s)}">${s.n}</b>`).join('')}</div>`,
+    // ⚠ n se topa en 5: la opacidad se calcula con calc(.045 * var(--n)) y por
+    // encima de 5 la banda tapa los bloques en vez de resaltarlos.
+    bandas: cruces.map((s) => `<div class="simul" style="${est(s)};--n:${Math.min(s.n, 5)}"></div>`).join(''),
+  };
+}
 
 export function renderTodos(cont) {
   (estado.vistaTodos === 'semana' ? vistaSemana : vistaDia)(cont);
@@ -119,16 +229,35 @@ function vistaDia(cont) {
     ahoraL = `<div class="tod-ahora" style="--f:${f.toFixed(4)}"></div>`;
   }
 
+  const conc = concurrenciaDia(iso);
+  const capa = capaConcurrencia(conc);
+  // El texto de la leyenda es la versión accesible de la capa visual, que va
+  // aria-hidden. Si no hay cruces no se menciona: no hay nada que explicar.
+  const notaConc = conc.pico >= 2
+    ? `<span class="nota">Toca un carril para abrir ese equipo. Hasta ${conc.pico} equipos coinciden en algún momento de este día; las franjas azules los señalan.</span>`
+    : '<span class="nota">Toca un carril para abrir ese equipo.</span>';
+
+  // Un solo día: o hay datos o no. No existe el caso parcial.
+  const cob = cobertura([iso]);
+  if (cob.estado !== 'ok') {
+    cont.innerHTML = cabecera(fmtFechaLarga(iso), null, 'hoy-dia', 'Día anterior', 'Día siguiente')
+      + htmlSinDatos(cob);
+    conectar(cont);
+    return;
+  }
+
   cont.innerHTML = cabecera(fmtFechaLarga(iso), null, 'hoy-dia', 'Día anterior', 'Día siguiente')
     + `<div class="tod">
         ${barraFiltro(total, visibles)}
         <div class="tod-scroll">
           <div class="tod-rej">
-            <div class="tod-eje">${HORAS.map((h) => `<span>${h}</span>`).join('')}</div>
-            <div class="tod-filas">${filas}${ahoraL}</div>
+            <div class="tod-eje">${HORAS.map((h) => `<span>${h}<em>:00</em></span>`).join('')}</div>
+            ${capa.cinta}
+            ${capa.rotulos}
+            <div class="tod-filas">${filas}${capa.bandas}${ahoraL}</div>
           </div>
         </div>
-        ${leyenda('<span class="nota">Toca un carril para abrir ese equipo.</span>')}
+        ${leyenda(notaConc)}
       </div>`;
 
   conectar(cont);
@@ -205,8 +334,17 @@ function vistaSemana(cont) {
   }
   if (!filas) filas = `<div class="tod-vacio">Ningún equipo tiene reservas esta semana.</div>`;
 
+  const cob = cobertura(isos);
+  if (cob.estado === 'fuera') {
+    cont.innerHTML = cabecera(rotuloSemana(lunes), fmtRangoSemana(lunes), 'hoy-sem', 'Semana anterior', 'Semana siguiente')
+      + htmlSinDatos(cob);
+    conectar(cont);
+    return;
+  }
+
   cont.innerHTML = cabecera(rotuloSemana(lunes), fmtRangoSemana(lunes), 'hoy-sem', 'Semana anterior', 'Semana siguiente')
     + `<div class="tod">
+        ${cob.estado === 'parcial' ? htmlFranjaParcial(cob) : ''}
         ${barraFiltro(total, visibles)}
         <div class="tod-scroll">
           <div class="tmat">

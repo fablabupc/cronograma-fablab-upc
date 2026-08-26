@@ -541,10 +541,11 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
    nombre. Sin deslizamiento no hace falta fijar nada. */
 .tod-scroll{overflow-x:auto;overscroll-behavior-x:contain}
 .tod-rej,.tmat{min-width:460px}
+.tod-rej{container-type:inline-size}   /* lo consulta la regla del <em> del eje */
 
 /* regla de horas: 6 franjas de 2 h, misma cuenta que .ejeh pero en horizontal.
    El 21:00 es el CIERRE y sale de la rejilla, anclado al borde derecho. */
-.tod-eje{position:relative;display:grid;grid-template-columns:repeat(6,1fr);
+.tod-eje{position:relative;display:grid;grid-template-columns:repeat(12,1fr);
   padding-left:var(--tn);margin-bottom:7px}
 /* ⚠ justify-self:start NO ES COSMETICO. Sin el, el <span> es una celda de
    rejilla que se ESTIRA hasta llenar su columna, y translateX(-50%) lo corre
@@ -558,6 +559,28 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
 .tod-eje span{justify-self:start;font-family:var(--fm);font-size:10px;color:var(--tinta3);
   line-height:1;font-variant-numeric:tabular-nums;transform:translateX(-50%)}
 .tod-eje span:first-child{transform:none}
+.tod-eje em{font-style:normal}
+/* ⚠ DEFECTO ANTIGUO, no lo trae la rejilla horaria: el 09:00 se ancla a la
+   izquierda (transform:none) mientras el rótulo siguiente se centra, y el
+   segundo cae en el 16,7 % de la pista TANTO con 6 columnas como con 12. Por
+   debajo de ~520 px de pista se solapaban 7 px; ya pasaba antes de este cambio.
+   Arreglo: no se esconde ningún rótulo, se acorta el texto. En un eje que solo
+   tiene horas en punto, ":00" no aporta nada. 13 px por rótulo en vez de 32.
+   Medido: los 13 caben hasta el mínimo de 460 px con 4,8 px de separación. */
+@container (max-width:900px){ .tod-eje em{display:none} }
+/* Por debajo de ~470 px de caja ni el rotulo corto cabe y hay que saltarse
+   algunos.
+   ⚠⚠ AQUI NO SE PUEDE USAR display:none. Un hijo con display:none SALE del
+   flujo de la rejilla, asi que los rotulos que quedan se recolocan en las
+   PRIMERAS columnas y el eje entero se desmorona: medido a 375 px, los cinco
+   rotulos visibles se amontonaban entre los 147 y los 202 px en vez de
+   repartirse por la pista. Se ve como "09:0012:00" pegados y parece un choque
+   de anchos, pero es un colapso de columnas.
+   visibility:hidden conserva la celda y cada rotulo se queda en su hora. */
+@container (max-width:470px){
+  .tod-eje span{visibility:hidden}
+  .tod-eje span:nth-child(3n+1),.tod-eje span:last-child{visibility:visible}
+}
 .tod-eje span:last-child{position:absolute;right:0;bottom:0;transform:none}
 
 .tod-filas{position:relative;display:flex;flex-direction:column;gap:3px}
@@ -571,8 +594,11 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
 .tg:first-child{padding-top:2px}
 
 /* un equipo = un carril */
+/* position+z-index: sin esto la banda de concurrencia, que es absoluta, se
+   pinta ENCIMA de los bloques en vez de por detrás. */
 .tf{display:grid;grid-template-columns:var(--tn) minmax(0,1fr);align-items:center;
-  width:100%;text-align:left;border-radius:10px;transition:background .18s var(--e)}
+  width:100%;text-align:left;border-radius:10px;transition:background .18s var(--e);
+  position:relative;z-index:1}
 .tf:hover{background:var(--vidrio2)}
 .tf:active{transform:scale(.996)}
 .tf .tn{font-size:12px;letter-spacing:-.01em;color:var(--tinta);padding:0 14px 0 4px;
@@ -582,7 +608,10 @@ html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft
 .tv{position:relative;height:30px;border-radius:9px;
   background-color:var(--vidrio2);border:1px solid var(--filo);
   background-image:linear-gradient(to right,var(--reja) 0 1px,transparent 1px);
-  background-size:calc((100% - 2px)/6) 100%;background-repeat:repeat-x;
+  /* /12, no /6: una línea por hora. Con franjas de 2 h, una banda de
+     concurrencia que empieza a las 11:00 caía en mitad de una celda vacía y no
+     había contra qué medirla. */
+  background-size:calc((100% - 2px)/12) 100%;background-repeat:repeat-x;
   container-type:inline-size}
 .tf.vacio .tv{background-color:transparent}
 .tp{position:absolute;top:2px;bottom:2px;border-radius:7px;overflow:hidden;
@@ -599,6 +628,47 @@ body.noche .tp.b,html.t-noche .tp.b{box-shadow:inset 0 0 0 1px var(--filo)}
    que los bloques de la vista semanal, girado 90 grados. */
 @container (max-width:420px){.tp i{display:none}}
 @container (max-width:260px){.tp b{display:none}.tp{padding:0}}
+
+/* ---------- concurrencia: cuantos equipos coinciden ----------
+   Tres piezas sobre el MISMO eje que los carriles. El numero aparece una sola
+   vez, en .rotulos: la cinta da la forma y la banda da la ubicacion, pero
+   ninguna repite la cifra.
+
+   ⚠ EL COLOR NO ES UN CUARTO ESTADO. Usa --purp a baja opacidad, el mismo
+   registro que la linea de "Ahora": anotacion de la interfaz. Los tres colores
+   de la leyenda (libre / reservado / bloqueado) siguen significando lo mismo.
+   Ver el contrato del proyecto. */
+.cinta{padding-left:var(--tn)}
+.cinta .rot{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.cinta .rot .t{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--tinta3)}
+.cinta .rot .m{margin-left:auto;font-family:var(--fm);font-size:10px;color:var(--tinta2)}
+.cinta .g{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;height:24px;align-items:end}
+.cinta .g i{display:block;border-radius:3px 3px 2px 2px;background:var(--purp);opacity:.40;
+  min-height:2px;height:calc(var(--h,0) * 1%)}
+.cinta .g i.cero{background:var(--reja);opacity:1;height:2px}
+.cinta .g i.pico{opacity:.85}
+body.noche .cinta .g i,html.t-noche .cinta .g i{background:var(--soft)}
+body.noche .cinta .g i.cero,html.t-noche .cinta .g i.cero{background:var(--reja)}
+
+/* la cifra: una por franja, centrada sobre ella. Agrupa las horas de igual
+   concurrencia, por eso no hay una por hora. */
+.rotulos{position:relative;height:19px;padding-left:var(--tn);margin-bottom:6px}
+.rotulos b{position:absolute;top:4px;font-family:var(--fm);font-size:9.5px;font-weight:700;
+  line-height:1;color:#fff;background:var(--purp);border-radius:5px;padding:3px 6px 4px;
+  left:calc(var(--tn) + (100% - var(--tn)) * var(--i) + (100% - var(--tn)) * var(--w) / 2);
+  transform:translateX(-50%)}
+body.noche .rotulos b,html.t-noche .rotulos b{background:var(--soft);color:var(--navy)}
+
+/* la franja vertical. Misma formula de anclaje que .tod-ahora: descuenta la
+   columna de nombres, asi que sobrevive al cambio de --tn en movil. */
+.simul{position:absolute;top:0;bottom:0;z-index:0;pointer-events:none;
+  left:calc(var(--tn) + (100% - var(--tn)) * var(--i));
+  width:calc((100% - var(--tn)) * var(--w));
+  background:rgba(57,101,250,calc(.045 * var(--n,2)));
+  border-left:1px solid rgba(57,101,250,.34);border-right:1px solid rgba(57,101,250,.34)}
+body.noche .simul,html.t-noche .simul{background:rgba(153,183,252,calc(.038 * var(--n,2)));
+  border-left-color:rgba(153,183,252,.32);border-right-color:rgba(153,183,252,.32)}
 
 /* "ahora": UNA linea que cruza todos los carriles, no una marca por fila. */
 .tod-ahora{position:absolute;top:0;bottom:0;width:2px;background:var(--purp);z-index:5;
@@ -874,6 +944,25 @@ body.noche .dm.hoy .num::after{background:var(--soft)}
 .aviso-c .btn{display:inline-block;background:var(--coral);color:var(--navy);border-radius:var(--pill);
   padding:12px 24px;font-size:12.5px;font-weight:600}
 .nota-vacio{padding:14px 18px;font-size:11.5px;color:var(--tinta2)}
+
+/* ---------- aviso de cobertura (fuera de la ventana de datos) ----------
+   El endpoint solo entrega una ventana de dias alrededor de hoy. Fuera de
+   ella la rejilla salia vacia, y vacio se lee igual que libre. Reusa .aviso-c,
+   el mismo cajon del error de carga: es el mismo tipo de mensaje —la web no
+   puede responder— y no hace falta un lenguaje nuevo. */
+.aviso-c.sin-datos p{max-width:420px}
+.aviso-c.sin-datos strong{color:var(--tinta);font-weight:600}
+.aviso-c .fina{font-size:11.5px;color:var(--tinta3);margin-bottom:0}
+
+/* Franja para cuando solo PARTE del periodo se sale: la rejilla se queda,
+   porque hay dias con datos buenos y esconderlos seria peor. */
+.franja-cob{display:flex;align-items:flex-start;gap:11px;margin:2px 0 14px;
+  padding:11px 15px;border-radius:var(--r3);
+  background:var(--vidrio2);border:1px solid var(--filo);
+  font-size:11.5px;line-height:1.5;color:var(--tinta2)}
+.franja-cob .i{flex:none;font-size:13px;line-height:1.3}
+.franja-cob strong{color:var(--tinta);font-weight:600}
+.mes .franja-cob,.sem .franja-cob{margin-top:6px}
 /* ---------- pie de página ----------
    Mismo tratamiento que la cabecera: pastilla flotante de cristal. No puede ir
    como texto suelto sobre el vídeo — ahí el contraste no se puede acotar. */

@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vista "Todos los equipos" — día · congelado para animación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================================
+   OPCION 5 — "El taller en movimiento"
+   Guardada el 2026-08-11. Deriva de la Opcion 4: misma paleta Purposium,
+   mismo vidrio esmerilado, mismos estados. Cambia UNA cosa: el fondo es un
+   video en bucle en lugar de una foto fija.
+
+   *** ESTA OPCION NO ES SOLO CSS ***
+   Es la unica que necesita tocar index.html: hay que anadir el elemento
+   <video id="fondo">. El fragmento exacto esta en index-fragmento.html.
+   Sin ese cambio, la opcion sigue funcionando y muestra la foto fija.
+
+   SIN VELO DE PANTALLA. La opacidad vive en el panel, no en un velo: ver la
+   nota larga junto a body::after.
+
+   PANEL AL 76 % EN LOS DOS TEMAS (2026-08-11, mas cristal a peticion de Jose).
+   Venia del 86 % en dia y el 80 % en noche. El 76 % es el suelo practico: por
+   debajo, --tinta3 (las horas y los rotulos pequenos) tendria que igualar a
+   --tinta2 en dia y a --tinta en noche, y la escala de tintas se colapsa.
+   Al bajar el panel hubo que oscurecer las tres tintas y sacar un azul de
+   texto aparte: ver las notas de :root.
+
+   BLOQUES TRASLUCIDOS AL 72 % (2026-08-11, a peticion de Jose).
+   El limite no es estetico, es medido: por debajo de 0.665 el subtitulo del
+   bloque bloqueado en tema dia cae de 4.5:1, y por debajo de 0.659 cae el del
+   bloque reservado en tema noche. 0.72 deja margen en los dos.
+   Peor caso sobre 9004 muestras de fondo (300 fotogramas + los dos pixeles
+   extremos + negro y blanco puros):
+     · DIA    reservado 9.42 / 6.87   bloqueado 6.62 / 5.34   libre 15.35 / 9.86
+     · NOCHE  reservado 6.40 / 5.02   bloqueado 13.77 / 10.37 libre  6.45 / 5.20
+
+   COSTE: el video pesa 38 KB en webm y 88 KB en mp4, a 640 px y 15 fps.
+   No se sirve en pantallas estrechas, ni con prefers-reduced-motion, ni con
+   prefers-reduced-data. En esos casos queda la foto de la Opcion 4.
+
+   Para activarla: copiar este archivo sobre css/estilos.css
+   y aplicar el fragmento de index-fragmento.html
+   ========================================================================== */
+
+:root{
+  /* Purposium */
+  --purp:#3965FA; --soft:#99B7FC; --pale:#E9EBFF; --white:#FFFFFF; --lgray:#EDEDED;
+  --navy:#1B1B39;
+  /* secundarios funcionales */
+  --verde:#8CC63E; --verde-cl:#E0FFB7; --ambar:#FFD16B; --coral:#FF6D47;
+
+  /* ⚠ REGLA ESTRUCTURAL — detalle-dia.js escribe estos tres nombres como
+     estilo EN LÍNEA en las cifras del resumen del día. Si faltan, esas tres
+     cifras pierden el color sin avisar. NO renombrar ni borrar. */
+  --reserv:#355010;   /* verde legible como TEXTO: 5.10 sobre el panel al 76 % */
+  --bloq:#1B1B39;
+  /* ⚠ REGLA ESTRUCTURAL — mes.js escribe --llen como estilo EN LÍNEA en cada
+     día (el % de ocupación). Aquí solo se declara el valor de reposo. */
+  --llen:0%;
+
+  /* roles — tema DÍA
+     Las tres tintas se oscurecieron al bajar el panel del 86 % al 76 %: con
+     más vídeo detrás, el texto necesita más cuerpo. Es el precio del cristal,
+     y está medido. --tinta3 es la que manda: es la de las horas y los rótulos
+     pequeños, y la que primero se cae. */
+  --tinta:#1B1B39; --tinta2:#383F5C; --tinta3:#464E6B;
+  /* Azul de marca EN TEXTO. No es --purp: #3965FA da 2.66 sobre el panel al
+     76 % y ya daba 3.44 al 86 % — llevaba fallando desde antes. --purp se
+     queda para los rellenos (botón activo, simulador), donde el texto va
+     blanco encima y sí cumple. */
+  --acento-tx:#24429F;
+  --vidrio:rgba(255,255,255,.76); --vidrio2:rgba(255,255,255,.42);
+  --filo:rgba(255,255,255,.72);
+  --carril:rgba(27,27,57,.28);        /* línea que agrupa los equipos del lateral */
+  /* Separadores. NO es --filo: --filo es el canto de cristal (blanco) y sobre
+     un panel casi blanco no se ve. Un separador tiene que contrastar con el
+     panel, no brillar sobre él. Son dos trabajos distintos. */
+  --linea:rgba(27,27,57,.16);
+  --libre-bg:rgba(255,255,255,.55); --libre-bd:rgba(27,27,57,.16); --libre-tx:var(--navy);
+  /* Bloques traslucidos al 72 %: el video se ve A TRAVES de las reservas.
+     El alfa esta medido, no elegido: ver la cabecera del archivo. */
+  --blk-o:rgba(140,198,62,.72);      /* #8CC63E al 72 % */
+  --blk-b:rgba(27,27,57,.72);        /* #1B1B39 al 72 % */
+  --reja:rgba(27,27,57,.11);         /* rejilla horaria detras de las tarjetas */
+  --relleno:#8CC63E; --nivel:#496D18;/* vista mes: relleno del dia y linea de nivel */
+  --so:0 2px 6px rgba(27,27,57,.07), 0 18px 48px rgba(27,27,57,.14);
+  --so2:0 1px 3px rgba(27,27,57,.06), 0 8px 22px rgba(27,27,57,.09);
+
+  --r:24px; --r2:18px; --r3:12px; --pill:999px; --hh:44px;
+  --f:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --e:cubic-bezier(.32,.72,0,1);
+  --foto:url(../assets/bg-completa.webp);     /* respaldo fijo */
+  --fondo-respaldo:#EDEDED;
+}
+/* Tema oscuro forzado a mano desde el botón de la cabecera. */
+html.t-noche body{
+  --tinta:#F2F4F7; --tinta2:#E2E6FA; --tinta3:#D2D8F2;
+  --acento-tx:#C6D6FE;               /* azul de marca EN TEXTO; --soft se queda para marcas */
+  --vidrio:rgba(27,27,57,.76); --vidrio2:rgba(255,255,255,.05);
+  --filo:rgba(255,255,255,.15);
+  --carril:rgba(255,255,255,.30);
+  --linea:rgba(255,255,255,.18);
+  --libre-bg:transparent; --libre-bd:rgba(153,183,252,.55); --libre-tx:var(--pale);
+  --blk-o:rgba(183,224,106,.72);     /* #B7E06A al 72 % */
+  --blk-b:rgba(27,27,57,.72);
+  --reja:rgba(255,255,255,.13);
+  --relleno:#B7E06A; --nivel:#1B1B39;
+  --verde:#B7E06A; --reserv:#C6E88A; --bloq:#D2D8F2;   /* legibles sobre el panel noche */
+  --so:0 2px 6px rgba(0,0,0,.22), 0 18px 48px rgba(0,0,0,.40);
+  --so2:0 1px 3px rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.28);
+}
+
+/* tema NOCHE
+   ⚠ Estos tokens viven TRES veces: aquí, en html.t-noche body y en el
+   @media (prefers-color-scheme: dark). CSS plano no permite compartirlos.
+   Si tocas uno, toca los tres — hay una comprobación que lo verifica. */
+body.noche{
+  --tinta:#F2F4F7; --tinta2:#E2E6FA; --tinta3:#D2D8F2;
+  --acento-tx:#C6D6FE;               /* azul de marca EN TEXTO; --soft se queda para marcas */
+  --vidrio:rgba(27,27,57,.76); --vidrio2:rgba(255,255,255,.05);
+  --filo:rgba(255,255,255,.15);
+  --carril:rgba(255,255,255,.30);
+  --linea:rgba(255,255,255,.18);
+  --libre-bg:transparent; --libre-bd:rgba(153,183,252,.55); --libre-tx:var(--pale);
+  --blk-o:rgba(183,224,106,.72);     /* #B7E06A al 72 % */
+  --blk-b:rgba(27,27,57,.72);
+  --reja:rgba(255,255,255,.13);
+  --relleno:#B7E06A; --nivel:#1B1B39;
+  --verde:#B7E06A; --reserv:#C6E88A; --bloq:#D2D8F2;   /* legibles sobre el panel noche */
+  --so:0 2px 6px rgba(0,0,0,.22), 0 18px 48px rgba(0,0,0,.40);
+  --so2:0 1px 3px rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.28);
+}
+
+/* Si el sistema del alumno pide tema oscuro, se aplica solo. La clase .dia
+   fuerza el claro; .noche fuerza el oscuro en cualquier caso.
+   NOTA: para que sea del todo correcto, index.html debe declarar
+   <meta name="color-scheme" content="light dark"> en vez de solo "light".
+   Sin ese cambio la web funciona igual, pero los controles nativos del
+   navegador se quedan en claro dentro del tema noche. */
+@media (prefers-color-scheme: dark){
+  html:not(.t-dia) body:not(.dia){
+  --tinta:#F2F4F7; --tinta2:#E2E6FA; --tinta3:#D2D8F2;
+  --acento-tx:#C6D6FE;               /* azul de marca EN TEXTO; --soft se queda para marcas */
+  --vidrio:rgba(27,27,57,.76); --vidrio2:rgba(255,255,255,.05);
+  --filo:rgba(255,255,255,.15);
+  --carril:rgba(255,255,255,.30);
+  --linea:rgba(255,255,255,.18);
+  --libre-bg:transparent; --libre-bd:rgba(153,183,252,.55); --libre-tx:var(--pale);
+  --blk-o:rgba(183,224,106,.72);     /* #B7E06A al 72 % */
+  --blk-b:rgba(27,27,57,.72);
+  --reja:rgba(255,255,255,.13);
+  --relleno:#B7E06A; --nivel:#1B1B39;
+  --verde:#B7E06A; --reserv:#C6E88A; --bloq:#D2D8F2;   /* legibles sobre el panel noche */
+  --so:0 2px 6px rgba(0,0,0,.22), 0 18px 48px rgba(0,0,0,.40);
+  --so2:0 1px 3px rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.28);
+  }
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+
+body{font-family:var(--f);color:var(--tinta);line-height:1.5;min-height:100vh;
+  -webkit-font-smoothing:antialiased;background:var(--lgray)}
+/* CAPA 0 · el vídeo. Es un elemento real del DOM, no un background:
+   por eso esta opción sí necesita cuatro líneas en index.html. */
+#fondo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+  pointer-events:none;background:var(--fondo-respaldo)}
+/* Respaldo: si el vídeo no carga, no se reproduce o se decide no servirlo,
+   queda la foto fija de la Opción 4. El sitio nunca se queda sin fondo. */
+body::before{content:"";position:fixed;inset:0;z-index:-3;background-image:var(--foto);
+  background-size:cover;background-position:center}
+/* SIN VELO DE PANTALLA COMPLETA.
+   El velo tenía sentido con una foto fija: acotaba el contraste del texto.
+   Con vídeo lo mata: al 68 % (día) o al 80 % (noche) el fondo compuesto varía
+   solo 1.57:1 y el movimiento deja de percibirse. Medido sobre los fotogramas.
+   La solución es mover la responsabilidad al panel: el texto vive DENTRO de un
+   panel, así que basta con que el panel sea opaco por sí mismo. El fondo entre
+   paneles queda entonces al 100 % del vídeo: 5.63:1 de rango, 3.6 veces más. */
+body::after{display:none}
+
+.panel{background:var(--vidrio);border-radius:var(--r);box-shadow:var(--so);
+  border:1px solid var(--filo);overflow:hidden;position:relative;
+  -webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+body.sinblur .panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.94)}
+body.noche.sinblur .panel{background:rgba(27,27,57,.92)}
+.panel::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;z-index:6;
+  background:linear-gradient(90deg,transparent,var(--filo),transparent)}
+
+
+/* ============================================================================
+   CUÁNDO NO SE SIRVE EL VÍDEO
+   El caso principal de esta web es un alumno con prisa, en el pasillo, con
+   datos móviles. Un vídeo a pantalla completa detrás de cuatro paneles con
+   backdrop-filter obliga al navegador a volver a desenfocar en cada fotograma:
+   es el escenario más caro que tiene esta interfaz.
+   Por eso el vídeo es una mejora de escritorio, no la base.
+   ========================================================================== */
+
+/* 1. En pantallas estrechas no se muestra: queda la foto fija. El JS además
+      lo pausa, así no gasta batería ni datos. */
+@media (max-width:900px){ #fondo{display:none} }
+
+/* 2. Si el sistema pide menos movimiento, el vídeo desaparece. Un fondo en
+      movimiento constante es exactamente lo que esa preferencia evita. */
+@media (prefers-reduced-motion:reduce){ #fondo{display:none} }
+
+/* 3. Modo de ahorro de datos del navegador. */
+@media (prefers-reduced-data:reduce){ #fondo{display:none} }
+
+/* 4. Escape manual: body.sinvideo lo apaga en cualquier caso. */
+body.sinvideo #fondo{display:none}
+
+/* ---------- cabecera ----------
+   Ya no es una franja pegada a los bordes: es una pastilla flotante con las
+   mismas esquinas que los paneles. Tres columnas — Inicio a la izquierda, la
+   marca centrada, los controles a la derecha. Las columnas de los lados son
+   1fr para que la marca quede centrada de verdad. */
+/* NO es sticky a proposito (2026-08-13): se va con el scroll como el resto de
+   la pagina. Era position:sticky con top:12px; si algun dia se quiere de vuelta
+   hay que reponer las dos, porque un top suelto sobre position:relative
+   desplaza la barra 12px hacia abajo en vez de no hacer nada. */
+.top{position:relative;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:16px;padding:12px 20px;margin:12px 24px 0;
+  background:var(--vidrio);border:1px solid var(--filo);border-radius:var(--r);
+  box-shadow:var(--so2);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
+.marca{justify-self:center;display:flex;align-items:center;gap:12px}
+.ctrl{justify-self:end;display:flex;align-items:center;gap:12px}
+/* Vuelve a la web principal del Fab Lab. Mismo tratamiento que el botón de
+   tema para que se lean como pareja de controles, no como un enlace suelto. */
+.btn-inicio{justify-self:start;display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;font-weight:600;text-decoration:none;color:var(--acento-tx);
+  background:var(--vidrio2);border:1px solid var(--filo);padding:9px 17px;
+  border-radius:var(--pill);white-space:nowrap;
+  transition:background .18s var(--e),transform .12s var(--e)}
+.btn-inicio:hover{background:var(--vidrio)}
+.btn-inicio:active{transform:scale(.95)}
+.btn-inicio .ic{font-size:14px;line-height:1}
+/* El logo va en blanco sin fondo: es un SVG con fill:currentColor, así que
+   basta con darle color al contenedor. */
+.marca .logo{width:46px;height:46px;flex:none;color:#fff;display:block}
+html.t-dia .marca .logo, body.dia .marca .logo{color:var(--navy)}
+@media (prefers-color-scheme: light){ html:not(.t-noche) .marca .logo{color:var(--navy)} }
+/* Titulo de la web. Sin subtitulo desde 2026-08-11: el nombre ya dice lo que
+   es, y la linea de apoyo competia con el titulo de la semana. */
+.marca .t{font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1.1;text-transform:uppercase}
+@media(max-width:640px){ .marca .t{font-size:17px} .marca .logo{width:34px;height:34px} }
+/* En pantallas estrechas no caben tres columnas: la marca se pone arriba a lo
+   ancho y los dos controles debajo, uno a cada lado. Nada se oculta. */
+@media(max-width:900px){
+  .top{margin:8px 12px 0;padding:11px 14px;row-gap:11px;grid-template-columns:1fr auto}
+  .marca{grid-column:1/-1;grid-row:1}
+  .btn-inicio{grid-row:2} .ctrl{grid-row:2}
+}
+.ts{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--tinta2);
+  background:var(--vidrio);border:1px solid var(--filo);padding:8px 8px 8px 15px;border-radius:var(--pill)}
+.ts .pt{width:7px;height:7px;border-radius:var(--pill);background:var(--verde)}
+.ts .pt.viejo{background:var(--ambar)}
+.btn-r{width:26px;height:26px;border-radius:var(--pill);background:var(--vidrio2);
+  display:grid;place-items:center;font-size:13px;transition:background .18s var(--e)}
+.btn-r:active{transform:scale(.92)}
+
+/* ---------- botón de tema ---------- */
+.btn-tema{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;
+  color:var(--tinta2);background:var(--vidrio2);border:1px solid var(--filo);
+  padding:8px 15px;border-radius:var(--pill);cursor:pointer;white-space:nowrap;
+  transition:background .18s var(--e),color .18s var(--e),transform .12s var(--e)}
+.btn-tema:hover{color:var(--tinta)}
+.btn-tema:active{transform:scale(.95)}
+.btn-tema .ico{font-size:14px;line-height:1}
+.btn-tema[data-modo="auto"] .ico{color:var(--purp)}
+body.noche .btn-tema[data-modo="auto"] .ico,
+html.t-noche .btn-tema[data-modo="auto"] .ico{color:var(--soft)}
+@media(max-width:640px){ .btn-tema .txt{display:none} .btn-tema{padding:8px 11px} }
+
+#banner:empty{display:none}
+.banner{display:flex;gap:12px;padding:14px 24px;background:var(--ambar);color:var(--navy)}
+.banner .tx{font-size:12.5px}.banner .tx b{display:block;font-weight:600}
+
+/* Tres columnas, y cada una responde UNA pregunta:
+     izquierda  → qué equipos hay
+     centro     → cuándo está ocupado (cronograma) y qué equipo es (panel #equipo)
+     derecha    → cómo está ese día
+   El panel del equipo cuelga del centro, bajo el calendario, para que en
+   celular caiga justo detrás de él. */
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 372px;gap:18px;
+  padding:20px 24px 22px;align-items:start}
+#centro{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* Sin esto queda una caja de cristal vacía: #equipo no tiene contenido en el
+   modo "Todos los equipos", donde no hay un equipo seleccionado. */
+#equipo:empty,#detalle:empty{display:none}
+
+/* ---------- lateral ---------- */
+.buscador{padding:14px 14px 8px}
+.buscador input{width:100%;border:1px solid var(--filo);border-radius:var(--pill);padding:12px 18px;
+  font:inherit;font-size:12.5px;color:var(--tinta);background:var(--vidrio2)}
+.buscador input::placeholder{color:var(--tinta3)}
+.buscador input:focus{outline:2px solid var(--purp);outline-offset:1px}
+.lista{padding-bottom:10px}
+.gh{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:2px 10px;
+  width:calc(100% - 20px);border-radius:var(--r3);transition:background .18s var(--e)}
+.gh:hover,.gh[aria-expanded="true"]{background:var(--vidrio2)}
+.gh .chev{font-size:8px;color:var(--tinta3);width:9px;flex:none;transition:transform .22s var(--e)}
+.gh[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.gh .gn{font-size:13px;font-weight:500;flex:1;letter-spacing:-.01em}
+/* Grupo desplegado: se marca el encabezado para que se vea de quien cuelgan
+   los equipos de abajo. Es la mitad visual del carril de .rec. */
+.gh[aria-expanded="true"] .gn{font-weight:700;color:var(--acento-tx)}
+.gh[aria-expanded="true"] .chev{color:var(--acento-tx)}
+/* Contador de grupo y punto de estado ocultos a pedido de Jose (2026-08-11).
+   El estado sigue en el texto de cada recurso ("Libre", "Ocupado hasta…") y en
+   el calendario, que es donde de verdad se consulta. Se quitan con CSS, no
+   tocando el JS: volver a mostrarlos es borrar estas dos reglas. */
+.gh .cnt{display:none}
+.gh .cnt em{font-style:normal;font-weight:600;color:var(--acento-tx)}
+/* Los equipos cuelgan de su grupo: sangrados y unidos por un carril continuo.
+   El carril se estira 2px arriba y abajo para tapar el margen entre items y
+   leerse como una sola linea, no como guiones sueltos. */
+/* ⚠ EL CARRIL VA ALINEADO CON LA FLECHA DEL GRUPO. La cuenta, desde el borde
+   del panel: .gh tiene margen 10 + relleno 14 y la flecha mide 9 de ancho, o
+   sea que su centro cae en 10+14+4.5 = 28.5px. El carril tiene que caer ahí.
+   Con .rec a 32px de margen y el carril en -4.5px, su centro queda en
+   32-4.5+1 = 28.5px, y quedan 3.5px de aire entre el carril y la pastilla
+   azul del equipo seleccionado — antes se tocaban.
+   El relleno izquierdo de .rec es 11 y no 14 para que el nombre caiga en
+   32+11 = 43px, justo donde empieza el nombre del grupo. Si cambia el relleno de .gh o el ancho de .chev, hay que
+   rehacer esta cuenta — hay una comprobación que la mide en el navegador. */
+.rec{display:flex;align-items:center;gap:0;padding:10px 14px 10px 11px;margin:2px 10px 2px 32px;
+  width:calc(100% - 42px);border-radius:var(--r3);position:relative;
+  transition:background .18s var(--e)}
+.rec::before{content:"";position:absolute;left:-4.5px;top:-2px;bottom:-2px;width:2px;
+  border-radius:2px;background:var(--carril)}
+.rec:hover{background:var(--vidrio2)}
+.rec .est{display:none}
+/* El estado en vivo ("Libre", "Ocupado hasta…") se quita del lateral a peticion
+   de Jose (2026-08-11): esta en la ficha de la derecha y en el calendario, que
+   es donde se consulta de verdad. Se oculta con CSS; el JS sigue calculandolo. */
+.rec .s{display:none}
+.rec .n{display:block;font-size:12.5px;letter-spacing:-.01em}
+.rec.on{background:var(--purp)}
+.rec.on::before{background:var(--purp)}
+.rec.on .n{color:#fff;font-weight:600}
+.rec:active{transform:scale(.985)}
+.e-libre{background:var(--verde)} .e-ocup{background:var(--verde)}
+.e-bloq{background:var(--navy);box-shadow:0 0 0 1px var(--filo)}
+.e-cerr{background:var(--tinta3)}
+body.noche .e-bloq{background:var(--soft)}
+.rec.on .est{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.grupo-vacio{padding:16px 18px;font-size:12px;color:var(--tinta2)}
+
+
+/* ---------- selectores que faltaban ---------- */
+.banner .i{font-size:15px;line-height:1.3;flex:none}
+.ts.actualizando .pt{animation:pulso 1s ease-in-out infinite}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.3}}
+/* colores de texto del estado en el lateral */
+.t-libre{color:var(--reserv)}
+.t-ocup{color:var(--reserv)}
+.t-bloq{color:var(--tinta2)}
+.t-cerr{color:var(--tinta3)}
+.rec.on .t-libre,.rec.on .t-ocup,.rec.on .t-bloq,.rec.on .t-cerr{color:rgba(255,255,255,.85)}
+
+/* ---------- cabecera de zona ---------- */
+/* Tres columnas: "Esta semana" a la izquierda, el titulo ENTRE LAS FLECHAS en
+   el centro exacto, y el conmutador Semana/Mes a la derecha. Las columnas de
+   los lados son 1fr para que el centro quede centrado de verdad y no se
+   desplace segun lo que midan los botones. */
+.cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  padding:18px 22px 14px}
+/* "Esta semana" tiene la MISMA caja que el conmutador Semana/Mes, y por eso
+   repite su aritmética en vez de inventar otra: el conmutador es un marco de
+   4px alrededor de un botón de 8/18, así que aquí el relleno es 4+8 y 4+18.
+   Si algún día cambia el relleno de .conm o de .conm button, cambia aquí. */
+.cab .hoy{justify-self:start;padding:12px 22px;border-radius:var(--pill);
+  font-size:12.5px;font-weight:500;background:var(--vidrio2);border:1px solid var(--filo);
+  white-space:nowrap;transition:background .18s var(--e),transform .12s var(--e)}
+.cab .hoy:active{transform:scale(.95)}
+.titulo{justify-self:center;display:flex;align-items:center;gap:14px}
+/* El círculo mantiene sus 36px; lo que crece es la flecha de dentro. A 14px el
+   glifo ‹ es un palito y se perdía dentro del botón. */
+.titulo .fl{width:36px;height:36px;flex:none;border-radius:var(--pill);
+  display:grid;place-items:center;background:var(--vidrio2);border:1px solid var(--filo);
+  font-size:25px;line-height:1;color:var(--tinta);padding-bottom:3px;
+  transition:background .18s var(--e),transform .12s var(--e)}
+.titulo .fl:hover{background:var(--vidrio)}
+.titulo .fl:active{transform:scale(.93)}
+/* "Semana 7" es el titulo de la zona; el rango de fechas es su apoyo, debajo.
+   El min-width evita que las flechas bailen al pasar de "Semana 9" a
+   "Vacaciones", o de "mayo" a "septiembre". */
+.cab h3{font-size:27px;font-weight:700;letter-spacing:-.035em;line-height:1.05;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-width:210px;text-align:center}
+.cab h3 em{font-style:normal;font-size:13px;font-weight:500;color:var(--tinta2);
+  letter-spacing:0}
+@media(max-width:1180px){
+  .cab{grid-template-columns:1fr 1fr;row-gap:12px}
+  .titulo{grid-column:1/-1;grid-row:1}
+  .cab .hoy{grid-row:2} .conm{grid-row:2}
+}
+@media(max-width:640px){ .cab h3{font-size:22px;min-width:150px} }
+.conm{justify-self:end;display:inline-flex;background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:4px;gap:2px}
+.conm button{font-size:12.5px;font-weight:500;padding:8px 18px;border-radius:var(--pill);
+  color:var(--tinta2);transition:background .2s var(--e),color .2s}
+.conm button.on{background:var(--purp);color:#fff}
+.conm button:active{transform:scale(.97)}
+
+/* ---------- semana ---------- */
+.sem{padding:4px 22px 20px}
+.sem-head{display:grid;grid-template-columns:58px repeat(6,minmax(0,1fr));gap:0 12px;margin-bottom:10px}
+.sem-head .dl{font-size:9.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3)}
+.sem-head .dn{font-size:25px;font-weight:600;letter-spacing:-.04em;line-height:1.05;margin-top:2px}
+.sem-head .act .dn,.sem-head .act .dl{color:var(--acento-tx)}
+.sem-body{display:grid;grid-template-columns:58px repeat(6,minmax(0,1fr));gap:0 12px}
+/* ⚠ ALINEACION DE LAS HORAS CON LA REJILLA — no es cosmetica.
+   .dia mide var(--hh)*12 CON borde de 1px, asi que su rejilla de 720 minutos
+   solo ocupa var(--hh)*12 - 2px. Si el eje reparte 12 filas sobre la altura
+   completa, cada hora se desvia hasta 2px y las 20:00 no coinciden con su
+   linea. El padding de 1px le da al eje exactamente la misma caja interior.
+   Si algun dia cambia el grosor del borde de .dia, hay que cambiarlo aqui. */
+.ejeh{display:grid;grid-template-rows:repeat(12,1fr);height:calc(var(--hh)*12);padding:1px 0}
+.ejeh span{font-family:var(--fm);font-size:10px;color:var(--tinta3);text-align:right;
+  padding-right:13px;align-self:start;line-height:1;transform:translateY(-50%);
+  font-variant-numeric:tabular-nums}
+/* ⚠ El 21:00 es el CIERRE, no el inicio de una franja: sale de la rejilla y se
+   ancla a mano al borde inferior. No vale meterlo como fila 13 ni forzarle
+   grid-row:12 — probado, y en los dos casos la colocacion automatica empuja el
+   20:00 a una fila implicita, las doce explicitas se encogen y las horas se
+   desalinean hasta 8px. Posicionado absoluto, el resto de la rejilla ni se
+   entera. El bottom:0 cae en el borde interior del eje, que es exactamente
+   donde termina la rejilla de 720 minutos de la tarjeta. */
+.ejeh{position:relative}
+.ejeh span:last-child{position:absolute;right:0;bottom:1px;transform:translateY(50%)}
+
+/* La rejilla horaria va en el FONDO de la tarjeta: una linea por hora, con el
+   mismo paso que el eje. Al ser los bloques traslucidos, se ve por debajo de
+   ellos y se entiende a que hora empieza cada reserva sin contar cuadros. */
+.dia{display:grid;grid-template-rows:repeat(720,1fr);height:calc(var(--hh)*12);position:relative;
+  overflow:hidden;container-type:inline-size;padding:0;
+  background-color:var(--vidrio2);
+  background-image:linear-gradient(to bottom,var(--reja) 0 1px,transparent 1px);
+  background-size:100% calc((var(--hh)*12 - 2px)/12);
+  background-repeat:repeat-y;
+  border:1px solid var(--filo);border-radius:var(--r2);box-shadow:var(--so2);
+  transition:box-shadow .2s var(--e),transform .14s var(--e)}
+.dia:hover:not(.act){box-shadow:var(--so)}
+.dia.act{box-shadow:var(--so),0 0 0 2px var(--purp)}
+.dia:active{transform:scale(.993)}
+
+.blk{min-height:0;overflow:hidden;padding:7px 10px;margin:3px;border-radius:10px}
+.blk .bt{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;letter-spacing:-.01em}
+.blk .bc{font-size:9.5px;margin-top:1px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.l{background:var(--libre-bg);color:var(--libre-tx);border:1px solid var(--libre-bd)}
+.blk.o{background:var(--blk-o);color:var(--navy)}
+.blk.o .bt::after{content:" · Reservado";font-weight:400;opacity:.85}
+.blk.b{background:var(--blk-b);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+body.noche .blk.b{box-shadow:inset 0 0 0 1px var(--filo)}
+/* Tres niveles de detalle segun lo ancha que sea la tarjeta del dia. Antes era
+   un solo corte a 112px que apagaba TODO el texto de golpe: en un portatil de
+   1440px la columna mide 92px y el calendario se quedaba en barras de color sin
+   una sola hora. Ahora primero cae el sufijo, luego el subtitulo, y solo en
+   columnas de verdad estrechas cae la hora. */
+@container (max-width:150px){.blk.o .bt::after{content:none}}
+@container (max-width:112px){.blk .bc{display:none}.blk{padding:6px 8px}}
+@container (max-width:100px){.blk{padding:6px 4px}}
+@container (max-width:72px){.blk .bt{display:none}.blk{padding:0}}
+
+.ahora-l{position:absolute;left:0;right:0;height:2px;background:var(--purp);z-index:5}
+body.noche .ahora-l{background:var(--soft)}
+.ahora-l::before{content:"";position:absolute;left:0;top:-3px;width:8px;height:8px;
+  border-radius:var(--pill);background:currentColor;color:var(--purp);animation:latido 2.4s ease-out infinite}
+body.noche .ahora-l::before{background:var(--soft)}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(57,101,250,.5)}
+  70%{box-shadow:0 0 0 10px rgba(57,101,250,0)}100%{box-shadow:0 0 0 0 rgba(57,101,250,0)}}
+.leyenda-est{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;padding-top:14px;
+  border-top:1px solid var(--linea)}
+.leyenda-est span{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--tinta2)}
+.leyenda-est i{width:24px;height:14px;border-radius:5px;display:block;flex:none}
+.k-libre{background:var(--libre-bg);border:1px solid var(--libre-bd)}
+.k-reserv{background:var(--blk-o)}
+.k-bloq{background:var(--navy);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 4px,transparent 4px 9px)}
+/* "Ahora" no es un bloque de color: es una raya con un punto, igual que la
+   marca real sobre la rejilla. La muestra tiene que parecerse a la cosa. */
+.k-ahora{background:transparent;border-radius:0;position:relative}
+.k-ahora::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;
+  background:var(--purp)}
+.k-ahora::after{content:"";position:absolute;left:0;top:3px;width:8px;height:8px;
+  border-radius:var(--pill);background:var(--purp)}
+body.noche .k-ahora::before,body.noche .k-ahora::after,
+html.t-noche .k-ahora::before,html.t-noche .k-ahora::after{background:var(--soft)}
+
+/* ---------- modo "Todos los equipos" -------------------------------------
+   Simetrico de la vista semanal: alli se fija el EQUIPO y se despliega
+   dia x hora; aqui se fija el DIA y se despliega equipo x hora. Por eso no
+   hay vista de mes en este modo: seria el tercer eje y no cabe en un plano.
+
+   NO hay color por grupo ni por equipo (contrato del proyecto): los mismos
+   tres estados de siempre. Un color por maquina convierte esto en confeti.
+
+   --tn es el ancho de la columna de nombres. Lo usan la regla de horas
+   (padding-left), cada carril (grid-template-columns) y la linea de "ahora"
+   (que se coloca con una FRACCION, no con un %, porque su caja incluye esa
+   columna). Si cambia --tn, las tres se mueven juntas. */
+.tod{padding:4px 22px 20px;--tn:186px}
+
+/* fila fija del lateral */
+.rec-todos{display:flex;align-items:center;gap:11px;width:calc(100% - 20px);
+  margin:2px 10px 10px;padding:11px 14px;border-radius:var(--r3);text-align:left;
+  transition:background .18s var(--e)}
+.rec-todos:hover{background:var(--vidrio2)}
+.rec-todos:active{transform:scale(.985)}
+.rec-todos .mk{display:grid;gap:2.5px;width:15px;flex:none}
+.rec-todos .mk i{display:block;height:2.5px;border-radius:2px;background:var(--tinta3)}
+.rec-todos .mk i:nth-child(1){width:100%}
+.rec-todos .mk i:nth-child(2){width:64%}
+.rec-todos .mk i:nth-child(3){width:84%}
+.rec-todos .n{display:block;font-size:12.5px;font-weight:600;letter-spacing:-.01em}
+.rec-todos .s{display:block;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.rec-todos.on{background:var(--purp)}
+.rec-todos.on .n,.rec-todos.on .s{color:#fff}
+.rec-todos.on .s{opacity:.82}
+.rec-todos.on .mk i{background:rgba(255,255,255,.85)}
+/* separador: la fila no pertenece a ningun grupo, y tiene que verse */
+.todos-wrap:not(:empty){border-bottom:1px solid var(--linea);margin-bottom:8px;padding-bottom:2px}
+
+/* barra de filtro */
+.tod-barra{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 14px}
+.filtro{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:500;
+  color:var(--tinta2);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:8px 16px;transition:background .18s var(--e)}
+.filtro .mk{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--tinta3);flex:none;
+  display:grid;place-items:center;transition:background .18s var(--e)}
+.filtro.on{background:var(--purp);border-color:var(--purp);color:#fff}
+.filtro.on .mk{background:#fff;border-color:#fff}
+.filtro.on .mk::after{content:"";width:7px;height:4px;border-left:2px solid var(--purp);
+  border-bottom:2px solid var(--purp);transform:rotate(-45deg) translate(1px,-1px)}
+.filtro:active{transform:scale(.97)}
+.tod-barra .cuenta{font-size:11.5px;color:var(--tinta3)}
+
+/* El deslizamiento horizontal es una valvula de escape para ventanas muy
+   estrechas de escritorio, no el modo normal: en celular la rejilla se
+   comprime y ya esta. Razon: el panel es de cristal, asi que una columna de
+   nombres fija (position:sticky) dejaria ver las reservas POR DEBAJO del
+   nombre. Sin deslizamiento no hace falta fijar nada. */
+.tod-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.tod-rej,.tmat{min-width:460px}
+.tod-rej{container-type:inline-size}   /* lo consulta la regla del <em> del eje */
+
+/* regla de horas: 6 franjas de 2 h, misma cuenta que .ejeh pero en horizontal.
+   El 21:00 es el CIERRE y sale de la rejilla, anclado al borde derecho. */
+.tod-eje{position:relative;display:grid;grid-template-columns:repeat(12,1fr);
+  padding-left:var(--tn);margin-bottom:7px}
+/* ⚠ justify-self:start NO ES COSMETICO. Sin el, el <span> es una celda de
+   rejilla que se ESTIRA hasta llenar su columna, y translateX(-50%) lo corre
+   media COLUMNA (78px a 1920 de ventana) en vez de medio texto: el 09:00 se
+   salia sobre la columna de nombres y ninguna hora caia sobre su bloque.
+   Con justify-self:start la celda se encoge al texto y el -50% ya centra lo
+   que se ve. Medido: desfase 0 en 1280, 1366, 1500 y 1920.
+   El 09:00 ademas no se centra: se alinea a la izquierda con el inicio de la
+   pista, y el 21:00 a la derecha con el final — igual que hace el eje vertical
+   de la vista semanal. Son los dos extremos; centrarlos los deja colgando. */
+.tod-eje span{justify-self:start;font-family:var(--fm);font-size:10px;color:var(--tinta3);
+  line-height:1;font-variant-numeric:tabular-nums;transform:translateX(-50%)}
+.tod-eje span:first-child{transform:none}
+.tod-eje em{font-style:normal}
+/* ⚠ DEFECTO ANTIGUO, no lo trae la rejilla horaria: el 09:00 se ancla a la
+   izquierda (transform:none) mientras el rótulo siguiente se centra, y el
+   segundo cae en el 16,7 % de la pista TANTO con 6 columnas como con 12. Por
+   debajo de ~520 px de pista se solapaban 7 px; ya pasaba antes de este cambio.
+   Arreglo: no se esconde ningún rótulo, se acorta el texto. En un eje que solo
+   tiene horas en punto, ":00" no aporta nada. 13 px por rótulo en vez de 32.
+   Medido: los 13 caben hasta el mínimo de 460 px con 4,8 px de separación. */
+@container (max-width:900px){ .tod-eje em{display:none} }
+/* Por debajo de ~470 px de caja ni el rotulo corto cabe y hay que saltarse
+   algunos.
+   ⚠⚠ AQUI NO SE PUEDE USAR display:none. Un hijo con display:none SALE del
+   flujo de la rejilla, asi que los rotulos que quedan se recolocan en las
+   PRIMERAS columnas y el eje entero se desmorona: medido a 375 px, los cinco
+   rotulos visibles se amontonaban entre los 147 y los 202 px en vez de
+   repartirse por la pista. Se ve como "09:0012:00" pegados y parece un choque
+   de anchos, pero es un colapso de columnas.
+   visibility:hidden conserva la celda y cada rotulo se queda en su hora. */
+@container (max-width:470px){
+  .tod-eje span{visibility:hidden}
+  .tod-eje span:nth-child(3n+1),.tod-eje span:last-child{visibility:visible}
+}
+.tod-eje span:last-child{position:absolute;right:0;bottom:0;transform:none}
+
+.tod-filas{position:relative;display:flex;flex-direction:column;gap:3px}
+
+/* encabezado de categoria: rotulo, no boton. Ordena sin pedir atencion.
+   Va alineado con los nombres, no con los carriles: el ojo baja por una sola
+   columna izquierda (categoria -> equipos) en vez de saltar de lado. */
+.tg{padding:12px 0 5px 4px}
+.tg span{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--tinta3)}
+.tg:first-child{padding-top:2px}
+
+/* un equipo = un carril */
+/* position+z-index: sin esto la banda de concurrencia, que es absoluta, se
+   pinta ENCIMA de los bloques en vez de por detrás. */
+.tf{display:grid;grid-template-columns:var(--tn) minmax(0,1fr);align-items:center;
+  width:100%;text-align:left;border-radius:10px;transition:background .18s var(--e);
+  position:relative;z-index:1}
+.tf:hover{background:var(--vidrio2)}
+.tf:active{transform:scale(.996)}
+.tf .tn{font-size:12px;letter-spacing:-.01em;color:var(--tinta);padding:0 14px 0 4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Los libres no se esconden: se apagan. La vista se lee por contraste. */
+.tf.vacio .tn{color:var(--tinta3)}
+.tv{position:relative;height:30px;border-radius:9px;
+  background-color:var(--vidrio2);border:1px solid var(--filo);
+  background-image:linear-gradient(to right,var(--reja) 0 1px,transparent 1px);
+  /* /12, no /6: una línea por hora. Con franjas de 2 h, una banda de
+     concurrencia que empieza a las 11:00 caía en mitad de una celda vacía y no
+     había contra qué medirla. */
+  background-size:calc((100% - 2px)/12) 100%;background-repeat:repeat-x;
+  container-type:inline-size}
+.tf.vacio .tv{background-color:transparent}
+.tp{position:absolute;top:2px;bottom:2px;border-radius:7px;overflow:hidden;
+  padding:0 8px;display:flex;align-items:center;gap:7px;min-width:0}
+.tp b{font-size:10px;font-weight:600;font-family:var(--fm);white-space:nowrap;letter-spacing:-.02em}
+.tp i{font-style:normal;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;min-width:0}
+.tp.o{background:var(--blk-o);color:var(--navy)}
+/* El bloqueado lleva SIEMPRE trama, nunca solo color (contrato del proyecto). */
+.tp.b{background:var(--blk-b);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+body.noche .tp.b,html.t-noche .tp.b{box-shadow:inset 0 0 0 1px var(--filo)}
+/* Carril estrecho: primero cae el subtitulo, luego la hora. Mismo criterio
+   que los bloques de la vista semanal, girado 90 grados. */
+@container (max-width:420px){.tp i{display:none}}
+@container (max-width:260px){.tp b{display:none}.tp{padding:0}}
+
+/* ---------- concurrencia: cuantos equipos coinciden ----------
+   Tres piezas sobre el MISMO eje que los carriles. El numero aparece una sola
+   vez, en .rotulos: la cinta da la forma y la banda da la ubicacion, pero
+   ninguna repite la cifra.
+
+   ⚠ EL COLOR NO ES UN CUARTO ESTADO. Usa --purp a baja opacidad, el mismo
+   registro que la linea de "Ahora": anotacion de la interfaz. Los tres colores
+   de la leyenda (libre / reservado / bloqueado) siguen significando lo mismo.
+   Ver el contrato del proyecto. */
+.cinta{padding-left:var(--tn)}
+.cinta .rot{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.cinta .rot .t{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--tinta3)}
+.cinta .rot .m{margin-left:auto;font-family:var(--fm);font-size:10px;color:var(--tinta2)}
+.cinta .g{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;height:24px;align-items:end}
+.cinta .g i{display:block;border-radius:3px 3px 2px 2px;background:var(--purp);opacity:.40;
+  min-height:2px;height:calc(var(--h,0) * 1%)}
+.cinta .g i.cero{background:var(--reja);opacity:1;height:2px}
+.cinta .g i.pico{opacity:.85}
+body.noche .cinta .g i,html.t-noche .cinta .g i{background:var(--soft)}
+body.noche .cinta .g i.cero,html.t-noche .cinta .g i.cero{background:var(--reja)}
+
+/* la cifra: una por franja, centrada sobre ella. Agrupa las horas de igual
+   concurrencia, por eso no hay una por hora. */
+.rotulos{position:relative;height:19px;padding-left:var(--tn);margin-bottom:6px}
+.rotulos b{position:absolute;top:4px;font-family:var(--fm);font-size:9.5px;font-weight:700;
+  line-height:1;color:#fff;background:var(--purp);border-radius:5px;padding:3px 6px 4px;
+  left:calc(var(--tn) + (100% - var(--tn)) * var(--i) + (100% - var(--tn)) * var(--w) / 2);
+  transform:translateX(-50%)}
+body.noche .rotulos b,html.t-noche .rotulos b{background:var(--soft);color:var(--navy)}
+
+/* la franja vertical. Misma formula de anclaje que .tod-ahora: descuenta la
+   columna de nombres, asi que sobrevive al cambio de --tn en movil. */
+.simul{position:absolute;top:0;bottom:0;z-index:0;pointer-events:none;
+  left:calc(var(--tn) + (100% - var(--tn)) * var(--i));
+  width:calc((100% - var(--tn)) * var(--w));
+  background:rgba(57,101,250,calc(.045 * var(--n,2)));
+  border-left:1px solid rgba(57,101,250,.34);border-right:1px solid rgba(57,101,250,.34)}
+body.noche .simul,html.t-noche .simul{background:rgba(153,183,252,calc(.038 * var(--n,2)));
+  border-left-color:rgba(153,183,252,.32);border-right-color:rgba(153,183,252,.32)}
+
+/* "ahora": UNA linea que cruza todos los carriles, no una marca por fila. */
+.tod-ahora{position:absolute;top:0;bottom:0;width:2px;background:var(--purp);z-index:5;
+  left:calc(var(--tn) + (100% - var(--tn)) * var(--f,0));pointer-events:none}
+body.noche .tod-ahora,html.t-noche .tod-ahora{background:var(--soft)}
+.tod-ahora::before{content:"";position:absolute;left:-3px;top:-4px;width:8px;height:8px;
+  border-radius:var(--pill);background:var(--purp);animation:latido 2.4s ease-out infinite}
+body.noche .tod-ahora::before,html.t-noche .tod-ahora::before{background:var(--soft)}
+
+/* matriz semanal: equipos x 6 dias */
+.tmat{display:flex;flex-direction:column;gap:3px}
+.tfm{display:grid;grid-template-columns:var(--tn) repeat(6,minmax(0,1fr));gap:0 6px;align-items:center}
+.tfm .tn{font-size:12px;color:var(--tinta);padding:0 14px 0 4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tfm-h{margin-bottom:5px}
+.tfm-h .tc{display:flex;flex-direction:column;align-items:center;gap:1px}
+.tfm-h .dl{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta3)}
+.tfm-h .dn{font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.tfm-h .act .dl,.tfm-h .act .dn{color:var(--acento-tx)}
+/* La celda no se rellena por dentro: el numero vive sobre el panel y la barra
+   inferior lleva el nivel. Asi el % es legible en los dos temas sin depender
+   de cuanto se haya llenado la celda. */
+.tcel{position:relative;height:40px;border-radius:10px;background:var(--vidrio2);
+  border:1px solid var(--filo);display:grid;place-items:center;
+  transition:box-shadow .18s var(--e)}
+.tcel:hover{box-shadow:var(--so2)}
+.tcel:active{transform:scale(.96)}
+.tcel .p{font-size:11px;font-weight:600;color:var(--tinta2);font-variant-numeric:tabular-nums;
+  margin-bottom:5px}
+.tcel::after{content:"";position:absolute;left:6px;right:6px;bottom:5px;height:5px;border-radius:3px;
+  background:linear-gradient(to right,var(--relleno) var(--llen,0%),var(--reja) var(--llen,0%))}
+/* El bloqueado lleva trama tambien aqui. La capa rayada se recorta al ancho
+   llenado con background-size, para no rayar tambien la parte vacia. */
+.tcel.bl::after{
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 1.5px,transparent 1.5px 4px),
+    linear-gradient(to right,var(--navy) var(--llen,0%),var(--reja) var(--llen,0%));
+  background-size:var(--llen,0%) 100%,100% 100%;background-repeat:no-repeat,no-repeat}
+body.noche .tcel.bl::after,html.t-noche .tcel.bl::after{
+  background-image:repeating-linear-gradient(45deg,rgba(27,27,57,.5) 0 1.5px,transparent 1.5px 4px),
+    linear-gradient(to right,var(--tinta3) var(--llen,0%),var(--reja) var(--llen,0%))}
+/* "Hoy" NO se marca celda a celda: 23 recuadros azules en una columna se leen
+   como "todo seleccionado". Se marca una sola vez, en la cabecera del dia. */
+.tfm-h .hoy .dn{color:var(--acento-tx)}
+.tfm-h .hoy .dn::after{content:"";display:block;width:15px;height:3px;border-radius:2px;
+  background:var(--purp);margin:3px auto 0}
+
+.tod-vacio{padding:26px 4px;font-size:12.5px;color:var(--tinta2)}
+.leyenda-est .nota{font-size:11.5px;color:var(--tinta3)}
+
+/* ficha del modo todos */
+.cuentas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.cuentas .q{border-radius:var(--r3);padding:13px 10px;text-align:center}
+.cuentas .q b{display:block;font-size:24px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.cuentas .q span{display:block;font-size:10.5px;margin-top:4px;opacity:.85}
+.cuentas .libre{background:var(--verde-cl);color:var(--navy)}
+.cuentas .ocup{background:var(--verde);color:var(--navy)}
+.cuentas .bloq{background:var(--navy);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+/* Nota bajo los contadores: sin ella, "18 libres" se lee como "libres ahora".
+   El alcance de la tarjeta es el periodo que muestra el cronograma. */
+.cuentas-nota{font-size:11px;color:var(--tinta3);line-height:1.5;margin:-6px 0 4px}
+.ficha-todos .sub{display:flex;align-items:center;gap:9px;
+  font-size:11.5px;font-weight:600;color:var(--tinta2);
+  padding-top:14px;border-top:1px solid var(--linea);margin-bottom:10px}
+.ficha-todos .sub .cn{margin-left:auto;font-size:10.5px;color:var(--acento-tx);
+  background:var(--vidrio2);border:1px solid var(--filo);border-radius:var(--pill);padding:2px 9px}
+.ahora-lista{list-style:none;display:flex;flex-direction:column;gap:11px}
+.ahora-lista li{display:flex;align-items:baseline;gap:10px;font-size:12px}
+.ahora-lista .n{flex:1;min-width:0;color:var(--tinta);letter-spacing:-.01em}
+/* El curso va bajo el equipo, no al lado: en 372px compiten y ganan los dos
+   puntos suspensivos. */
+.ahora-lista .n em{display:block;font-style:normal;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.ahora-lista .h{font-family:var(--fm);font-size:11px;color:var(--acento-tx);font-weight:600;
+  flex:none;white-space:nowrap}
+.vacio-tx{font-size:12px;color:var(--tinta3)}
+
+@media(max-width:900px){
+  .tod{padding:4px 14px 18px;--tn:116px}
+  .tod-rej,.tmat{min-width:0}
+  .tf .tn,.tfm .tn{font-size:11.5px;padding-right:10px}
+  .tfm{gap:0 4px}
+  .tcel{height:36px}
+  .tcel .p{font-size:10px}
+  .tfm-h .dn{font-size:15px}
+}
+
+/* ---------- detalle ---------- */
+.det{padding:18px 20px 20px}
+.det-h{font-size:17px;font-weight:600;letter-spacing:-.025em;margin-bottom:14px}
+/* En la columna derecha (372px) el titular y la pista no caben en la misma
+   línea: la pista baja a su propio renglón en vez de partirse a la mitad. */
+.det-h em{display:block;font-style:normal;font-weight:400;color:var(--tinta3);
+  margin-top:3px;font-size:11.5px}
+.det-h em::before{content:none}
+.resumen{border-radius:var(--r2);margin-bottom:18px;background:var(--vidrio2);
+  border:1px solid var(--filo);overflow:hidden}
+.res-top{display:flex;flex-wrap:wrap}
+.res-top b{flex:1 1 auto;white-space:nowrap}
+.res-top b{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;
+  padding:14px 18px;flex:1;min-width:150px;color:var(--tinta)!important}
+.res-top b i{width:14px;height:14px;border-radius:4px;display:block;flex:none}
+.res-prox{padding:13px 18px;font-size:12px;color:var(--tinta2);background:var(--vidrio2)}
+.res-prox strong{color:var(--acento-tx);font-weight:600;font-family:var(--fm);font-size:13px}
+.det-cerrado{border-radius:var(--r2);padding:30px 18px;text-align:center;font-size:12.5px;
+  color:var(--tinta2);background:var(--vidrio2)}
+/* El riel vive ahora en la columna derecha (372px), no a lo ancho del centro.
+   La columna de la hora y el carril se estrechan para que al contenido le
+   queden ~250px: por debajo de eso "Alumno encargado" y el nombre chocan. */
+.riel{display:grid;grid-template-columns:58px 20px minmax(0,1fr)}
+.rw{display:contents}
+.rw .hr{font-family:var(--fm);font-size:12.5px;font-weight:600;text-align:right;
+  padding:16px 12px 16px 0;color:var(--tinta2)}
+.rw .rl{position:relative;display:flex;justify-content:center}
+.rw .rl::before{content:"";position:absolute;top:0;bottom:0;width:2px;border-radius:2px;background:var(--linea)}
+.rw .nd{width:11px;height:11px;border-radius:var(--pill);background:var(--vidrio);
+  box-shadow:0 0 0 2px var(--linea);margin-top:19px;z-index:2;position:relative}
+.rw .co{padding:14px 0 14px 8px;border-bottom:1px solid var(--linea)}
+.rw .t1{font-size:14.5px;font-weight:600;letter-spacing:-.02em}
+.rw .t2{font-size:12px;color:var(--tinta2);margin-top:3px}
+.rw .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:4px 12px;
+  border-radius:var(--pill);margin-bottom:6px}
+.rw.l .tag{color:var(--tinta);background:var(--vidrio2);border:1px solid var(--libre-bd)}
+.rw.l .nd{box-shadow:0 0 0 2px var(--libre-bd)}
+.rw.o .tag{background:var(--verde);color:var(--navy)}
+.rw.o .nd{background:var(--verde);box-shadow:0 0 0 2px var(--verde)}
+.rw.b .tag{background:var(--navy);color:var(--white)}
+.rw.b .nd{background:var(--navy);box-shadow:0 0 0 2px var(--filo)}
+.rw.now .hr{color:var(--acento-tx)}
+.rw.now .nd{background:var(--purp);box-shadow:0 0 0 4px rgba(57,101,250,.28)}
+.campos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin-top:9px}
+.campos dt{font-size:10.5px;color:var(--tinta3);white-space:nowrap;padding-top:2px}
+.campos dd{font-size:12.5px;color:var(--tinta)}
+.campos dd.alu{font-size:14px;font-weight:600;letter-spacing:-.015em}
+
+/* ---------- panel del equipo (centro, bajo el calendario) ----------
+   Un solo panel para "qué equipo es": foto, nombre, categoría, condiciones y
+   simulador. Antes iba partido —ficha a la derecha, condiciones aparte— y la
+   foto quedaba lejos de las reglas que describen la máquina que se ve en ella.
+
+   YA NO HAY RECUADRO DE ESTADO EN VIVO. El bloque verde "Libre ahora" se quitó
+   a petición de Jose (2026-08-24): esa respuesta ya la da el cronograma con la
+   línea de "Ahora" y el riel del detalle del día. Las clases .estado-box
+   SIGUEN AQUI porque el resumen del modo "Todos los equipos" usa .cerr. */
+/* 230px de foto y no 260: con 20 de hueco, a la columna de texto le quedan
+   ~492px a 1500 de ventana, que es justo lo que necesitan DOS columnas de
+   reglas de 210. Con 260 se quedaba en 414 y las viñetas caían en una sola
+   fila larguísima. */
+.eq{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;
+  padding:20px 22px;align-items:start}
+.eq-a{display:flex;flex-direction:column;gap:12px}
+.eq-b{min-width:0}
+
+/* Foto real del equipo. Si no hay foto, la misma caja muestra el icono del
+   grupo: el panel no cambia de forma segun haya imagen o no, que es lo que
+   hace que un catalogo a medio llenar se vea roto.
+   La foto SOLO se pide si el id esta en CON_FOTO (ver recursos.js). Un <img>
+   apuntando a un archivo que no existe da un 404 por cada equipo. */
+.foto{position:relative;aspect-ratio:3/2;border-radius:var(--r2);overflow:hidden;
+  background:var(--vidrio2);border:1px solid var(--filo);
+  display:grid;place-items:center}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;grid-area:1/1}
+.foto .ph{grid-area:1/1;display:grid;place-items:center;width:100%;height:100%;
+  color:var(--tinta3)}
+.foto .ph svg{width:44px;height:44px}
+.foto:has(img) .ph{display:none}
+.foto.sin img{display:none}
+.foto.sin .ph{display:grid}
+
+.eq-b h4{font-size:21px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin-bottom:10px}
+.eq-b .g{display:inline-block;font-size:11px;color:var(--tinta2);background:var(--vidrio2);
+  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:14px}
+
+/* Condiciones. El acordeón se queda: cerrado es una sola línea, y en celular
+   evita una pared de texto entre el cronograma y el detalle del día. */
+.cond-acc{border-top:1px solid var(--linea)}
+.cond-t{font-size:12.5px;font-weight:600;color:var(--tinta);padding:14px 0 0;
+  display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer}
+.cond-t::-webkit-details-marker{display:none}
+.cond-t .chev{font-size:7px;color:var(--tinta3);flex:none;transition:transform .22s var(--e)}
+.cond-acc[open] .cond-t .chev{transform:rotate(90deg)}
+.cond-t .tt{flex:none}
+.cond-t .cn{margin-left:auto;flex:none;font-size:10.5px;font-weight:600;
+  color:var(--acento-tx);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:3px 10px}
+/* A todo el ancho las reglas se reparten en columnas: cinco viñetas en una
+   sola fila de 480px son cinco renglones cortísimos y mucho blanco muerto. */
+.cond{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px 26px;padding:14px 0 4px}
+.cond li{font-size:12px;line-height:1.55;color:var(--tinta2);padding-left:17px;position:relative}
+.cond li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;
+  border-radius:var(--pill);background:var(--purp)}
+body.noche .cond li::before{background:var(--soft)}
+.cond-no{font-size:12px;color:var(--tinta3);padding:14px 0 2px;border-top:1px solid var(--linea)}
+
+.sim{display:flex;align-items:center;gap:12px;background:var(--purp);color:#fff;border-radius:var(--r3);
+  padding:14px 16px;font-size:12.5px;font-weight:600;text-decoration:none;transition:transform .12s var(--e)}
+.sim:active{transform:scale(.97)}
+.sim .ar{margin-left:auto}
+
+/* ---------- resumen del laboratorio (columna derecha, modo Todos) ---------- */
+.ficha{padding:20px 22px}
+.ficha h4{font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px;line-height:1.2}
+.ficha .g{display:inline-block;font-size:11px;color:var(--tinta2);background:var(--vidrio2);
+  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:16px}
+/* Solo sobrevive .cerr: es la que usa el resumen cuando el Fab Lab está cerrado. */
+.estado-box{border-radius:var(--r2);padding:15px 17px;margin-bottom:16px}
+.estado-box .a{font-size:13.5px;font-weight:600;letter-spacing:-.015em}
+.estado-box .b{font-size:11.5px;margin-top:4px;opacity:.9}
+.estado-box.cerr{background:var(--vidrio2);color:var(--tinta2);border:1px solid var(--filo)}
+
+/* ---------- mes ---------- */
+.mes{padding:4px 22px 20px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:9px}
+.dow span{text-align:center;font-size:10px;font-weight:600;color:var(--tinta3);letter-spacing:.12em}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+/* ⚠ EL DIA DEL MES SE LLENA — y por eso lleva la cara DOS veces.
+   El relleno sube desde abajo y acaba tapando el numero. Un solo color de
+   texto no puede funcionar sobre la tarjeta vacia y sobre el relleno a la vez:
+   en dia el relleno es verde claro (pide texto navy) y la tarjeta es casi
+   blanca; en noche el relleno es verde claro (pide navy) y la tarjeta es navy
+   (pide texto claro). La salida es pintar la cara dos veces, la de arriba
+   recortada exactamente a la altura del relleno. Asi cada mitad del numero
+   lleva el color que le corresponde y el contraste nunca baja de 8:1.
+   Sin borde a proposito: con border-box el recorte y la linea de nivel se
+   desalinean 1px. El filo va como sombra interior. */
+.dm{position:relative;overflow:hidden;border-radius:var(--r3);min-height:86px;border:0;
+  background:var(--vidrio2);box-shadow:inset 0 0 0 1px var(--filo);
+  transition:background .18s var(--e),transform .12s var(--e)}
+.dm:active{transform:scale(.97)}
+/* El numero arriba y el porcentaje abajo, en esquinas opuestas: separados lo
+   maximo que da la celda para que el nivel del agua rara vez toque a los dos.
+   El numero es lo que se busca al ojear el mes, asi que va en la esquina que
+   nunca se moja hasta el 100 %. */
+.dm .cara{position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:space-between;padding:9px 11px}
+.dm .num{font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1;
+  align-self:flex-start}
+.dm .pct{font-size:12.5px;font-weight:600;color:var(--tinta2);line-height:1;
+  font-variant-numeric:tabular-nums;align-self:flex-end}
+.dm .llena{position:absolute;inset:0;background:var(--relleno);color:var(--navy);
+  clip-path:inset(calc(100% - var(--llen,0%)) 0 0 0)}
+.dm .llena .pct{color:var(--navy);opacity:.85}
+/* La linea de nivel son los 2px de ARRIBA del relleno, no una linea flotando
+   encima: por eso el -2px. Sin el, queda un hueco de 2px entre linea y agua. */
+.dm .nivel{position:absolute;left:0;right:0;height:2px;
+  bottom:calc(var(--llen,0%) - 2px);background:var(--nivel)}
+/* Dia mayormente bloqueado: mismo rayado que el bloque de la semana. */
+.dm.bl .llena{background:var(--navy);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 5px,transparent 5px 11px)}
+.dm.bl .llena .pct{color:var(--white)}
+.dm.bl .nivel{background:var(--filo)}
+.dm.off{background:transparent;box-shadow:none}
+.dm.off .num{color:var(--tinta3);opacity:.5}
+.dm.dom{background:transparent;opacity:.6}
+.dm.act{box-shadow:inset 0 0 0 2px var(--purp)}
+.dm.hoy .num::after{content:"";display:block;width:16px;height:3px;border-radius:2px;
+  background:var(--purp);margin:4px auto 0}
+body.noche .dm.hoy .num::after{background:var(--soft)}
+/* El mes ya no lleva muestrario de colores: el relleno y la cifra se explican
+   solos. Queda una linea que dice que es el porcentaje, y nada mas. */
+.mes-ley{margin-top:16px}
+.mes-ley .nota{font-size:11.5px;color:var(--tinta2);line-height:1.5}
+
+/* ---------- estados de interfaz ---------- */
+.sk{background:linear-gradient(90deg,var(--vidrio2) 25%,var(--vidrio) 37%,var(--vidrio2) 63%);
+  background-size:400% 100%;animation:brillo 1.4s ease infinite;border-radius:var(--r3)}
+@keyframes brillo{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.sk-fila{height:40px;margin:10px 14px}.sk-cal{height:380px;margin:18px}.sk-linea{height:14px;margin:11px 18px}
+.aviso-c{padding:44px 24px;text-align:center;color:var(--tinta2)}
+.aviso-c .em{font-size:26px;margin-bottom:14px}
+.aviso-c h3{font-size:15px;font-weight:600;color:var(--tinta);margin-bottom:9px}
+.aviso-c p{font-size:12.5px;max-width:340px;margin:0 auto 18px}
+.aviso-c .btn{display:inline-block;background:var(--coral);color:var(--navy);border-radius:var(--pill);
+  padding:12px 24px;font-size:12.5px;font-weight:600}
+.nota-vacio{padding:14px 18px;font-size:11.5px;color:var(--tinta2)}
+/* ---------- pie de página ----------
+   Mismo tratamiento que la cabecera: pastilla flotante de cristal. No puede ir
+   como texto suelto sobre el vídeo — ahí el contraste no se puede acotar. */
+.pie{margin:0 24px 24px;padding:16px 22px;border-radius:var(--r);
+  background:var(--vidrio);border:1px solid var(--filo);box-shadow:var(--so2);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
+.pie .a{font-size:12.5px;color:var(--tinta2)}
+.pie .a strong{font-weight:600;color:var(--tinta)}
+.pie .b{font-size:12px;color:var(--tinta3)}
+.pie a{color:var(--acento-tx);font-weight:600;text-decoration:none;
+  border-bottom:1px solid currentColor}
+.pie a:hover{border-bottom-color:transparent}
+@media(max-width:900px){ .pie{margin:0 12px 16px;padding:14px 16px} }
+
+.saltar{position:absolute;left:-999px;top:0;z-index:60;background:var(--purp);color:#fff;padding:11px 18px}
+.saltar:focus{left:0}
+:focus-visible{outline:2px solid var(--purp);outline-offset:3px}
+
+/* A 1280 la derecha crece (ahora lleva el detalle del día) y la izquierda
+   cede lo mismo: la columna central conserva el ancho que tenía antes del
+   cambio, para que las horas de los bloques no se corten más que antes. */
+@media(max-width:1280px){.cols{grid-template-columns:240px minmax(0,1fr) 320px;gap:14px;padding:14px 16px 18px}}
+@media(max-width:900px){
+  /* Una sola columna: lateral → cronograma → equipo → detalle del día. El
+     panel del equipo apila la foto sobre el texto, y su acordeón de
+     condiciones arranca cerrado para no meter una pared de texto entre el
+     cronograma y el detalle del día. */
+  .cols{grid-template-columns:1fr}
+  .eq{grid-template-columns:1fr;gap:16px;padding:16px}
+  .eq-a{max-width:340px}
+  .riel{grid-template-columns:70px 24px minmax(0,1fr)}
+  :root{--hh:32px;--r:18px;--r2:14px}
+  #lateral{order:1} #centro{order:2} #detalle{order:3}
+  .gh{padding:14px} .rec{padding:12px 14px} .nav button{width:38px;height:38px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ── SOLO PARA ESTE ARCHIVO CONGELADO ───────────────────────────────────────
+   El sitio real lleva el vídeo del taller de fondo. Aquí se sustituye por un
+   degradado que reproduce su color medio, para que la página sea un único
+   archivo sin dependencias y Claude Design pueda animarla tal cual.
+   El vidrio de los paneles y TODOS los tokens son los del sitio. */
+html,body{min-height:100%}
+body{background:
+  radial-gradient(70% 55% at 78% 96%, rgba(255,109,71,.85) 0%, rgba(255,109,71,0) 62%),
+  radial-gradient(60% 45% at 12% 88%, rgba(255,160,60,.45) 0%, rgba(255,160,60,0) 60%),
+  linear-gradient(168deg,#5c6a94 0%,#3f4b74 34%,#2b3355 66%,#3a3350 100%) fixed;}
+body.noche{background:
+  radial-gradient(70% 55% at 78% 96%, rgba(200,70,40,.55) 0%, rgba(200,70,40,0) 62%),
+  linear-gradient(168deg,#2b3355 0%,#1f2540 40%,#141829 100%) fixed;}
+#fondo,.fondo,video{display:none!important}
+/* body::before pide ../assets/bg-completa.webp, que aquí no existe. Se anula
+   para que el archivo no haga NI UNA petición externa: así se puede abrir
+   desde cualquier carpeta y grabar sin que parpadee una imagen rota. */
+body::before{background-image:none!important}
+/* Anclas para la animación: Claude Design puede resaltar cada pieza por id.
+   No cambian nada visual. */
+[data-paso]{scroll-margin-top:80px}
+
+</style></head>
+<body>
+<div class="cols" style="display:grid;grid-template-columns:300px 1fr 372px;gap:22px;padding:22px;align-items:start">
+  <aside id="lateral" class="panel" data-paso="lateral">
+    <div class="buscador">
+      <input type="search" id="buscar" placeholder="Buscar equipo…" aria-label="Buscar equipo" autocomplete="off">
+    </div>
+    <div class="todos-wrap">
+    <button class="rec-todos on" aria-pressed="true">
+      <span class="mk" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="tx">
+        <span class="n">Todos los equipos</span>
+        <span class="s">Vista general del laboratorio</span>
+      </span>
+    </button></div>
+    <div class="lista" role="tree" aria-label="Recursos por grupo"><button class="gh" data-grupo="Ambientes" aria-expanded="true">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Ambientes</span>
+      <span class="cnt">5 · <em>5 libres</em></span>
+    </button><button class="rec" data-id="induccion-fab-lab" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Inducción Fab Lab</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button><button class="rec" data-id="area-de-ensamblado" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Área de ensamblado</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button><button class="rec" data-id="mesas-de-trabajo" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Mesas de trabajo</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button><button class="rec" data-id="sala-de-computadoras" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Sala de computadoras</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button><button class="rec" data-id="sala-de-reuniones" role="treeitem" aria-selected="false">
+          <span class="est e-libre" aria-hidden="true"></span>
+          <span>
+            <span class="n">Sala de reuniones</span>
+            <span class="s t-libre">Libre</span>
+          </span>
+        </button><button class="gh" data-grupo="CNC" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">CNC</span>
+      <span class="cnt">5 · <em>5 libres</em></span>
+    </button><button class="gh" data-grupo="Diseño" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Diseño</span>
+      <span class="cnt">3 · <em>3 libres</em></span>
+    </button><button class="gh" data-grupo="Drones" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Drones</span>
+      <span class="cnt">1 · <em>1 libre</em></span>
+    </button><button class="gh" data-grupo="Electronica" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Electronica</span>
+      <span class="cnt">2 · <em>2 libres</em></span>
+    </button><button class="gh" data-grupo="Impresión 3D" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Impresión 3D</span>
+      <span class="cnt">2 · <em>2 libres</em></span>
+    </button><button class="gh" data-grupo="Diseño de moda" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Diseño de moda</span>
+      <span class="cnt">1 · <em>1 libre</em></span>
+    </button><button class="gh" data-grupo="Robótica" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">Robótica</span>
+      <span class="cnt">3 · <em>3 libres</em></span>
+    </button><button class="gh" data-grupo="SCANNER 3D" aria-expanded="false">
+      <span class="chev" aria-hidden="true">▶</span>
+      <span class="gn">SCANNER 3D</span>
+      <span class="cnt">1 · <em>1 libre</em></span>
+    </button></div></aside>
+  <main id="centro" class="panel" data-paso="centro">
+    <div class="panel" id="calendario">
+    <div class="cab">
+      <button class="hoy" data-accion="hoy-dia">Hoy</button>
+      <div class="titulo">
+        <button class="fl" data-accion="prev" aria-label="Día anterior">‹</button>
+        <h3>Jueves 27 de agosto</h3>
+        <button class="fl" data-accion="next" aria-label="Día siguiente">›</button>
+      </div>
+      <div class="conm" role="tablist" aria-label="Vista del calendario">
+        <button class="on" role="tab" aria-selected="true" data-accion="t-dia">Día</button>
+        <button class="" role="tab" aria-selected="false" data-accion="t-semana">Semana</button>
+      </div>
+    </div><div class="tod">
+        
+    <div class="tod-barra">
+      <button class="filtro" data-accion="filtro" aria-pressed="false">
+        <span class="mk" aria-hidden="true"></span>Solo equipos con reservas
+      </button>
+      <span class="cuenta">23 de 23 equipos</span>
+    </div>
+        <div class="tod-scroll">
+          <div class="tod-rej">
+            <div class="tod-eje"><span>09<em>:00</em></span><span>10<em>:00</em></span><span>11<em>:00</em></span><span>12<em>:00</em></span><span>13<em>:00</em></span><span>14<em>:00</em></span><span>15<em>:00</em></span><span>16<em>:00</em></span><span>17<em>:00</em></span><span>18<em>:00</em></span><span>19<em>:00</em></span><span>20<em>:00</em></span><span>21<em>:00</em></span></div>
+            <div class="cinta" aria-hidden="true">
+        <div class="rot"><span class="t">Equipos a la vez</span><span class="m">máx 4</span></div>
+        <div class="g"><i class="" style="--h:50"></i><i class="" style="--h:75"></i><i class="pico" style="--h:100"></i><i class="" style="--h:75"></i><i class="" style="--h:25"></i><i class="cero"></i><i class="cero"></i><i class="" style="--h:25"></i><i class="" style="--h:25"></i><i class="cero"></i><i class="cero"></i><i class="cero"></i></div>
+      </div>
+            <div class="rotulos" aria-hidden="true"><b style="--i:0.0000;--w:0.0833">2</b><b style="--i:0.0833;--w:0.0833">3</b><b style="--i:0.1667;--w:0.0833">4</b><b style="--i:0.2500;--w:0.0833">3</b></div>
+            <div class="tod-filas"><div class="tg"><span>Ambientes</span></div><button class="tf vacio" data-recurso="induccion-fab-lab" aria-label="Inducción Fab Lab: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Inducción Fab Lab</span>
+    <span class="tv"></span>
+  </button><button class="tf vacio" data-recurso="area-de-ensamblado" aria-label="Área de ensamblado: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Área de ensamblado</span>
+    <span class="tv"></span>
+  </button><button class="tf" data-recurso="mesas-de-trabajo" aria-label="Mesas de trabajo: ocupado de 15:00 a 19:00. Abrir su cronograma.">
+    <span class="tn">Mesas de trabajo</span>
+    <span class="tv"><span class="tp o" style="left:50.000%;width:33.333%">
+      <b>15:00–19:00</b><i>Proyecto Mecatrónico 2</i></span></span>
+  </button><button class="tf vacio" data-recurso="sala-de-computadoras" aria-label="Sala de computadoras: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Sala de computadoras</span>
+    <span class="tv"></span>
+  </button><button class="tf" data-recurso="sala-de-reuniones" aria-label="Sala de reuniones: ocupado de 11:00 a 13:00. Abrir su cronograma.">
+    <span class="tn">Sala de reuniones</span>
+    <span class="tv"><span class="tp o" style="left:16.667%;width:16.667%">
+      <b>11:00–13:00</b><i>Electrónica para Prototipos</i></span></span>
+  </button><div class="tg"><span>CNC</span></div><button class="tf" data-recurso="cortadora-de-vinil-gs-24" aria-label="Cortadora de vinil GS-24: ocupado de 16:00 a 18:00. Abrir su cronograma.">
+    <span class="tn">Cortadora de vinil GS-24</span>
+    <span class="tv"><span class="tp o" style="left:58.333%;width:16.667%">
+      <b>16:00–18:00</b><i>Diseño Gráfico 2</i></span></span>
+  </button><button class="tf" data-recurso="cortadora-y-grabadora-laser-boss-hp-3655" aria-label="Cortadora y grabadora láser Boss HP 3655: ocupado de 11:00 a 14:00. Abrir su cronograma.">
+    <span class="tn">Cortadora y grabadora láser Boss HP 3655</span>
+    <span class="tv"><span class="tp o" style="left:16.667%;width:25.000%">
+      <b>11:00–14:00</b><i>CAD/CAM</i></span></span>
+  </button><button class="tf vacio" data-recurso="fresadora-de-sobremesa-srm-20" aria-label="Fresadora de sobremesa SRM-20: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Fresadora de sobremesa SRM-20</span>
+    <span class="tv"></span>
+  </button><button class="tf" data-recurso="fresadora-pocket-nc-v2-10" aria-label="Fresadora Pocket NC V2-10: bloqueado de 09:00 a 12:00. Abrir su cronograma.">
+    <span class="tn">Fresadora Pocket NC V2-10</span>
+    <span class="tv"><span class="tp b" style="left:0.000%;width:25.000%">
+      <b>09:00–12:00</b><i>Mantenimiento programado</i></span></span>
+  </button><button class="tf" data-recurso="fresadora-shopbot-prs-alpha-96" aria-label="Fresadora ShopBot PRS Alpha 96: ocupado de 10:00 a 13:00. Abrir su cronograma.">
+    <span class="tn">Fresadora ShopBot PRS Alpha 96</span>
+    <span class="tv"><span class="tp o" style="left:8.333%;width:25.000%">
+      <b>10:00–13:00</b><i>Prototipado</i></span></span>
+  </button><div class="tg"><span>Diseño</span></div><button class="tf vacio" data-recurso="dobladora-de-acrilico-abm700-1300" aria-label="Dobladora de acrílico ABM700-1300: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Dobladora de acrílico ABM700-1300</span>
+    <span class="tv"></span>
+  </button><button class="tf vacio" data-recurso="horno-ney-vulcan" aria-label="Horno Ney Vulcan: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Horno Ney Vulcan</span>
+    <span class="tv"></span>
+  </button><button class="tf vacio" data-recurso="sacapruebas-formato-a2" aria-label="Sacapruebas formato A2: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Sacapruebas formato A2</span>
+    <span class="tv"></span>
+  </button><div class="tg"><span>Drones</span></div><button class="tf vacio" data-recurso="drone-dji-m210-rtk-v2-dji-m600-pro" aria-label="Drone DJI M210 RTK V2 / DJI M600 Pro: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Drone DJI M210 RTK V2 / DJI M600 Pro</span>
+    <span class="tv"></span>
+  </button><div class="tg"><span>Electronica</span></div><button class="tf vacio" data-recurso="equipos-de-medicion-electronica" aria-label="Equipos de medición electrónica: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Equipos de medición electrónica</span>
+    <span class="tv"></span>
+  </button><button class="tf vacio" data-recurso="equipos-de-soldadura-electronica" aria-label="Equipos de soldadura electrónica: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Equipos de soldadura electrónica</span>
+    <span class="tv"></span>
+  </button><div class="tg"><span>Impresión 3D</span></div><button class="tf" data-recurso="impresora-3d-fdm-pla-abs" aria-label="Impresora 3D FDM - PLA &amp; ABS: ocupado de 09:00 a 13:00. Abrir su cronograma.">
+    <span class="tn">Impresora 3D FDM - PLA &amp; ABS</span>
+    <span class="tv"><span class="tp o" style="left:0.000%;width:33.333%">
+      <b>09:00–13:00</b><i>Biomateriales</i></span></span>
+  </button><button class="tf vacio" data-recurso="impresora-3d-sla-resina" aria-label="Impresora 3D SLA - Resina: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Impresora 3D SLA - Resina</span>
+    <span class="tv"></span>
+  </button><div class="tg"><span>Diseño de moda</span></div><button class="tf vacio" data-recurso="impresora-de-prendas-y-sublimacion" aria-label="Impresora de prendas y sublimación: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Impresora de prendas y sublimación</span>
+    <span class="tv"></span>
+  </button><div class="tg"><span>Robótica</span></div><button class="tf vacio" data-recurso="brazo-robotico-kuka-kr60-3" aria-label="Brazo robótico KUKA KR60-3: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Brazo robótico KUKA KR60-3</span>
+    <span class="tv"></span>
+  </button><button class="tf vacio" data-recurso="robot-nao-v6" aria-label="Robot NAO V6: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Robot NAO V6</span>
+    <span class="tv"></span>
+  </button><button class="tf vacio" data-recurso="robot-omnidireccional-robotino" aria-label="Robot omnidireccional Robotino: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Robot omnidireccional Robotino</span>
+    <span class="tv"></span>
+  </button><div class="tg"><span>SCANNER 3D</span></div><button class="tf vacio" data-recurso="scanner-3d-einscan-se-plataforma" aria-label="Scanner 3D EinScan-SE - Plataforma: libre todo el día. Abrir su cronograma.">
+    <span class="tn">Scanner 3D EinScan-SE - Plataforma</span>
+    <span class="tv"></span>
+  </button><div class="simul" style="--i:0.0000;--w:0.0833;--n:2"></div><div class="simul" style="--i:0.0833;--w:0.0833;--n:3"></div><div class="simul" style="--i:0.1667;--w:0.0833;--n:4"></div><div class="simul" style="--i:0.2500;--w:0.0833;--n:3"></div></div>
+          </div>
+        </div>
+        <div class="leyenda-est">
+      <span><i class="k-libre"></i>Libre</span>
+      <span><i class="k-reserv"></i>Reservado</span>
+      <span><i class="k-bloq"></i>Bloqueado</span>
+      <span><i class="k-ahora"></i>Ahora</span>
+      <span class="nota">Toca un carril para abrir ese equipo. Hasta 4 equipos coinciden en algún momento de este día; las franjas azules los señalan.</span>
+    </div>
+      </div></div>
+    <!-- El equipo entero en un panel: foto, nombre, condiciones de uso y
+         simulador. Bajo el calendario y a todo el ancho del centro. -->
+    <div class="panel" id="equipo" aria-label="Equipo seleccionado" aria-live="polite"></div>
+  </main>
+  <aside id="detalle" class="panel" data-paso="detalle">
+    <div class="ficha ficha-todos">
+      <h4>Todos los equipos</h4>
+      <span class="g">Jueves 27 de agosto</span>
+      <div class="cuentas">
+        <div class="q libre"><b>16</b><span>libres</span></div>
+        <div class="q ocup"><b>6</b><span>reservados</span></div>
+        <div class="q bloq"><b>1</b><span>bloqueado</span></div>
+      </div>
+      <p class="cuentas-nota">De los 23 equipos, según lo que tengan agendado este día.</p>
+      <div class="sub">Reservados este día<span class="cn">6</span></div>
+       <ul class="ahora-lista"><li>
+      <span class="n">Impresora 3D FDM - PLA &amp; ABS<em>Biomateriales</em></span>
+      <span class="h">09:00–13:00</span>
+    </li><li>
+      <span class="n">Fresadora ShopBot PRS Alpha 96<em>Prototipado</em></span>
+      <span class="h">10:00–13:00</span>
+    </li><li>
+      <span class="n">Sala de reuniones<em>Electrónica para Prototipos</em></span>
+      <span class="h">11:00–13:00</span>
+    </li><li>
+      <span class="n">Cortadora y grabadora láser Boss HP 3655<em>CAD/CAM</em></span>
+      <span class="h">11:00–14:00</span>
+    </li><li>
+      <span class="n">Mesas de trabajo<em>Proyecto Mecatrónico 2</em></span>
+      <span class="h">15:00–19:00</span>
+    </li><li>
+      <span class="n">Cortadora de vinil GS-24<em>Diseño Gráfico 2</em></span>
+      <span class="h">16:00–18:00</span>
+    </li></ul>
+    </div></aside>
+</div>
+</body></html>

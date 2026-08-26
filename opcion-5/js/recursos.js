@@ -3,9 +3,10 @@
  * simulador. El estado en vivo (libre/ocupado/bloqueado/cerrado) se calcula
  * contra la hora de Lima.
  */
-import { estado, recursos, recursoActivo, estadoRecurso, bloquesDia, seleccionarRecurso, ID_TODOS, esTodos } from './estado.js?v=21';
+import { estado, recursos, recursoActivo, estadoRecurso, bloquesDia, seleccionarRecurso, ID_TODOS, esTodos } from './estado.js?v=22';
 import { normalizar, fmtHora, esc, aIso, sumarDias, lunesDe, desdeIso, diaCorto,
-  fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo } from './util.js?v=21';
+  fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo } from './util.js?v=22';
+import { cobertura } from './cobertura.js?v=22';
 
 /** Grupo (normalizado) → símbolo del sprite SVG. */
 const ICONOS = {
@@ -327,6 +328,21 @@ export function renderResumenLab(cont) {
         <div class="estado-box cerr">
           <div class="a">Fab Lab cerrado</div>
           <div class="b">No se atiende los domingos</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Si no hay datos del periodo, "23 libres" seria una mentira con numeros.
+  const cob = cobertura(fechas);
+  if (cob.estado === 'fuera') {
+    cont.innerHTML = `
+      <div class="ficha ficha-todos">
+        <h4>Todos los equipos</h4>
+        <span class="g">${esc(rotulo)}</span>
+        <div class="estado-box cerr">
+          <div class="a">Sin datos de estas fechas</div>
+          <div class="b">Vacío no significa libre: la web todavía no lee este periodo.</div>
         </div>
       </div>`;
     return;

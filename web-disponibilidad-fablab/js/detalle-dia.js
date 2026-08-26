@@ -3,8 +3,8 @@
  * Filas de altura uniforme: la proporción ya la dio la rejilla semanal.
  * Se muestran los minutos exactos de la hoja, sin redondeo.
  */
-import { estado, tramosDia } from './estado.js?v=21';
-import { ahoraLima, fmtHora, fmtDuracion, fmtFechaLarga, esDomingo, esc } from './util.js?v=21';
+import { estado, tramosDia } from './estado.js?v=22';
+import { ahoraLima, fmtHora, fmtDuracion, fmtFechaLarga, esDomingo, esc } from './util.js?v=22';
 
 export function renderDetalle(cont) {
   if (!estado.recursoId || !estado.fecha) { cont.innerHTML = ''; return; }
