@@ -18,12 +18,12 @@
 import {
   estado, recursosPorGrupo, tramosDia, ocupacionDia, tieneAlgo,
   cambiarVistaTodos, seleccionarFecha, seleccionarRecurso, cambiarVista, emitir,
-} from './estado.js?v=22';
+} from './estado.js?v=23';
 import {
   APERTURA_MIN, CIERRE_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso,
   diaCorto, fmtHora, fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo, esc,
-} from './util.js?v=22';
-import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=22';
+} from './util.js?v=23';
+import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=23';
 
 const JORNADA = CIERRE_MIN - APERTURA_MIN;          // 720 min
 /* Eje horario. Antes eran 7 rótulos cada 2 h; ahora uno por hora (13), porque
@@ -37,12 +37,19 @@ const HORAS = Array.from(
   (_, k) => String(APERTURA_MIN / 60 + k).padStart(2, '0'),
 );
 
-/* Grupos que NO consumen a un técnico de sala. La concurrencia existe para
-   dimensionar personal, así que una sala de reuniones ocupada no suma: no hay
-   nadie que atenderla. Una máquina sí, y un bloqueo de mantenimiento también
-   —ocupa a una persona—, por eso los bloqueos SÍ cuentan.
-   Para contar absolutamente todo, vaciar este Set. */
-const GRUPOS_SIN_TECNICO = new Set(['Ambientes']);
+/* Grupos que NO entran en el recuento de concurrencia.
+   VACÍO A PROPÓSITO desde el 2026-08-26, por decisión de Jose: la barra cuenta
+   TODO lo que esté ocupado, ambientes y salas incluidos.
+   El porqué del cambio: antes excluía 'Ambientes' porque la métrica se pensó
+   para dimensionar personal —una sala ocupada no requiere que nadie la
+   atienda—, pero el rótulo dice "Equipos a la vez" y no medía equipos. El
+   miércoles 26 había un recorrido y unas mesas ocupados a la vez de 20:00 a
+   21:00 y la barra no aparecía: contradecía a la vista que tenía debajo.
+   Entre cambiar el rótulo o cambiar la cuenta, se eligió la cuenta.
+   Los bloqueos de mantenimiento siguen contando: ocupan el equipo igual.
+   Si algún día vuelve a hacer falta la lectura de personal, basta con poner
+   aquí los grupos a excluir; el mecanismo sigue en pie. */
+const GRUPOS_SIN_TECNICO = new Set();
 
 /**
  * Segmentos de concurrencia del día: cuántos equipos están ocupados A LA VEZ.

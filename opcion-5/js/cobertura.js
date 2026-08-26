@@ -11,8 +11,8 @@
  * La API ya dice cuál es su rango en `ventana: {desde, hasta}` y datos.js ya lo
  * guarda. Hasta el 2026-08-24 nadie lo leía. Esto lo lee.
  */
-import { estado } from './estado.js?v=22';
-import { fmtFechaLarga, esc } from './util.js?v=22';
+import { estado } from './estado.js?v=23';
+import { fmtFechaLarga, esc } from './util.js?v=23';
 
 /**
  * Compara las fechas visibles contra la ventana que entregó la API.

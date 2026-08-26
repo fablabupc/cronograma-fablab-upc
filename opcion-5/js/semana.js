@@ -4,9 +4,9 @@
  * Un solo componente: en celular solo cambia el alto por custom property y el
  * rótulo de los bloques se oculta por container query.
  */
-import { estado, tramosDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=22';
-import { APERTURA_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso, diaCorto, fmtHora, fmtRangoSemana, rotuloSemana, esc } from './util.js?v=22';
-import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=22';
+import { estado, tramosDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=23';
+import { APERTURA_MIN, ahoraLima, aIso, sumarDias, lunesDe, desdeIso, diaCorto, fmtHora, fmtRangoSemana, rotuloSemana, esc } from './util.js?v=23';
+import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=23';
 
 // Trece rótulos para doce franjas: los doce primeros marcan el inicio de cada
 // hora y el último marca el CIERRE, en el borde inferior de la tarjeta. Sin él

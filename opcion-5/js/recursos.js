@@ -3,10 +3,10 @@
  * simulador. El estado en vivo (libre/ocupado/bloqueado/cerrado) se calcula
  * contra la hora de Lima.
  */
-import { estado, recursos, recursoActivo, estadoRecurso, bloquesDia, seleccionarRecurso, ID_TODOS, esTodos } from './estado.js?v=22';
+import { estado, recursos, recursoActivo, estadoRecurso, bloquesDia, seleccionarRecurso, ID_TODOS, esTodos } from './estado.js?v=23';
 import { normalizar, fmtHora, esc, aIso, sumarDias, lunesDe, desdeIso, diaCorto,
-  fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo } from './util.js?v=22';
-import { cobertura } from './cobertura.js?v=22';
+  fmtFechaLarga, fmtRangoSemana, rotuloSemana, esDomingo } from './util.js?v=23';
+import { cobertura } from './cobertura.js?v=23';
 
 /** Grupo (normalizado) → símbolo del sprite SVG. */
 const ICONOS = {

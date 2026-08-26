@@ -3,9 +3,9 @@
  * "llévame rápido a un día futuro". Al tocar un día salta a su semana con el
  * día seleccionado y el detalle abierto.
  */
-import { estado, ocupacionDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=22';
-import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso, nombreMesAnio, rotuloSemana, esc } from './util.js?v=22';
-import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=22';
+import { estado, ocupacionDia, cambiarVista, seleccionarFecha, emitir } from './estado.js?v=23';
+import { ahoraLima, aIso, sumarDias, lunesDe, desdeIso, nombreMesAnio, rotuloSemana, esc } from './util.js?v=23';
+import { cobertura, htmlSinDatos, htmlFranjaParcial } from './cobertura.js?v=23';
 
 export function renderMes(cont) {
   const ancla = estado.mesAncla ?? desdeIso(estado.fecha);
