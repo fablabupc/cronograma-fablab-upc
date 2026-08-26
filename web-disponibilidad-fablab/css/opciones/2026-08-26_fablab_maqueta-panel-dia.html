@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de día — opciones sobre C</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ── tokens copiados literalmente de css/estilos.css (opción 5) ───────────── */
+:root{
+  --purp:#3965FA; --soft:#99B7FC; --pale:#E9EBFF; --white:#FFFFFF; --lgray:#EDEDED;
+  --navy:#1B1B39;
+  --verde:#8CC63E; --verde-cl:#E0FFB7; --ambar:#FFD16B; --coral:#FF6D47;
+  --reserv:#355010; --bloq:#1B1B39;
+  --tinta:#1B1B39; --tinta2:#383F5C; --tinta3:#464E6B;
+  --acento-tx:#24429F;
+  --vidrio:rgba(255,255,255,.76); --vidrio2:rgba(255,255,255,.42);
+  --filo:rgba(255,255,255,.72);
+  --carril:rgba(27,27,57,.28);
+  --linea:rgba(27,27,57,.16);
+  --libre-bg:rgba(255,255,255,.55); --libre-bd:rgba(27,27,57,.16);
+  --blk-o:rgba(140,198,62,.72); --blk-b:rgba(27,27,57,.72);
+  --reja:rgba(27,27,57,.11);
+  --relleno:#8CC63E; --nivel:#496D18;
+  --so:0 2px 6px rgba(27,27,57,.07), 0 18px 48px rgba(27,27,57,.14);
+  --so2:0 1px 3px rgba(27,27,57,.06), 0 8px 22px rgba(27,27,57,.09);
+  --r:24px; --r2:18px; --r3:12px; --pill:999px;
+  --f:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+body.noche{
+  --tinta:#F2F4F7; --tinta2:#E2E6FA; --tinta3:#D2D8F2;
+  --acento-tx:#C6D6FE;
+  --vidrio:rgba(27,27,57,.76); --vidrio2:rgba(255,255,255,.05);
+  --filo:rgba(255,255,255,.15);
+  --linea:rgba(255,255,255,.18);
+  --libre-bg:transparent; --libre-bd:rgba(153,183,252,.55);
+  --blk-o:rgba(183,224,106,.72); --blk-b:rgba(27,27,57,.72);
+  --reja:rgba(255,255,255,.13);
+  --relleno:#B7E06A; --nivel:#1B1B39;
+  --verde:#B7E06A; --verde-cl:#2E4416; --reserv:#C6E88A; --bloq:#D2D8F2;
+  --so:0 2px 6px rgba(0,0,0,.22), 0 18px 48px rgba(0,0,0,.40);
+  --so2:0 1px 3px rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.28);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--f);min-height:100vh;padding:34px 30px 70px;
+  /* aproximación del fotograma del vídeo (la maqueta no lleva el vídeo real) */
+  background:
+    radial-gradient(70% 55% at 78% 96%, rgba(255,109,71,.85) 0%, rgba(255,109,71,0) 62%),
+    radial-gradient(60% 45% at 12% 88%, rgba(255,160,60,.45) 0%, rgba(255,160,60,0) 60%),
+    linear-gradient(168deg,#5c6a94 0%,#3f4b74 34%,#2b3355 66%,#3a3350 100%);
+  background-attachment:fixed}
+body.noche{background:
+    radial-gradient(70% 55% at 78% 96%, rgba(200,70,40,.55) 0%, rgba(200,70,40,0) 62%),
+    linear-gradient(168deg,#2b3355 0%,#1f2540 40%,#141829 100%);
+  background-attachment:fixed}
+
+/* ── andamiaje de la maqueta (no es del sitio) ────────────────────────────── */
+.hd{max-width:1640px;margin:0 auto 26px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hd h1{color:#fff;font-size:25px;font-weight:600;letter-spacing:-.035em}
+.hd p{color:rgba(255,255,255,.72);font-size:12.5px;margin-top:6px;max-width:640px;line-height:1.55}
+.tt{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  color:#fff;font:600 12px var(--f);padding:9px 18px;border-radius:var(--pill);cursor:pointer;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tt:hover{background:rgba(255,255,255,.26)}
+.fila{max-width:1640px;margin:0 auto;display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.col{width:372px;flex:none}
+.et{color:#fff;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  margin-bottom:5px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.et.no{color:#FFC7B6}.et.si{color:#DDF3AE}
+.et2{color:rgba(255,255,255,.66);font-size:11.5px;margin-bottom:11px;line-height:1.5;min-height:34px}
+.nota{max-width:1640px;margin:44px auto 0;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.2);border-radius:var(--r2);padding:22px 26px;color:#fff;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nota h2{font-size:15px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+.nota p{font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.8);max-width:900px}
+.nota p+p{margin-top:9px}
+.nota b{color:#DDF3AE;font-weight:600}
+.nota code{font-family:var(--fm);font-size:11.5px;background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px}
+
+/* ── clases reales del sitio ──────────────────────────────────────────────── */
+.panel{background:var(--vidrio);border-radius:var(--r);box-shadow:var(--so);
+  border:1px solid var(--filo);
+  -webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+.ficha{padding:20px 22px}
+.ficha h4{font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px;line-height:1.2;color:var(--tinta)}
+.ficha .g{display:inline-block;font-size:11px;color:var(--tinta2);background:var(--vidrio2);
+  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:16px}
+.cuentas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.cuentas .q{border-radius:var(--r3);padding:13px 10px;text-align:center}
+.cuentas .q b{display:block;font-size:24px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.cuentas .q span{display:block;font-size:10.5px;margin-top:4px;opacity:.85}
+.cuentas .libre{background:var(--verde-cl);color:var(--navy)}
+.cuentas .ocup{background:var(--verde);color:var(--navy)}
+.cuentas .bloq{background:var(--navy);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+body.noche .cuentas .libre{color:var(--pale)}
+.cuentas-nota{font-size:11px;color:var(--tinta3);line-height:1.5;margin:-6px 0 4px}
+.ficha-todos .sub{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;
+  color:var(--tinta2);padding-top:14px;border-top:1px solid var(--linea);margin-bottom:10px}
+.ficha-todos .sub .cn{margin-left:auto;font-size:10.5px;color:var(--acento-tx);
+  background:var(--vidrio2);border:1px solid var(--filo);border-radius:var(--pill);padding:2px 9px}
+.ahora-lista{list-style:none;display:flex;flex-direction:column;gap:11px}
+.ahora-lista li{display:flex;align-items:baseline;gap:10px;font-size:12px}
+.ahora-lista .n{flex:1;min-width:0;color:var(--tinta);letter-spacing:-.01em}
+.ahora-lista .n em{display:block;font-style:normal;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.ahora-lista .h{font-family:var(--fm);font-size:11px;color:var(--acento-tx);font-weight:600;
+  flex:none;white-space:nowrap}
+.vacio-tx{font-size:12px;color:var(--tinta3)}
+
+/* ── clases NUEVAS que propone la maqueta ─────────────────────────────────── */
+/* titular de ocupación: sustituye a .cuentas */
+.pulso{border-radius:var(--r2);background:var(--vidrio2);border:1px solid var(--filo);
+  padding:15px 17px;margin-bottom:8px}
+.pulso .k{display:flex;align-items:baseline;gap:9px}
+.pulso .k b{font-size:34px;font-weight:700;letter-spacing:-.045em;line-height:1;color:var(--tinta)}
+.pulso .k .u{font-size:13px;font-weight:600;color:var(--tinta2);letter-spacing:-.02em}
+.pulso .k .d{margin-left:auto;font-family:var(--fm);font-size:11px;font-weight:600;
+  color:var(--tinta2);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:3px 9px;white-space:nowrap}
+.pulso .barra{height:7px;border-radius:var(--pill);background:var(--reja);margin-top:12px;overflow:hidden}
+.pulso .barra i{display:block;height:100%;border-radius:var(--pill);background:var(--relleno)}
+.pulso .pie{font-family:var(--fm);font-size:11px;color:var(--tinta3);margin-top:9px;letter-spacing:-.01em}
+
+/* ranking de uso por equipo */
+.rank{list-style:none;display:flex;flex-direction:column;gap:13px}
+.rank li{display:block}
+.rank .n{display:block;font-size:12px;color:var(--tinta);letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .n em{font-style:normal;font-size:10.5px;color:var(--tinta3)}
+.rank .r{display:flex;align-items:center;gap:10px;margin-top:5px}
+.rank .t{flex:1;height:6px;border-radius:var(--pill);background:var(--reja);overflow:hidden}
+.rank .t i{display:block;height:100%;border-radius:var(--pill);background:var(--relleno)}
+.rank .v{flex:none;font-family:var(--fm);font-size:11px;font-weight:600;color:var(--acento-tx);
+  white-space:nowrap;min-width:62px;text-align:right}
+.rank .v.chico{color:var(--tinta3);font-weight:500}
+.cola{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea);
+  font-size:11.5px;color:var(--tinta3);line-height:1.55}
+.cola b{color:var(--tinta2);font-weight:600}
+
+/* selector de día (variante C) */
+.dias{display:flex;gap:5px;margin-bottom:16px}
+.dias button{flex:1;border:1px solid var(--filo);background:var(--vidrio2);border-radius:var(--r3);
+  padding:7px 0 6px;cursor:pointer;font-family:var(--f);color:var(--tinta2)}
+.dias button .a{display:block;font-size:9.5px;font-weight:700;letter-spacing:.06em;opacity:.8}
+.dias button .b{display:block;font-size:13px;font-weight:600;margin-top:2px;letter-spacing:-.02em}
+.dias button.on{background:var(--purp);border-color:transparent;color:#fff}
+body.noche .dias button.on{background:var(--purp);color:#fff}
+.dias button .p{display:block;font-size:9px;font-family:var(--fm);margin-top:3px;opacity:.75}
+.volver{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;
+  color:var(--acento-tx);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:6px 14px;margin-bottom:14px;cursor:pointer;font-family:var(--f)}
+/* tarjeta de reserva pulsable (variante C) */
+.tarj{list-style:none;display:flex;flex-direction:column;gap:8px}
+.tarj li{display:flex;align-items:center;gap:11px;border:1px solid var(--filo);
+  background:var(--vidrio2);border-radius:var(--r3);padding:11px 13px;cursor:pointer}
+.tarj li:hover{background:var(--vidrio)}
+.tarj .bar{width:3px;align-self:stretch;border-radius:2px;background:var(--relleno);flex:none}
+.tarj .tx{flex:1;min-width:0}
+.tarj .tx .n{display:block;font-size:12px;color:var(--tinta);letter-spacing:-.01em;line-height:1.35}
+.tarj .tx em{display:block;font-style:normal;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.tarj .h{flex:none;font-family:var(--fm);font-size:11px;font-weight:600;color:var(--acento-tx);
+  text-align:right;white-space:nowrap}
+.tarj .ar{flex:none;color:var(--tinta3);font-size:13px}
+
+/* ── NUEVO: franja horaria de concurrencia ────────────────────────────────── */
+.franja{border-radius:var(--r2);background:var(--vidrio2);border:1px solid var(--filo);
+  padding:14px 16px 11px;margin-bottom:8px}
+.franja .cab{display:flex;align-items:baseline;gap:8px;margin-bottom:11px}
+.franja .cab .t{font-size:11.5px;font-weight:600;color:var(--tinta2);letter-spacing:-.01em}
+.franja .cab .esc{margin-left:auto;font-family:var(--fm);font-size:10px;color:var(--tinta3)}
+.barras{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;height:38px;align-items:end}
+.barras i{display:block;border-radius:3px 3px 2px 2px;background:var(--relleno);min-height:3px}
+.barras i.cero{background:var(--reja)}
+.barras i.pico{background:var(--nivel)}
+body.noche .barras i.pico{background:#E4F7BE}
+.ejeh{display:flex;justify-content:space-between;margin-top:6px;
+  font-family:var(--fm);font-size:9.5px;color:var(--tinta3)}
+.franja .pie{font-size:11.5px;color:var(--tinta2);margin-top:10px;padding-top:9px;
+  border-top:1px solid var(--linea);line-height:1.5}
+.franja .pie b{color:var(--tinta);font-weight:600}
+.franja .pie .sep{color:var(--tinta3);margin:0 6px}
+
+/* NUEVO: cifra de concurrencia (C2) */
+.conc{border-radius:var(--r2);background:var(--vidrio2);border:1px solid var(--filo);
+  padding:15px 17px;margin-bottom:8px}
+.conc .k{display:flex;align-items:baseline;gap:9px}
+.conc .k b{font-size:34px;font-weight:700;letter-spacing:-.045em;line-height:1;color:var(--tinta)}
+.conc .k .u{font-size:13px;font-weight:600;color:var(--tinta2);letter-spacing:-.02em;line-height:1.25}
+.conc .k .d{margin-left:auto;font-family:var(--fm);font-size:11px;font-weight:600;color:var(--tinta2);
+  background:var(--vidrio2);border:1px solid var(--filo);border-radius:var(--pill);padding:3px 9px;white-space:nowrap}
+.conc .pie{font-family:var(--fm);font-size:11px;color:var(--tinta3);margin-top:11px}
+
+/* NUEVO: cobertura (C3) */
+.cob{display:flex;align-items:center;gap:14px;border-radius:var(--r2);background:var(--vidrio2);
+  border:1px solid var(--filo);padding:14px 16px;margin-bottom:8px}
+.cob .don{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--relleno) 0 58%, var(--reja) 58% 100%)}
+.cob .don span{width:38px;height:38px;border-radius:50%;background:var(--vidrio);
+  display:grid;place-items:center;font-family:var(--fm);font-size:11px;font-weight:700;color:var(--tinta)}
+.cob .tx{min-width:0}
+.cob .tx .a{display:block;font-size:13px;font-weight:600;color:var(--tinta);letter-spacing:-.02em;line-height:1.3}
+.cob .tx .b{display:block;font-size:11px;color:var(--tinta3);margin-top:4px;line-height:1.5}
+.mini{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;height:9px;margin-top:9px}
+.mini i{display:block;border-radius:2px;background:var(--relleno)}
+.mini i.cero{background:var(--reja)}
+</style></head><body>
+<div class="hd">
+  <div>
+    <h1>Panel de día — cuatro opciones sobre C</h1>
+    <p>Miércoles 26: <b style="color:#DDF3AE">4 reservas en 3 equipos</b>. La tarjeta anterior decía «8 h · 4 equipos»: las 8 h son horas-máquina sumadas de equipos que corren en paralelo, y los equipos eran 3, no 4. Ninguna de estas cuatro suma nada.</p>
+  </div>
+  <button class="tt" onclick="document.body.classList.toggle('noche')">Cambiar tema</button>
+</div>
+
+<div class="fila">
+
+  <!-- C0 -->
+  <div class="col">
+    <div class="et">C0 · Sin tarjeta</div>
+    <div class="et2">La opción simple: si el día trae 4 reservas, la lista ya lo dice todo. Cero riesgo de cifra engañosa.</div>
+    <div class="panel"><div class="ficha ficha-todos">
+      <h4>Todos los equipos</h4>
+      <button class="volver">← Volver a la semana</button>
+      <div class="dias">
+        <button><span class="a">LUN</span><span class="b">24</span><span class="p">—</span></button>
+        <button><span class="a">MAR</span><span class="b">25</span><span class="p">1</span></button>
+        <button class="on"><span class="a">MIÉ</span><span class="b">26</span><span class="p">4</span></button>
+        <button><span class="a">JUE</span><span class="b">27</span><span class="p">2</span></button>
+        <button><span class="a">VIE</span><span class="b">28</span><span class="p">—</span></button>
+        <button><span class="a">SÁB</span><span class="b">29</span><span class="p">1</span></button>
+      </div>
+      <div class="sub">Reservas del miércoles<span class="cn">4</span></div>
+      <ul class="tarj">
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">11:00<br>13:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">15:00<br>18:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Mesas de trabajo</span><em>Proyecto Mecatrónico 2</em></span><span class="h">19:00<br>21:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Recorrido Fab Lab</span><em>Materiales Textiles 1</em></span><span class="h">20:00<br>21:00</span><span class="ar">›</span></li>
+      </ul>
+      <p class="cola">Los números bajo cada día son <b>reservas</b>, no horas.</p>
+    </div></div>
+  </div>
+
+  <!-- C1 -->
+  <div class="col">
+    <div class="et si">C1 · Franja del día ★</div>
+    <div class="et2">No una cifra: la forma del día. Cuántos equipos a la vez, hora por hora. El paralelismo se ve en vez de esconderse en una suma.</div>
+    <div class="panel"><div class="ficha ficha-todos">
+      <h4>Todos los equipos</h4>
+      <button class="volver">← Volver a la semana</button>
+      <div class="dias">
+        <button><span class="a">LUN</span><span class="b">24</span><span class="p">—</span></button>
+        <button><span class="a">MAR</span><span class="b">25</span><span class="p">1</span></button>
+        <button class="on"><span class="a">MIÉ</span><span class="b">26</span><span class="p">4</span></button>
+        <button><span class="a">JUE</span><span class="b">27</span><span class="p">2</span></button>
+        <button><span class="a">VIE</span><span class="b">28</span><span class="p">—</span></button>
+        <button><span class="a">SÁB</span><span class="b">29</span><span class="p">1</span></button>
+      </div>
+      <div class="franja">
+        <div class="cab"><span class="t">Equipos ocupados a la vez</span><span class="esc">máx 2</span></div>
+        <div class="barras">
+          <i class="cero"></i><i class="cero"></i><i style="height:50%"></i><i style="height:50%"></i>
+          <i class="cero"></i><i class="cero"></i><i style="height:50%"></i><i style="height:50%"></i>
+          <i style="height:50%"></i><i class="cero"></i><i style="height:50%"></i><i class="pico" style="height:100%"></i>
+        </div>
+        <div class="ejeh"><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div>
+        <p class="pie"><b>Pico 2 equipos</b> a las 20:00<span class="sep">·</span><b>3 de 23</b> equipos con reserva</p>
+      </div>
+      <div class="sub" style="margin-top:16px">Reservas del miércoles<span class="cn">4</span></div>
+      <ul class="tarj">
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">11:00<br>13:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">15:00<br>18:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Mesas de trabajo</span><em>Proyecto Mecatrónico 2</em></span><span class="h">19:00<br>21:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Recorrido Fab Lab</span><em>Materiales Textiles 1</em></span><span class="h">20:00<br>21:00</span><span class="ar">›</span></li>
+      </ul>
+    </div></div>
+  </div>
+
+  <!-- C2 -->
+  <div class="col">
+    <div class="et">C2 · Pico de concurrencia</div>
+    <div class="et2">Una sola cifra, la de dotación de personal: cuántas máquinas simultáneas hay que atender y a qué hora.</div>
+    <div class="panel"><div class="ficha ficha-todos">
+      <h4>Todos los equipos</h4>
+      <button class="volver">← Volver a la semana</button>
+      <div class="dias">
+        <button><span class="a">LUN</span><span class="b">24</span><span class="p">—</span></button>
+        <button><span class="a">MAR</span><span class="b">25</span><span class="p">1</span></button>
+        <button class="on"><span class="a">MIÉ</span><span class="b">26</span><span class="p">4</span></button>
+        <button><span class="a">JUE</span><span class="b">27</span><span class="p">2</span></button>
+        <button><span class="a">VIE</span><span class="b">28</span><span class="p">—</span></button>
+        <button><span class="a">SÁB</span><span class="b">29</span><span class="p">1</span></button>
+      </div>
+      <div class="conc">
+        <div class="k"><b>2</b><span class="u">equipos a la vez<br>como máximo</span><span class="d">20:00</span></div>
+        <p class="pie">3 de 23 equipos con reserva · 4 reservas</p>
+      </div>
+      <div class="sub" style="margin-top:16px">Reservas del miércoles<span class="cn">4</span></div>
+      <ul class="tarj">
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">11:00<br>13:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">15:00<br>18:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Mesas de trabajo</span><em>Proyecto Mecatrónico 2</em></span><span class="h">19:00<br>21:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Recorrido Fab Lab</span><em>Materiales Textiles 1</em></span><span class="h">20:00<br>21:00</span><span class="ar">›</span></li>
+      </ul>
+    </div></div>
+  </div>
+
+  <!-- C3 -->
+  <div class="col">
+    <div class="et">C3 · Cobertura de la jornada</div>
+    <div class="et2">Reloj de pared, no horas-máquina: de las 12 h de atención, en cuántas hay alguien usando algo.</div>
+    <div class="panel"><div class="ficha ficha-todos">
+      <h4>Todos los equipos</h4>
+      <button class="volver">← Volver a la semana</button>
+      <div class="dias">
+        <button><span class="a">LUN</span><span class="b">24</span><span class="p">—</span></button>
+        <button><span class="a">MAR</span><span class="b">25</span><span class="p">1</span></button>
+        <button class="on"><span class="a">MIÉ</span><span class="b">26</span><span class="p">4</span></button>
+        <button><span class="a">JUE</span><span class="b">27</span><span class="p">2</span></button>
+        <button><span class="a">VIE</span><span class="b">28</span><span class="p">—</span></button>
+        <button><span class="a">SÁB</span><span class="b">29</span><span class="p">1</span></button>
+      </div>
+      <div style="margin-bottom:8px">
+        <div class="cob" style="margin-bottom:0">
+          <span class="don"><span>58%</span></span>
+          <span class="tx"><span class="a">7 de las 12 h con actividad</span>
+            <span class="b">Vacío 09:00–11:00, 13:00–15:00 y 18:00–19:00</span></span>
+        </div>
+        <div class="mini">
+          <i class="cero"></i><i class="cero"></i><i></i><i></i><i class="cero"></i><i class="cero"></i>
+          <i></i><i></i><i></i><i class="cero"></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="sub" style="margin-top:16px">Reservas del miércoles<span class="cn">4</span></div>
+      <ul class="tarj">
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">11:00<br>13:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Sala de reuniones</span><em>Electrónica para Prototipos</em></span><span class="h">15:00<br>18:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Mesas de trabajo</span><em>Proyecto Mecatrónico 2</em></span><span class="h">19:00<br>21:00</span><span class="ar">›</span></li>
+        <li><span class="bar"></span><span class="tx"><span class="n">Recorrido Fab Lab</span><em>Materiales Textiles 1</em></span><span class="h">20:00<br>21:00</span><span class="ar">›</span></li>
+      </ul>
+    </div></div>
+  </div>
+
+</div>
+
+<div class="nota">
+  <h2>Por qué «8 h reservadas» estaba mal — y por qué el titular de la SEMANA no lo está</h2>
+  <p><b>El error es mezclar ejes.</b> «8 h» son horas-máquina: cuatro equipos trabajando en paralelo pueden acumular 8 h en una jornada de 12. Ponerle al lado «29 % del día» convierte el número en una mentira, porque «del día» se lee como reloj de pared. La suma solo tiene sentido si el divisor también son horas-máquina.</p>
+  <p><b>Por eso el titular semanal de B2 sí es correcto:</b> «17 h de 1 656 h» son horas-máquina arriba y horas-máquina abajo (23 equipos × 6 días × 12 h). Dimensionalmente cuadra. Lo que no puede decir nunca es «% del día» ni «% de la semana» a secas — es <b>% de la capacidad instalada</b>, y así hay que rotularlo.</p>
+  <p><b>Mi recomendación: C1.</b> Un día tiene una forma —vacío hasta las 11, un hueco al mediodía, dos equipos a la vez al cierre— y una cifra no puede representarla. Las doce barras la muestran, ocupan 38 px y no suman nada. El pie da las dos cifras que sí son honestas: pico de concurrencia y equipos con reserva. Si quieres el mínimo, <b>C0</b>: para 4 reservas la lista se explica sola, y no toda pantalla necesita un titular.</p>
+  <p><b>Nota aparte:</b> los números bajo cada día ya no son horas (<code>3h · 8h · 5h</code>) sino <b>reservas</b> (<code>1 · 4 · 2</code>), por el mismo motivo. Un contador de reservas se puede comparar entre días; una suma de horas paralelas no.</p>
+</div>
+</body></html>

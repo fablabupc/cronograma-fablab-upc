@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concurrencia en el Gantt — E1 / E2 / E3</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ── tokens copiados literalmente de css/estilos.css (opción 5) ───────────── */
+:root{
+  --purp:#3965FA; --soft:#99B7FC; --pale:#E9EBFF; --white:#FFFFFF; --lgray:#EDEDED;
+  --navy:#1B1B39;
+  --verde:#8CC63E; --verde-cl:#E0FFB7; --ambar:#FFD16B; --coral:#FF6D47;
+  --reserv:#355010; --bloq:#1B1B39;
+  --tinta:#1B1B39; --tinta2:#383F5C; --tinta3:#464E6B;
+  --acento-tx:#24429F;
+  --vidrio:rgba(255,255,255,.76); --vidrio2:rgba(255,255,255,.42);
+  --filo:rgba(255,255,255,.72);
+  --carril:rgba(27,27,57,.28);
+  --linea:rgba(27,27,57,.16);
+  --libre-bg:rgba(255,255,255,.55); --libre-bd:rgba(27,27,57,.16);
+  --blk-o:rgba(140,198,62,.72); --blk-b:rgba(27,27,57,.72);
+  --reja:rgba(27,27,57,.11);
+  --relleno:#8CC63E; --nivel:#496D18;
+  --so:0 2px 6px rgba(27,27,57,.07), 0 18px 48px rgba(27,27,57,.14);
+  --so2:0 1px 3px rgba(27,27,57,.06), 0 8px 22px rgba(27,27,57,.09);
+  --r:24px; --r2:18px; --r3:12px; --pill:999px;
+  --f:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+body.noche{
+  --tinta:#F2F4F7; --tinta2:#E2E6FA; --tinta3:#D2D8F2;
+  --acento-tx:#C6D6FE;
+  --vidrio:rgba(27,27,57,.76); --vidrio2:rgba(255,255,255,.05);
+  --filo:rgba(255,255,255,.15);
+  --linea:rgba(255,255,255,.18);
+  --libre-bg:transparent; --libre-bd:rgba(153,183,252,.55);
+  --blk-o:rgba(183,224,106,.72); --blk-b:rgba(27,27,57,.72);
+  --reja:rgba(255,255,255,.13);
+  --relleno:#B7E06A; --nivel:#1B1B39;
+  --verde:#B7E06A; --verde-cl:#2E4416; --reserv:#C6E88A; --bloq:#D2D8F2;
+  --so:0 2px 6px rgba(0,0,0,.22), 0 18px 48px rgba(0,0,0,.40);
+  --so2:0 1px 3px rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.28);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--f);min-height:100vh;padding:34px 30px 70px;
+  /* aproximación del fotograma del vídeo (la maqueta no lleva el vídeo real) */
+  background:
+    radial-gradient(70% 55% at 78% 96%, rgba(255,109,71,.85) 0%, rgba(255,109,71,0) 62%),
+    radial-gradient(60% 45% at 12% 88%, rgba(255,160,60,.45) 0%, rgba(255,160,60,0) 60%),
+    linear-gradient(168deg,#5c6a94 0%,#3f4b74 34%,#2b3355 66%,#3a3350 100%);
+  background-attachment:fixed}
+body.noche{background:
+    radial-gradient(70% 55% at 78% 96%, rgba(200,70,40,.55) 0%, rgba(200,70,40,0) 62%),
+    linear-gradient(168deg,#2b3355 0%,#1f2540 40%,#141829 100%);
+  background-attachment:fixed}
+
+/* ── andamiaje de la maqueta (no es del sitio) ────────────────────────────── */
+.hd{max-width:1640px;margin:0 auto 26px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hd h1{color:#fff;font-size:25px;font-weight:600;letter-spacing:-.035em}
+.hd p{color:rgba(255,255,255,.72);font-size:12.5px;margin-top:6px;max-width:640px;line-height:1.55}
+.tt{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  color:#fff;font:600 12px var(--f);padding:9px 18px;border-radius:var(--pill);cursor:pointer;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tt:hover{background:rgba(255,255,255,.26)}
+.fila{max-width:1640px;margin:0 auto;display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.col{width:372px;flex:none}
+.et{color:#fff;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  margin-bottom:5px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.et.no{color:#FFC7B6}.et.si{color:#DDF3AE}
+.et2{color:rgba(255,255,255,.66);font-size:11.5px;margin-bottom:11px;line-height:1.5;min-height:34px}
+.nota{max-width:1640px;margin:44px auto 0;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.2);border-radius:var(--r2);padding:22px 26px;color:#fff;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nota h2{font-size:15px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+.nota p{font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.8);max-width:900px}
+.nota p+p{margin-top:9px}
+.nota b{color:#DDF3AE;font-weight:600}
+.nota code{font-family:var(--fm);font-size:11.5px;background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px}
+
+/* ── clases reales del sitio ──────────────────────────────────────────────── */
+.panel{background:var(--vidrio);border-radius:var(--r);box-shadow:var(--so);
+  border:1px solid var(--filo);
+  -webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+.ficha{padding:20px 22px}
+.ficha h4{font-size:20px;font-weight:600;letter-spacing:-.03em;margin-bottom:10px;line-height:1.2;color:var(--tinta)}
+.ficha .g{display:inline-block;font-size:11px;color:var(--tinta2);background:var(--vidrio2);
+  border:1px solid var(--filo);padding:6px 14px;border-radius:var(--pill);margin-bottom:16px}
+.cuentas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.cuentas .q{border-radius:var(--r3);padding:13px 10px;text-align:center}
+.cuentas .q b{display:block;font-size:24px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.cuentas .q span{display:block;font-size:10.5px;margin-top:4px;opacity:.85}
+.cuentas .libre{background:var(--verde-cl);color:var(--navy)}
+.cuentas .ocup{background:var(--verde);color:var(--navy)}
+.cuentas .bloq{background:var(--navy);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+body.noche .cuentas .libre{color:var(--pale)}
+.cuentas-nota{font-size:11px;color:var(--tinta3);line-height:1.5;margin:-6px 0 4px}
+.ficha-todos .sub{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;
+  color:var(--tinta2);padding-top:14px;border-top:1px solid var(--linea);margin-bottom:10px}
+.ficha-todos .sub .cn{margin-left:auto;font-size:10.5px;color:var(--acento-tx);
+  background:var(--vidrio2);border:1px solid var(--filo);border-radius:var(--pill);padding:2px 9px}
+.ahora-lista{list-style:none;display:flex;flex-direction:column;gap:11px}
+.ahora-lista li{display:flex;align-items:baseline;gap:10px;font-size:12px}
+.ahora-lista .n{flex:1;min-width:0;color:var(--tinta);letter-spacing:-.01em}
+.ahora-lista .n em{display:block;font-style:normal;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.ahora-lista .h{font-family:var(--fm);font-size:11px;color:var(--acento-tx);font-weight:600;
+  flex:none;white-space:nowrap}
+.vacio-tx{font-size:12px;color:var(--tinta3)}
+
+/* ── clases NUEVAS que propone la maqueta ─────────────────────────────────── */
+/* titular de ocupación: sustituye a .cuentas */
+.pulso{border-radius:var(--r2);background:var(--vidrio2);border:1px solid var(--filo);
+  padding:15px 17px;margin-bottom:8px}
+.pulso .k{display:flex;align-items:baseline;gap:9px}
+.pulso .k b{font-size:34px;font-weight:700;letter-spacing:-.045em;line-height:1;color:var(--tinta)}
+.pulso .k .u{font-size:13px;font-weight:600;color:var(--tinta2);letter-spacing:-.02em}
+.pulso .k .d{margin-left:auto;font-family:var(--fm);font-size:11px;font-weight:600;
+  color:var(--tinta2);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:3px 9px;white-space:nowrap}
+.pulso .barra{height:7px;border-radius:var(--pill);background:var(--reja);margin-top:12px;overflow:hidden}
+.pulso .barra i{display:block;height:100%;border-radius:var(--pill);background:var(--relleno)}
+.pulso .pie{font-family:var(--fm);font-size:11px;color:var(--tinta3);margin-top:9px;letter-spacing:-.01em}
+
+/* ranking de uso por equipo */
+.rank{list-style:none;display:flex;flex-direction:column;gap:13px}
+.rank li{display:block}
+.rank .n{display:block;font-size:12px;color:var(--tinta);letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .n em{font-style:normal;font-size:10.5px;color:var(--tinta3)}
+.rank .r{display:flex;align-items:center;gap:10px;margin-top:5px}
+.rank .t{flex:1;height:6px;border-radius:var(--pill);background:var(--reja);overflow:hidden}
+.rank .t i{display:block;height:100%;border-radius:var(--pill);background:var(--relleno)}
+.rank .v{flex:none;font-family:var(--fm);font-size:11px;font-weight:600;color:var(--acento-tx);
+  white-space:nowrap;min-width:62px;text-align:right}
+.rank .v.chico{color:var(--tinta3);font-weight:500}
+.cola{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea);
+  font-size:11.5px;color:var(--tinta3);line-height:1.55}
+.cola b{color:var(--tinta2);font-weight:600}
+
+/* selector de día (variante C) */
+.dias{display:flex;gap:5px;margin-bottom:16px}
+.dias button{flex:1;border:1px solid var(--filo);background:var(--vidrio2);border-radius:var(--r3);
+  padding:7px 0 6px;cursor:pointer;font-family:var(--f);color:var(--tinta2)}
+.dias button .a{display:block;font-size:9.5px;font-weight:700;letter-spacing:.06em;opacity:.8}
+.dias button .b{display:block;font-size:13px;font-weight:600;margin-top:2px;letter-spacing:-.02em}
+.dias button.on{background:var(--purp);border-color:transparent;color:#fff}
+body.noche .dias button.on{background:var(--purp);color:#fff}
+.dias button .p{display:block;font-size:9px;font-family:var(--fm);margin-top:3px;opacity:.75}
+.volver{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;
+  color:var(--acento-tx);background:var(--vidrio2);border:1px solid var(--filo);
+  border-radius:var(--pill);padding:6px 14px;margin-bottom:14px;cursor:pointer;font-family:var(--f)}
+/* tarjeta de reserva pulsable (variante C) */
+.tarj{list-style:none;display:flex;flex-direction:column;gap:8px}
+.tarj li{display:flex;align-items:center;gap:11px;border:1px solid var(--filo);
+  background:var(--vidrio2);border-radius:var(--r3);padding:11px 13px;cursor:pointer}
+.tarj li:hover{background:var(--vidrio)}
+.tarj .bar{width:3px;align-self:stretch;border-radius:2px;background:var(--relleno);flex:none}
+.tarj .tx{flex:1;min-width:0}
+.tarj .tx .n{display:block;font-size:12px;color:var(--tinta);letter-spacing:-.01em;line-height:1.35}
+.tarj .tx em{display:block;font-style:normal;font-size:10.5px;color:var(--tinta3);margin-top:2px}
+.tarj .h{flex:none;font-family:var(--fm);font-size:11px;font-weight:600;color:var(--acento-tx);
+  text-align:right;white-space:nowrap}
+.tarj .ar{flex:none;color:var(--tinta3);font-size:13px}
+
+/* ══ Gantt central — AHORA CON REJILLA HORARIA (12 divisiones, no 6) ══ */
+.tod{padding:4px 22px 20px;--tn:186px}
+.tod-scroll{overflow-x:auto}
+.tod-rej{min-width:460px;container-type:inline-size}
+
+/* eje: 12 columnas de 1 h. El 21:00 sigue anclado al borde derecho. */
+.tod-eje{position:relative;display:grid;grid-template-columns:repeat(12,1fr);
+  padding-left:var(--tn);margin-bottom:7px}
+.tod-eje span{justify-self:start;font-family:var(--fm);font-size:10px;color:var(--tinta3);
+  line-height:1;font-variant-numeric:tabular-nums;transform:translateX(-50%)}
+.tod-eje span:first-child{transform:none}
+.tod-eje em{font-style:normal}
+.tod-eje span:last-child{position:absolute;right:0;bottom:0;transform:none}
+/* Pista estrecha: las 13 etiquetas no caben. Caen las impares y vuelve el
+   rótulo cada 2 h, pero las LÍNEAS de la rejilla siguen siendo horarias. */
+/* ⚠ Los 13 rótulos HH:00 no caben en pista estrecha, y encima el 09:00 se
+   ancla a la izquierda mientras el siguiente se centra: a partir de ~520 px de
+   pista se solapaban 7 px. Es un DEFECTO PREEXISTENTE —con 6 columnas el
+   segundo rótulo cae en el mismo 16,7 %— así que ya pasa hoy.
+   Arreglo: no se esconden rótulos, se acorta el texto. ":00" es redundante en
+   un eje que solo tiene horas en punto. 13 px por rótulo en vez de 32. */
+@container (max-width:760px){
+  .tod-eje em{display:none}
+}
+
+.tod-filas{position:relative;display:flex;flex-direction:column;gap:3px}
+.tg{padding:12px 0 5px 4px}
+.tg span{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--tinta3)}
+.tg:first-child{padding-top:2px}
+.tf{display:grid;grid-template-columns:var(--tn) minmax(0,1fr);align-items:center;width:100%;
+  text-align:left;border-radius:10px;border:0;background:transparent;font-family:var(--f);
+  position:relative;z-index:1}
+.tf .tn{font-size:12px;letter-spacing:-.01em;color:var(--tinta);padding:0 14px 0 4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ⚠ /12 en vez de /6: es el único cambio que hace horaria la rejilla de fondo. */
+.tv{position:relative;height:30px;border-radius:9px;background-color:var(--vidrio2);
+  border:1px solid var(--filo);
+  background-image:linear-gradient(to right,var(--reja) 0 1px,transparent 1px);
+  background-size:calc((100% - 2px)/12) 100%;background-repeat:repeat-x}
+.tp{position:absolute;top:2px;bottom:2px;border-radius:7px;overflow:hidden;padding:0 8px;
+  display:flex;align-items:center;gap:7px;min-width:0}
+.tp b{font-size:10px;font-weight:600;font-family:var(--fm);white-space:nowrap;letter-spacing:-.02em}
+.tp i{font-style:normal;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp.o{background:var(--blk-o);color:var(--navy)}
+.tp.b{background:var(--blk-b);color:var(--white);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)}
+body.noche .tp.b{box-shadow:inset 0 0 0 1px var(--filo)}
+
+/* ══ cinta (común) ══ */
+.cinta{padding-left:var(--tn);margin-bottom:9px}
+.cinta .rot{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.cinta .rot .t{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--tinta3)}
+.cinta .rot .m{margin-left:auto;font-family:var(--fm);font-size:10px;color:var(--tinta2)}
+.cinta .g{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+
+/* A · cinta NUMÉRICA — una celda por hora con la cifra dentro */
+.v-num .cinta .g{height:20px}
+.v-num .cinta .g i{display:grid;place-items:center;border-radius:4px;
+  font-family:var(--fm);font-size:10.5px;font-weight:700;line-height:1;
+  background:rgba(57,101,250,calc(.05 * var(--n,0)));color:var(--acento-tx)}
+.v-num .cinta .g i.cero{background:var(--reja);color:transparent}
+.v-num .cinta .g i.pico{background:var(--purp);color:#fff}
+body.noche .v-num .cinta .g i{background:rgba(153,183,252,calc(.05 * var(--n,0)))}
+body.noche .v-num .cinta .g i.pico{background:var(--soft);color:var(--navy)}
+
+/* B · cinta MAPA DE CALOR — franja plana, solo intensidad */
+.v-mapa .cinta .g{height:10px;gap:1px}
+.v-mapa .cinta .g i{border-radius:3px;background:rgba(57,101,250,calc(.055 * var(--n,0)))}
+.v-mapa .cinta .g i.cero{background:var(--reja)}
+.v-mapa .cinta .g i.pico{box-shadow:inset 0 0 0 1px var(--purp)}
+body.noche .v-mapa .cinta .g i{background:rgba(153,183,252,calc(.055 * var(--n,0)))}
+body.noche .v-mapa .cinta .g i.pico{box-shadow:inset 0 0 0 1px var(--soft)}
+
+/* C · cinta de BARRAS con los rótulos arriba */
+.v-barras .cinta .g{height:24px;align-items:end}
+.v-barras .cinta .g i{border-radius:3px 3px 2px 2px;background:var(--purp);opacity:.40;min-height:2px;height:calc(var(--h,0) * 1%)}
+.v-barras .cinta .g i.cero{background:var(--reja);opacity:1;height:2px}
+.v-num .cinta .g i,.v-mapa .cinta .g i{height:100%}
+/* La cifra solo se imprime en la variante A: en B y C vive en otro sitio. */
+.v-mapa .cinta .g i,.v-barras .cinta .g i{font-size:0}
+.v-barras .cinta .g i.pico{opacity:.85}
+body.noche .v-barras .cinta .g i{background:var(--soft)}
+body.noche .v-barras .cinta .g i.cero{background:var(--reja)}
+.v-barras .cinta{margin-bottom:0}
+.rotulos{position:relative;height:19px;padding-left:var(--tn);margin-bottom:6px}
+.rotulos b{position:absolute;top:4px;font-family:var(--fm);font-size:9.5px;font-weight:700;
+  line-height:1;color:#fff;background:var(--purp);border-radius:5px;padding:3px 6px 4px;
+  left:calc((100% - var(--tn)) * var(--i) + var(--tn) + (100% - var(--tn)) * var(--w) / 2);
+  transform:translateX(-50%)}
+body.noche .rotulos b{background:var(--soft);color:var(--navy)}
+
+/* ══ bandas verticales (en las tres) ══ */
+.simul{position:absolute;top:0;bottom:0;z-index:0;pointer-events:none;
+  left:calc(var(--tn) + (100% - var(--tn)) * var(--i));
+  width:calc((100% - var(--tn)) * var(--w));
+  background:rgba(57,101,250,calc(.045 * var(--n)));
+  border-left:1px solid rgba(57,101,250,.34);border-right:1px solid rgba(57,101,250,.34)}
+body.noche .simul{background:rgba(153,183,252,calc(.038 * var(--n)));
+  border-left-color:rgba(153,183,252,.32);border-right-color:rgba(153,183,252,.32)}
+/* El chip solo lo lleva la variante B: en A la cifra está en la cinta y en C
+   está en la fila de rótulos. Repetirla sería el defecto que E3 venía a
+   corregir. */
+.v-mapa .simul::after{content:attr(data-n);position:absolute;top:-1px;left:50%;
+  transform:translateX(-50%);font-family:var(--fm);font-size:9.5px;font-weight:700;line-height:1;
+  color:#fff;background:var(--purp);border-radius:0 0 5px 5px;padding:3px 6px 4px}
+body.noche .v-mapa .simul::after{background:var(--soft);color:var(--navy)}
+.v-mapa .tod-filas{padding-top:15px}
+
+/* ══ andamiaje ══ */
+.wrap{max-width:1300px;margin:0 auto}
+.blq{margin-bottom:34px}
+.pnl{background:var(--vidrio);border-radius:var(--r);box-shadow:var(--so);border:1px solid var(--filo);
+  -webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);padding-top:14px}
+.ctrl{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 auto 26px;max-width:1300px}
+.ctrl .lb{color:rgba(255,255,255,.62);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.ctrl button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);color:#fff;
+  font:600 12px var(--f);padding:8px 15px;border-radius:var(--pill);cursor:pointer}
+.ctrl button.on{background:#fff;color:#1B1B39;border-color:#fff}
+.leyq{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:0 22px 16px;font-size:11px;color:var(--tinta3)}
+.estrecho .tod-rej{max-width:640px}
+.muyestrecho .tod-rej{max-width:460px}
+</style></head><body>
+<div class="hd wrap" style="max-width:1300px">
+  <div>
+    <h1>E3 con rejilla horaria — tres repartos de la cifra</h1>
+    <p>La rejilla pasa de 6 franjas de 2 h a <b style="color:#DDF3AE">12 de 1 h</b>: un solo cambio, <code style="font-family:var(--fm)">/12</code> en vez de <code style="font-family:var(--fm)">/6</code> en el <code style="font-family:var(--fm)">background-size</code> de <code style="font-family:var(--fm)">.tv</code>, más 13 rótulos en el eje. Las tres variantes se diferencian en <b>dónde vive el número</b>, que era el defecto de E3.</p>
+  </div>
+  <button class="tt" onclick="document.body.classList.toggle('noche')">Cambiar tema</button>
+</div>
+
+<div class="ctrl">
+  <span class="lb">Qué se cuenta</span>
+  <button data-m="todo" class="on">Todo (23 equipos)</button>
+  <button data-m="maq">Solo máquinas</button>
+  <button data-m="maqsb">Solo máquinas, sin bloqueos</button>
+  <span class="lb" style="margin-left:14px">Ancho</span>
+  <button data-w="ancho" class="on">1 300 px</button>
+  <button data-w="estrecho">640 px</button>
+  <button data-w="muyestrecho">460 px (mínimo)</button>
+  <span style="color:rgba(255,255,255,.5);font-size:11.5px;margin-left:6px" id="eco"></span>
+</div>
+
+<div class="wrap" id="zona">
+  <div class="blq">
+    <div class="et si">E3-A · Cinta numérica ★</div>
+    <div class="et2" style="min-height:0">La cinta deja de ser un dibujo y pasa a ser una fila de cifras, una por hora. La banda solo sombrea. El número aparece una vez, arriba, y el eje horario lo ancla.</div>
+    <div class="pnl"><div class="tod"><div class="tod-scroll"><div class="tod-rej v-num">
+      <div class="tod-eje" data-eje></div>
+      <div class="cinta" data-cinta><div class="rot"><span class="t">Equipos a la vez, hora por hora</span><span class="m"></span></div><div class="g"></div></div>
+      <div class="tod-filas" data-filas data-bandas></div>
+    </div></div>
+    <div class="leyq"><span>Cada celda = 1 h y cae exactamente sobre su columna de la rejilla.</span></div>
+    </div></div>
+  </div>
+
+  <div class="blq">
+    <div class="et">E3-B · Cinta mapa de calor</div>
+    <div class="et2" style="min-height:0">La cinta se aplana a 10 px y solo aporta intensidad: la forma del día como una barra de color continua. El número vuelve al chip de la banda.</div>
+    <div class="pnl"><div class="tod"><div class="tod-scroll"><div class="tod-rej v-mapa">
+      <div class="tod-eje" data-eje></div>
+      <div class="cinta" data-cinta><div class="rot"><span class="t">Carga del día</span><span class="m"></span></div><div class="g"></div></div>
+      <div class="tod-filas" data-filas data-bandas></div>
+    </div></div>
+    <div class="leyq"><span>La cinta y la banda comparten la misma escala de intensidad: la banda es la prolongación vertical de su celda.</span></div>
+    </div></div>
+  </div>
+
+  <div class="blq">
+    <div class="et">E3-C · Barras con los rótulos arriba</div>
+    <div class="et2" style="min-height:0">Mantiene las barras de altura, pero los chips suben a una fila propia entre la cinta y los carriles: uno por franja, no uno por hora.</div>
+    <div class="pnl"><div class="tod"><div class="tod-scroll"><div class="tod-rej v-barras">
+      <div class="tod-eje" data-eje></div>
+      <div class="cinta" data-cinta><div class="rot"><span class="t">Equipos a la vez</span><span class="m"></span></div><div class="g"></div></div>
+      <div class="rotulos" data-rotulos></div>
+      <div class="tod-filas" data-filas data-bandas></div>
+    </div></div>
+    <div class="leyq"><span>El chip se centra sobre su franja, no sobre una hora: agrupa las horas de igual concurrencia.</span></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="nota wrap" style="max-width:1300px;margin-top:10px">
+  <h2>Lo que cambia con la rejilla horaria, y qué mirar en cada variante</h2>
+  <p><b>La rejilla horaria arregla un problema real de las bandas.</b> Con divisiones de 2 h, una banda que empieza a las 11:00 caía en mitad de una celda vacía y el ojo no tenía contra qué medirla. Ahora cada límite de banda coincide con una línea de la rejilla, así que la lectura es exacta sin contar. Es el mismo motivo por el que el eje pasa de 7 a 13 rótulos.</p>
+  <p><b>Prueba los botones de ancho</b> — y de paso te aviso de un defecto que ya existe hoy. Los 13 rótulos <code>HH:00</code> no caben en pista estrecha, y encima el <code>09:00</code> se ancla a la izquierda mientras el siguiente se centra: a partir de ~520 px de pista se solapaban 7 px. <b>Con las 6 columnas actuales pasa exactamente igual</b>, porque el segundo rótulo cae en el mismo 16,7 % en los dos casos — pruébalo en el sitio a 900 px de ventana. En vez de esconder rótulos, aquí se acorta el texto: bajo 760 px de pista el <code>:00</code> desaparece y queda <code>09 10 11…</code>, 13 px por rótulo en vez de 32. Medido: los 13 sobreviven hasta el mínimo de 460 px con 4,8 px de separación, sin ocultar ninguno.</p>
+  <p><b>A</b> es la que más me convence: la cifra vive en un solo sitio, alineada con el eje, y se lee «11:00 → 5» sin interpretar ninguna altura. La banda queda como lo que debe ser, un resaltado. <b>B</b> es la más silenciosa —la cinta no compite con nada— pero obliga a saltar arriba-abajo para juntar forma y número. <b>C</b> conserva la barra, que es lo más rápido de escanear, a cambio de una tercera fila de 19 px.</p>
+  <p><b>Detalle que no se ve pero importa:</b> en A la cifra está en la cinta, en B en el chip de la banda y en C en la fila de rótulos. Ninguna la pinta dos veces. Ese era el defecto que hundía a E3 en la maqueta anterior, y es lo único que separa estas tres.</p>
+</div>
+
+<script>
+const DATOS=[
+ {g:'CNC', n:'Cortadora y grabadora láser Boss HP 3655', i:9,  f:12, c:'CAD/CAM',                 t:'o', maq:1},
+ {g:'CNC', n:'Fresadora ShopBot PRS Alpha 96',           i:11, f:14, c:'Prototipado',             t:'o', maq:1},
+ {g:'CNC', n:'Fresadora Pocket NC V2-10',                i:9,  f:13, c:'Mantenimiento programado',t:'b', maq:1},
+ {g:'CNC', n:'Cortadora de vinil GS-24',                 i:14, f:17, c:'Diseño Gráfico 2',        t:'o', maq:1},
+ {g:'Impresión 3D', n:'Impresora 3D FDM - PLA & ABS',    i:10, f:16, c:'Biomateriales',           t:'o', maq:1},
+ {g:'Impresión 3D', n:'Impresora 3D SLA - Resina',       i:15, f:19, c:'Joyería Digital',         t:'o', maq:1},
+ {g:'Robótica', n:'Brazo robótico KUKA KR60-3',          i:17, f:19, c:'Robótica Industrial',     t:'o', maq:1},
+ {g:'Ambientes', n:'Sala de reuniones',                  i:11, f:13, c:'Electrónica para Prototipos', t:'o', maq:0},
+ {g:'Ambientes', n:'Mesas de trabajo',                   i:16, f:20, c:'Proyecto Mecatrónico 2',  t:'o', maq:0},
+];
+const AP=9, CI=21, J=CI-AP;
+const hh=h=>String(h).padStart(2,'0')+':00';
+
+const EJE = Array.from({length:J+1},(_,k)=>`<span>${String(AP+k).padStart(2,'0')}<em>:00</em></span>`).join('');
+function filas(){
+  let out='', ult=null;
+  for(const r of DATOS){
+    if(r.g!==ult){ out+=`<div class="tg"><span>${r.g}</span></div>`; ult=r.g; }
+    const iz=((r.i-AP)/J*100).toFixed(3), an=((r.f-r.i)/J*100).toFixed(3);
+    out+=`<button class="tf"><span class="tn">${r.n}</span><span class="tv">`+
+      `<span class="tp ${r.t}" style="left:${iz}%;width:${an}%"><b>${hh(r.i)}–${hh(r.f)}</b><i>${r.c}</i></span>`+
+      `</span></button>`;
+  }
+  return out;
+}
+const sel=m=> m==='todo'?DATOS : m==='maq'?DATOS.filter(r=>r.maq) : DATOS.filter(r=>r.maq&&r.t==='o');
+const perfil=s=>{const p=[];for(let h=AP;h<CI;h++)p.push(s.filter(r=>r.i<=h&&h<r.f).length);return p;};
+function bandas(p){
+  const out=[];
+  p.forEach((v,k)=>{const h=AP+k;
+    if(out.length&&out[out.length-1].n===v) out[out.length-1].f=h+1;
+    else out.push({i:h,f:h+1,n:v});});
+  return out.filter(b=>b.n>=2);
+}
+function pinta(m){
+  const s=sel(m), p=perfil(s), mx=Math.max(...p), bs=bandas(p);
+  document.querySelectorAll('[data-eje]').forEach(e=>e.innerHTML=EJE);
+  document.querySelectorAll('[data-filas]').forEach(el=>{
+    el.innerHTML = filas() + bs.map(b=>
+      `<div class="simul" data-n="${b.n}" style="--i:${((b.i-AP)/J).toFixed(4)};--w:${((b.f-b.i)/J).toFixed(4)};--n:${Math.min(b.n,5)}"></div>`).join('');
+  });
+  document.querySelectorAll('[data-cinta]').forEach(el=>{
+    el.querySelector('.g').innerHTML = p.map(v=>v===0
+      ? '<i class="cero"></i>'
+      : `<i class="${v===mx?'pico':''}" style="--n:${v};--h:${Math.round(v/mx*100)}">${v}</i>`).join('');
+    el.querySelector('.m').textContent='máx '+mx;
+  });
+  document.querySelectorAll('[data-rotulos]').forEach(el=>{
+    el.innerHTML = bs.map(b=>`<b style="--i:${((b.i-AP)/J).toFixed(4)};--w:${((b.f-b.i)/J).toFixed(4)}">${b.n}</b>`).join('');
+  });
+  document.getElementById('eco').textContent =
+    `pico ${mx} · ${p.map((v,k)=>[v,AP+k]).filter(x=>x[0]===mx).map(x=>hh(x[1])).join(', ')} · ${bs.length} franjas con 2+`;
+}
+document.querySelectorAll('.ctrl button[data-m]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.ctrl button[data-m]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); pinta(b.dataset.m);
+});
+document.querySelectorAll('.ctrl button[data-w]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.ctrl button[data-w]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  const z=document.getElementById('zona');z.className='wrap';if(b.dataset.w!=='ancho')z.classList.add(b.dataset.w);
+});
+pinta('todo');
+</script>
+</body></html>

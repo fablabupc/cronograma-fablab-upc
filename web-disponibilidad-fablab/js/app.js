@@ -8,7 +8,7 @@ import { renderPanel, renderEquipo, renderResumenLab } from './recursos.js?v=21'
 import { renderSemana } from './semana.js?v=21';
 import { renderMes } from './mes.js?v=21';
 import { renderDetalle } from './detalle-dia.js?v=21';
-import { renderTodos } from './todos.js?v=21';
+import { renderTodos } from './todos.js?v=22';
 import { haceCuanto } from './util.js?v=21';
 
 const $ = (id) => document.getElementById(id);

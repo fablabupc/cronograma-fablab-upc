@@ -28,9 +28,18 @@ var ID_HOJA = '1zsLwOEPpJsmg_VRBVLNgFqItFFm_eGbFalkrc5KQPGs';
  */
 var MOSTRAR_NOMBRES = 'completo';
 
-/** Ventana de datos devuelta, en días respecto de hoy. */
+/**
+ * Ventana de datos devuelta, en días respecto de hoy. Es una ventana MÓVIL,
+ * no un corte fijo de fin de año: un "hasta el 31 de diciembre" se queda sin
+ * margen en diciembre y en enero devuelve una ventana vacía. Con 180 días
+ * siempre hay medio año por delante y esto no hay que volver a tocarlo.
+ *
+ * 2026-08-24: subido de 60 a 180. Con 60 el corte caía el 25 de octubre y la
+ * semana del 26 salía en blanco en la web — las reservas estaban en la hoja,
+ * pero el endpoint no las mandaba. Coste: unas decenas de KB más de JSON.
+ */
 var DIAS_ATRAS = 7;
-var DIAS_ADELANTE = 60;
+var DIAS_ADELANTE = 180;
 
 var TZ = 'America/Lima';
 

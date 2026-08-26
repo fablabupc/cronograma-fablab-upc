@@ -249,29 +249,135 @@ publica primero con la URL de Vercel y cambia el dominio después si llega.
 
 ## A partir de ahora: cómo publicar un cambio
 
+Actualizado el 2026-08-24, después de pelearnos con esto de verdad.
+
+### El mapa: qué se actualiza con git y qué no
+
 ```
-cd "C:\Users\...\CRONOGRAMA FAB LAB"
+  tu laptop                GitHub                    Vercel
+  (la carpeta) ──push──►  (el repositorio) ──auto──► (la web publicada)
+
+  Google Apps Script  ──────────────────────────────► los datos
+  (NO pasa por git; se edita y se implementa en script.google.com)
+```
+
+**Lo que git sí lleva:** HTML, CSS, JS, documentación. Al hacer `push`, Vercel
+lo detecta solo y republica en menos de un minuto. No hay que tocar Vercel.
+
+**Lo que git NO lleva:** el Apps Script. La copia que hay en
+`web-disponibilidad-fablab/apps-script/ApiPublica.gs` es un **espejo para
+tenerlo versionado**, pero el código que de verdad corre vive en
+script.google.com. Si cambias esa ventana de días y solo haces push, no pasa
+nada: hay que pegarlo en el editor de Apps Script y **volver a implementar**
+(Implementar → Administrar implementaciones → el lápiz → Versión: *Nueva
+versión*). Guardar no basta.
+
+### El ciclo normal
+
+Abre CMD y:
+
+```
+cd "C:\Users\Bienvenido\Documents\Cowork - claude\KreaLab-Workspace\04_REPOS_GitHub\CRONOGRAMA FAB LAB"
+git status
 git add -A
 git commit -m "lo que cambiaste"
-git push
+git push origin main
 ```
 
-Vercel lo detecta y republica solo, en menos de un minuto.
+`git status` antes de nada: te dice qué vas a subir. Si aparece algo que no
+esperabas, párate ahí.
 
-### ⚠ Si el cambio toca el JavaScript, sube la versión ANTES de subirlo
+Comprobar que llegó: en la web de Vercel, *Production Deployment* debe mostrar
+el hash de tu commit. O desde la consola, `git log origin/main --oneline -1`
+debe coincidir con `git log --oneline -1`.
 
-Esta es la trampa que ya nos mordió una vez. El `?v=N` del `<link>` del CSS
-**solo refresca el CSS**; los módulos `js/*.js` se los queda el navegador en
-caché. El síntoma despista mucho: la web se ve con los estilos nuevos y se
-comporta con la lógica vieja.
+### Tres reglas que no son opcionales
 
-Desde la carpeta `web-disponibilidad-fablab`, en PowerShell:
+**1. Si tocas JS o CSS, sube el `?v=N` en TODOS los archivos a la vez.**
+
+Es la trampa que ya nos mordió. El navegador se queda con los módulos `js/*.js`
+en caché y el síntoma despista: la web se ve con los estilos nuevos y se
+comporta con la lógica vieja. Desde `web-disponibilidad-fablab`, en PowerShell:
 
 ```
-(Get-ChildItem index.html, js\*.js) | %{ (Get-Content $_ -Raw) -replace '\?v=12','?v=13' | Set-Content $_ -NoNewline }
+(Get-ChildItem index.html, js\*.js) | %{ (Get-Content $_ -Raw) -replace '\?v=21','?v=22' | Set-Content $_ -NoNewline }
 ```
 
-Sube el número **en todos los archivos a la vez**. Ahora mismo van por `?v=12`.
+Ahora mismo van por `?v=21`.
+
+**2. Las dos carpetas van sincronizadas.**
+
+`web-disponibilidad-fablab/` es la que se publica. `opcion-5/` es la copia de
+respaldo. Un cambio que entre en una tiene que entrar en la otra, o el día que
+necesites el respaldo te encuentras una versión de hace meses.
+
+**3. `INSTRUCCIONES.txt` a veces aparece modificado sin que lo hayas tocado.**
+
+Es un cambio de fin de línea, no de contenido (155 líneas fuera, 155 dentro, el
+mismo texto). Algún editor lo reescribe. Si lo commiteas, metes 310 líneas de
+ruido. Para descartarlo: `git checkout -- INSTRUCCIONES.txt`.
+
+### Los problemas reales que nos pasaron
+
+**`Permission to fablabupc/... denied to joseanglassantiago-rgb` (error 403)**
+
+Git conectó bien y se autenticó — pero con la cuenta equivocada. Windows tenía
+guardada la credencial personal, que no tiene permiso de escritura en el repo
+del Fab Lab. Ojo: esto **no** depende del `user.email` del commit; ese es solo
+la firma. Quien empuja lo decide la credencial guardada.
+
+Se resolvió metiendo el usuario en la URL del remoto, para que git pida una
+credencial nueva para *esa* cuenta sin borrar la personal:
+
+```
+git remote set-url origin https://fablabupc@github.com/fablabupc/cronograma-fablab-upc.git
+git push origin main
+```
+
+Si aun así entra con la cuenta equivocada, mira qué credenciales hay guardadas
+y bórralas (los nombres llevan el usuario dentro, no son genéricos):
+
+```
+cmdkey /list | findstr github
+cmdkey /delete:git:https://joseanglassantiago-rgb@github.com
+cmdkey "/delete:GitHub - https://api.github.com/joseanglassantiago-rgb"
+```
+
+Y si el navegador se abre con tu sesión personal puesta, autoriza con esa y
+vuelves al 403: entra primero en incógnito con la cuenta del Fab Lab.
+
+**Alternativa más cómoda a futuro:** que la cuenta del Fab Lab agregue a
+`joseanglassantiago-rgb` como colaborador con permiso *Write* (repo → Settings
+→ Collaborators). Así empujas con tu cuenta de siempre y no tocas credenciales.
+
+**`Failed to connect to github.com port 443` (se queda 21 segundos y se rinde)**
+
+Esto no es git: es la red. Nos pasó en el wifi de donde estábamos. El truco
+para distinguirlo: `curl -I https://github.com`. Si curl responde `200` y git
+no, es que algo bloquea al ejecutable de git (antivirus, firewall) o rompe su
+negociación. Si curl también falla, es la red entera.
+
+Lo que lo destrabó: **compartir datos desde el celular** y repetir el push.
+
+**Una carpeta `_to_delete` que aparece de la nada**
+
+La deja Claude. Cuando Claude corre `git add`/`commit` desde la sesión de
+Cowork, git crea archivos `.lock` temporales y **no puede borrarlos** (ese
+entorno no tiene permiso de borrado). Si se quedan puestos, bloquean el
+siguiente git con *"Another git process seems to be running"*. Claude los
+aparta ahí para desatascarlo. Bórrala antes de empujar:
+
+```
+rmdir /s /q _to_delete
+```
+
+### Si te equivocaste y ya publicaste
+
+- **Volver atrás la web ya**: en Vercel, botón *Instant Rollback*. Es inmediato
+  y no toca el repositorio.
+- **Deshacer el commit en git**: `git revert HEAD` crea un commit que lo
+  invierte, y `git push origin main`. No borra historial, que es lo que quieres
+  en un repo compartido.
 
 ---
 
